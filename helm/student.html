@@ -1,0 +1,2878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helm · My Dashboard</title>
+<meta name="claude:search" content="A student dashboard demo for Helm, a learning console. Students see a guide to the current checkpoint with steps, a live session takeover with a big timer, their recent work, stats and peer feedback. Dark navy glass look with slide-style panels and a bottom tab bar. Sample student data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Helm Student Dashboard. Helm's glass theme: every colour, space and size lives in these tokens. */
+:root {
+  --deep: #061018; --navy: #0B1D33; --navy-2: #13304F; --panel: rgba(11, 29, 51, 0.78); --panel-solid: #0B1D33;
+  --ink: #F4F8FC; --dim: #B6C7D6; --line: rgba(182, 199, 214, 0.3); --line-strong: rgba(182, 199, 214, 0.55);
+  --red: #C8102E; --red-soft: rgba(200, 16, 46, 0.16); --sky: #4FA3E3; --sky-soft: rgba(79, 163, 227, 0.16);
+  --ok: #43d69a; --ok-soft: rgba(67, 214, 154, 0.16); --warn: #f5a524; --warn-soft: rgba(245, 165, 36, 0.18);
+  --serif: 'Source Serif 4', Georgia, serif; --sans: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 28px; --t-xxl: 44px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r: 12px; --r-lg: 18px; --max: 1120px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--deep); color: var(--ink); }
+body {
+  font-family: var(--sans); font-size: var(--t-md); line-height: 1.45; min-height: 100vh;
+  background: radial-gradient(1000px 420px at 95% -10%, rgba(79, 163, 227, 0.22), transparent 60%), linear-gradient(160deg, var(--deep) 0%, var(--navy) 60%, var(--navy-2) 100%) fixed;
+}
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h1, h2 { font-weight: 400; }
+h1 { font-family: var(--serif); font-size: clamp(26px, 4.6vw, 40px); line-height: 1.1; }
+h2 { font-family: var(--serif); font-size: var(--t-lg); }
+h3 { font-size: var(--t-md); }
+p { margin: 0; }
+a { color: var(--sky); }
+button { font: inherit; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
+.muted { color: var(--dim); }
+.small { font-size: var(--t-sm); }
+.xs { font-size: var(--t-xs); }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* header */
+.top { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; padding: var(--s2) 0 var(--s3); border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--red) 0 34%, var(--sky) 34% 100%) 1; }
+.top img { height: 38px; width: auto; display: block; }
+.top .who { margin-left: auto; text-align: right; }
+.top .who b { display: block; }
+.linkbtn { background: none; border: 0; color: var(--sky); cursor: pointer; padding: 0; text-decoration: underline; font-size: var(--t-sm); }
+
+/* cards */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); min-width: 0; }
+.card-h { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.card-h .muted { margin-left: auto; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); border-radius: var(--r); border: 1px solid var(--line-strong); background: transparent;
+  color: var(--ink); padding: var(--s3) var(--s5); font-weight: 600; cursor: pointer; text-decoration: none; min-height: 44px; }
+.btn:hover { border-color: var(--ink); }
+.btn:focus-visible, .linkbtn:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.btn.primary { background: var(--sky); border-color: var(--sky); color: var(--deep); }
+.btn.primary:hover { background: #6db5ea; }
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+/* live */
+.live { display: flex; flex-direction: row; align-items: center; gap: var(--s5); flex-wrap: wrap; }
+.live .txt { flex: 1 1 260px; display: flex; flex-direction: column; gap: var(--s1); }
+.live:not(.on) { padding: var(--s3) var(--s4); }
+.live:not(.on) .join { min-height: 44px; font-size: var(--t-md); padding: var(--s2) var(--s4); }
+.live.on { border-color: var(--red); background: linear-gradient(120deg, rgba(200, 16, 46, 0.22), var(--panel) 55%); }
+.join { font-size: var(--t-lg); padding: var(--s4) var(--s6); min-height: 60px; background: var(--red); border-color: var(--red); color: #fff; position: relative;
+  animation: pulse 1.6s ease-in-out infinite, flash 1.6s steps(1) infinite; }
+.join:hover { background: #e0173a; border-color: #fff; }
+.join .dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); animation: dot 1.6s ease-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.75); } 50% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(200, 16, 46, 0); } }
+@keyframes flash { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+@keyframes dot { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); } 100% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
+.join.quiet { animation: none; background: transparent; border-color: var(--line-strong); color: var(--dim); }
+.join.quiet .dot { background: var(--dim); animation: none; }
+@media (prefers-reduced-motion: reduce) { .join, .join .dot { animation: none; } .join { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85); } }
+.phase { display: inline-flex; gap: var(--s2); align-items: center; font-size: var(--t-sm); color: var(--dim); }
+.phase b { color: var(--ink); }
+
+/* checkpoint */
+.cp { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s5); }
+@media (max-width: 760px) { .cp { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .card { padding: var(--s4); } .join { width: 100%; } .top .who { margin-left: 0; text-align: left; } }
+.count { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.count div { background: rgba(6, 16, 24, 0.55); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s2) var(--s3); min-width: 0; flex: 1 1 0; max-width: 92px; text-align: center; }
+.count { flex-wrap: nowrap; }
+.count b { display: block; font-family: var(--serif); font-size: var(--t-xl); font-variant-numeric: tabular-nums; }
+.count span { font-size: var(--t-xs); color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.bar { height: 12px; border-radius: 999px; background: rgba(182, 199, 214, 0.16); overflow: hidden; position: relative; }
+.bar i { display: block; height: 100%; background: var(--sky); border-radius: 999px; }
+.bar .q { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.turnin { border-radius: var(--r); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); border: 1px solid var(--warn); background: var(--warn-soft); }
+.turnin.done { border-color: var(--ok); background: var(--ok-soft); }
+.facts { display: flex; gap: var(--s5); flex-wrap: wrap; }
+.fact b { display: block; font-family: var(--serif); font-size: var(--t-xl); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fact span { font-size: var(--t-sm); color: var(--dim); }
+
+/* objectives and guide */
+ol.steps, ul.obj { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: var(--s2); }
+ol.steps li b { display: block; }
+
+/* stats */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s3); }
+.tile { background: rgba(6, 16, 24, 0.5); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4); }
+.tile b { display: block; font-family: var(--serif); font-size: var(--t-xl); font-variant-numeric: tabular-nums; }
+.tile span { font-size: var(--t-sm); color: var(--dim); }
+.rates { display: grid; grid-template-columns: 110px 1fr 36px; gap: var(--s2) var(--s3); align-items: center; font-size: var(--t-sm); }
+.trend { display: flex; align-items: flex-end; gap: 6px; height: 96px; padding-top: var(--s4); border-bottom: 1px solid var(--line); }
+.trend div { flex: 1 1 0; max-width: 42px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+.trend i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: rgba(79, 163, 227, 0.45); }
+.trend .cur i { background: var(--sky); }
+.trend em { font-style: normal; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+th, td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 500; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl { overflow-x: auto; }
+
+/* work samples */
+.samples { display: flex; flex-direction: column; gap: var(--s4); }
+.sample { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s4); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); background: rgba(6, 16, 24, 0.45); }
+@media (max-width: 760px) { .sample { grid-template-columns: 1fr; } }
+.sample-h { grid-column: 1 / -1; display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; }
+.sample-h .score { margin-left: auto; font-family: var(--serif); font-size: var(--t-lg); }
+.pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s2); }
+.pic { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: rgba(182, 199, 214, 0.1); border: 1px solid var(--line); }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic span { position: absolute; left: 6px; top: 6px; font-size: var(--t-xs); background: rgba(6, 16, 24, 0.8); padding: 1px 6px; border-radius: 6px; }
+.pic .none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: var(--t-xs); text-align: center; padding: var(--s2); }
+.stage { font-size: var(--t-sm); display: flex; flex-direction: column; gap: 2px; }
+.stage i { font-style: normal; color: var(--dim); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; }
+.notes { display: flex; flex-direction: column; gap: var(--s2); }
+.note { display: grid; grid-template-columns: 26px 1fr; gap: var(--s2); font-size: var(--t-sm); align-items: start; }
+.pin { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-xs); font-weight: 600; color: var(--deep); background: var(--sky); }
+.pin.k-strength, .pin.k-glow { background: var(--ok); }
+.pin.k-feedforward, .pin.k-grow, .pin.k-tip { background: var(--warn); }
+.pin.k-question { background: #c9a2ff; }
+.pin.k-teacher { background: var(--ink); }
+.note b { display: block; font-size: var(--t-xs); color: var(--dim); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.parts { display: grid; grid-template-columns: 96px 1fr 44px; gap: 4px var(--s2); align-items: center; font-size: var(--t-xs); color: var(--dim); }
+.parts .bar { height: 6px; }
+.chip { display: inline-block; font-size: 13px; border: 1px solid var(--line-strong); border-radius: var(--r); padding: 4px 12px; color: var(--dim); }
+.sample.big { border: 0; padding: 0; background: none; }
+.pic .mk { position: absolute; z-index: 1; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--deep); }
+.pin.k-fix { background: var(--red); color: #fff; }
+mark { background: var(--sky-soft); color: inherit; border-radius: 4px; padding: 0 2px; border-bottom: 2px solid var(--sky); }
+mark.k-glow { background: var(--ok-soft); border-color: var(--ok); }
+mark.k-grow { background: var(--warn-soft); border-color: var(--warn); }
+mark.k-fix { background: var(--red-soft); border-color: var(--red); }
+mark sup { font-size: 10px; font-weight: 600; margin-left: 1px; }
+.ff { border-left: 4px solid var(--sky); background: var(--sky-soft); border-radius: 0 var(--r) var(--r) 0; padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.push { margin: 0; display: flex; flex-direction: column; gap: var(--s2); font-size: var(--t-sm); }
+.push dt { font-weight: 600; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.05em; }
+.push dt span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.push dd { margin: 0; }
+.coach { border-top: 1px solid var(--line); padding-top: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.coach .btn { align-self: flex-start; }
+ul.todo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s3); }
+ul.todo li { border: 1px solid var(--warn); background: var(--warn-soft); border-radius: var(--r); padding: var(--s3); display: flex; flex-direction: column; gap: 4px; font-size: var(--t-sm); }
+ul.todo em { color: var(--dim); }
+.lt { display: flex; flex-direction: column; gap: var(--s2); }
+.eq { font-family: var(--serif); font-size: var(--t-lg); font-style: italic; }
+.btn.sm { min-height: 36px; padding: var(--s2) var(--s4); font-size: var(--t-sm); }
+.acts { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.chip.ev { border-color: var(--ok); color: var(--ok); }
+.chip.best { border-color: var(--warn); color: var(--warn); }
+.tagbox { display: flex; flex-direction: column; gap: var(--s2); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tag { font: inherit; font-size: var(--t-xs); text-align: left; border-radius: var(--r); border: 1px solid var(--line-strong); background: transparent; color: var(--dim); padding: var(--s2) var(--s3); cursor: pointer; min-height: 36px; }
+.tag[aria-pressed=true] { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tag:focus-visible, .pic.tap:focus-visible, textarea:focus-visible, .seg button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.rev, .pf, .pinform { display: flex; flex-direction: column; gap: var(--s3); }
+textarea { font: inherit; padding: var(--s3); border-radius: var(--r); border: 1px solid var(--line-strong); background: #f4f8fc; color: var(--deep); resize: vertical; }
+input[type=file] { font-size: var(--t-sm); color: var(--dim); }
+.rev-show { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); font-size: var(--t-sm); }
+.ba > i { grid-column: 1 / -1; font-style: normal; color: var(--dim); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; }
+.ba span { display: block; font-size: var(--t-xs); font-weight: 600; }
+.ba .before { color: var(--dim); }
+.ba .after { color: var(--ok); }
+.ba > div:nth-of-type(1) { color: var(--dim); }
+@media (max-width: 520px) { .ba { grid-template-columns: 1fr; } }
+.pf-slot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s2); align-items: center; }
+.pf-slot label { grid-column: 1 / -1; font-size: var(--t-sm); color: var(--dim); }
+@media (max-width: 620px) { .pf-slot { grid-template-columns: 1fr; } }
+.streak { display: flex; flex-direction: column; gap: var(--s2); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4); }
+.streak b { font-family: var(--serif); font-size: var(--t-xl); margin-right: var(--s2); }
+.streak span { color: var(--dim); font-size: var(--t-sm); }
+.ms-row { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.ms { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-xs); font-weight: 600; border: 1px dashed var(--line-strong); color: var(--dim); }
+.ms.got { border: 0; background: var(--warn); color: var(--deep); }
+.pic.tap { cursor: crosshair; }
+.pin.draft { background: var(--sky); outline: 2px dashed var(--ink); }
+.seg { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.seg button { font: inherit; font-size: var(--t-sm); border-radius: var(--r); border: 1px solid var(--line-strong); background: transparent; color: var(--dim); padding: var(--s2) var(--s4); cursor: pointer; min-height: 40px; }
+.seg button[aria-checked=true][data-k=glow] { background: var(--ok-soft); border-color: var(--ok); color: var(--ink); }
+.seg button[aria-checked=true][data-k=grow] { background: var(--warn-soft); border-color: var(--warn); color: var(--ink); }
+.tabs { display: flex; gap: var(--s1); overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.tabs button { font: inherit; font-size: var(--t-sm); font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--dim); padding: var(--s3); cursor: pointer; white-space: nowrap; min-height: 44px; }
+.tabs button[aria-current=page] { color: var(--ink); border-bottom-color: var(--sky); }
+.tabs button:focus-visible { outline: 3px solid var(--sky); outline-offset: -3px; }
+.ff.tipbox { border-left-color: var(--warn); background: var(--warn-soft); }
+.ff.tipbox b { color: var(--warn); }
+p.ok { color: var(--ok); font-weight: 600; }
+.room { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--deep); }
+.room[hidden] { display: none; }
+.room-bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, var(--red) 0 34%, var(--sky) 34% 100%) 1; flex-wrap: wrap; }
+.room-t { flex: 1; font-size: var(--t-sm); color: var(--dim); }
+.room-t b { color: var(--ink); }
+.room iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+body.in-room { overflow: hidden; }
+.deck { position: relative; display: flex; flex-direction: row; align-items: stretch; gap: var(--s3); }
+.slide { flex: 1; min-width: 0; min-height: min(62vh, 560px); background: linear-gradient(150deg, rgba(19, 48, 79, 0.95), rgba(11, 29, 51, 0.95)); border: 1px solid var(--line); border-radius: 24px;
+  padding: var(--s6) var(--s5); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s5); text-align: center; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); animation: slidein 0.25s ease; }
+@keyframes slidein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+.nav-arrow { align-self: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-size: 26px; cursor: pointer; flex: none; }
+.nav-arrow:disabled { opacity: 0.25; cursor: default; }
+@media (max-width: 620px) { .nav-arrow { display: none; } .slide { padding: var(--s5) var(--s4); min-height: 60vh; } }
+.kicker { font-size: var(--t-sm); text-transform: uppercase; letter-spacing: 0.1em; color: var(--sky); font-weight: 600; }
+.big-q { font-family: var(--serif); font-size: clamp(22px, 4.2vw, 36px); line-height: 1.2; max-width: 22ch; }
+.big-q span { display: block; font-family: var(--sans); font-size: var(--t-sm); text-transform: uppercase; letter-spacing: 0.1em; color: var(--warn); margin-bottom: var(--s2); }
+.big-n { font-family: var(--serif); font-size: var(--t-xl); }
+.count.big { justify-content: center; }
+.count.big div { max-width: 110px; padding: var(--s3); }
+.count.big b { font-size: clamp(28px, 6vw, 48px); }
+.rings { display: flex; gap: var(--s6); justify-content: center; flex-wrap: wrap; }
+.ring { --p: 0; width: 132px; height: 132px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--navy) 79%, transparent 80% 100%), conic-gradient(var(--sky) calc(var(--p) * 1%), rgba(182, 199, 214, 0.18) 0); }
+.ring b { font-family: var(--serif); font-size: 32px; line-height: 1; }
+.ring span { font-size: var(--t-xs); color: var(--dim); margin-top: 4px; }
+.slide-acts { display: flex; gap: var(--s3); flex-wrap: wrap; justify-content: center; }
+.pill { display: inline-flex; align-items: center; border-radius: 999px; padding: var(--s2) var(--s4); font-weight: 600; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+.score-badge { display: inline-block; margin-left: var(--s2); background: var(--sky); color: var(--deep); border-radius: 999px; padding: 0 10px; letter-spacing: 0; }
+.hero-pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s3); width: 100%; max-width: 480px; }
+.pic-btn, .tile-btn { padding: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; text-align: left; border-radius: 10px; }
+.pic-btn:focus-visible, .tile-btn:focus-visible, .tabbar button:focus-visible, .nav-arrow:focus-visible, .pop-x:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.pic.hero { aspect-ratio: 4 / 3; border-radius: 14px; }
+.tiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s3); width: 100%; }
+.tile-btn .tb { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) 2px; font-size: var(--t-sm); }
+.tile-btn .tb em { font-style: normal; margin-left: auto; color: var(--sky); font-weight: 600; }
+.dot-ff { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.star { color: var(--warn); font-style: normal; }
+.slide .tiles { width: 100%; max-width: 560px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.slide .streak { width: 100%; max-width: 560px; align-items: center; }
+.top .crest { height: 40px; width: auto; margin-left: var(--s3); border-radius: 6px; }
+.tabbar { position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: space-around; background: rgba(6, 16, 24, 0.94); border: 1px solid var(--line); border-radius: 18px; padding: var(--s1); backdrop-filter: blur(8px); }
+.tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; color: var(--dim); font: inherit; font-size: 11px; font-weight: 600; padding: var(--s2) 2px; border-radius: 12px; cursor: pointer; min-height: 52px; }
+.tabbar button span { font-size: 20px; line-height: 1; }
+.tabbar button[aria-current=page] { color: var(--ink); background: var(--sky-soft); }
+.pop { position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: var(--s4); }
+.pop[hidden] { display: none; }
+.pop-bg { position: absolute; inset: 0; background: rgba(3, 8, 14, 0.72); }
+.pop-card { position: relative; width: min(760px, 100%); max-height: 88vh; overflow: auto; background: var(--navy); border: 1px solid var(--line-strong); border-radius: 22px; padding: var(--s5); display: flex; flex-direction: column; gap: var(--s4); animation: slidein 0.2s ease; }
+.pop-top { display: flex; align-items: center; gap: var(--s3); }
+.pop-top h2 { flex: 1; }
+.pop-x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; font-size: 16px; }
+.pop-body { display: flex; flex-direction: column; gap: var(--s4); }
+.pop-body .sample.big { grid-template-columns: 1fr; }
+body.in-pop { overflow: hidden; }
+@media (max-width: 520px) { .pop { padding: 0; align-items: flex-end; } .pop-card { border-radius: 22px 22px 0 0; max-height: 92vh; padding: var(--s4); } }
+.more { margin-top: var(--s2); display: flex; flex-direction: column; gap: var(--s2); }
+.ff b { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--sky); }
+.ff p { margin: 0; }
+details summary { cursor: pointer; color: var(--sky); font-size: var(--t-sm); }
+
+/* sign in */
+.signin { max-width: 460px; margin: var(--s7) auto; }
+.field { display: flex; flex-direction: column; gap: var(--s1); }
+.field label { font-size: var(--t-sm); color: var(--dim); }
+select, input[type=text] { font: inherit; padding: var(--s3); border-radius: var(--r); border: 1px solid var(--line-strong); background: #f4f8fc; color: var(--deep); min-height: 44px; }
+.err { color: #ff8a9b; min-height: 1.2em; font-size: var(--t-sm); }
+.loading { display: grid; place-items: center; min-height: 60vh; color: var(--dim); font-family: var(--serif); font-size: var(--t-lg); }
+.toast { position: fixed; left: 50%; bottom: var(--s5); transform: translateX(-50%); background: var(--navy); border: 1px solid var(--line-strong); padding: var(--s3) var(--s5); border-radius: 999px; max-width: 90vw; z-index: 5; }
+.toast.bad { border-color: var(--red); }
+
+/* Guide on the home slide (1.5) */
+.cp-row { display: flex; gap: var(--s2); overflow-x: auto; padding-bottom: var(--s1); width: 100%; scrollbar-width: thin; }
+.cp-chip { flex: none; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); border-radius: var(--r); padding: var(--s1) var(--s3); min-height: 36px; font-size: var(--t-sm); cursor: pointer; }
+.cp-chip.cur { border-color: var(--sky); color: var(--ink); }
+.cp-chip[aria-current="true"] { border-color: var(--sky); box-shadow: inset 0 -3px 0 var(--sky); font-weight: 600; }
+.cp-chip:focus-visible, .g-step:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.g-name { font-size: clamp(22px, 3.4vw, 32px); text-align: center; }
+.g-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3); width: 100%; }
+.g-step { width: 100%; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); text-align: center;
+  background: rgba(6, 16, 24, 0.5); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); padding: var(--s3); cursor: pointer; }
+.g-step:hover { border-color: var(--line-strong); }
+.g-step .g-ic { font-size: 26px; line-height: 1; }
+.g-step .g-t { font-size: var(--t-sm); font-weight: 500; }
+.g-step.ok { border-color: var(--ok); background: var(--ok-soft); }
+.g-step.ok .g-ic { color: var(--ok); }
+.g-step.next { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.g-next { font-size: 13px; font-weight: 700; background: var(--warn); color: #2a1a00; padding: 2px 10px; border-radius: 999px; }
+.g-line { font-size: var(--t-lg); }
+.g-tasks { margin: 0; padding-left: var(--s5); display: flex; flex-direction: column; gap: var(--s1); }
+.slide-acts.left { justify-content: flex-start; }
+.q-tiles .tile > b { font-size: var(--t-lg); }
+
+/* live takeover (1.5) */
+.take { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: var(--s5); background: radial-gradient(900px 500px at 50% 0%, rgba(200, 16, 46, 0.35), transparent 70%), var(--deep); }
+.take[hidden] { display: none; }
+.take-in { max-width: 760px; width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s4); }
+.take-k { font-size: var(--t-sm); letter-spacing: 0.08em; text-transform: uppercase; color: #ff8a9b; font-weight: 600; }
+.take-k .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red); margin-right: var(--s2); animation: pulse 1.2s infinite; vertical-align: middle; }
+.take h1 { font-size: clamp(32px, 6vw, 60px); }
+.take-sub { color: var(--dim); font-size: var(--t-lg); }
+.take-clock { font-family: var(--serif); font-size: clamp(72px, 16vw, 160px); line-height: 1; font-weight: 400; }
+.take-go { min-height: 60px; font-size: var(--t-lg); padding: var(--s3) var(--s6); }
+.room-bar.flash { animation: flashbar 1.4s ease 2; }
+@keyframes flashbar { 50% { background: var(--red-soft); } }
+/* live exit ticket (Helm): sits above the Growth Log and the stage takeover */
+.tk { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: var(--s5); background: radial-gradient(900px 500px at 80% -10%, rgba(79, 163, 227, 0.28), transparent 65%), var(--deep); overflow: auto; }
+.tk[hidden] { display: none; }
+.tk-in { max-width: 560px; width: 100%; display: flex; flex-direction: column; gap: var(--s4); }
+.tk-k { font-size: var(--t-sm); letter-spacing: 0.12em; text-transform: uppercase; color: #FFB21E; font-weight: 700; display: flex; align-items: center; gap: var(--s2); }
+.tk-k::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
+.tk h1 { font-size: clamp(26px, 5vw, 40px); line-height: 1.15; }
+.tk-opts { display: flex; flex-direction: column; gap: var(--s2); }
+.tk-row { display: flex; gap: var(--s2); }
+.tk-row .tk-o { flex: 1; text-align: center; }
+.tk-o { border: 1px solid var(--line-strong); background: rgba(6, 16, 24, 0.55); border-radius: 14px; padding: var(--s4); font: 600 var(--t-lg) var(--sans); color: var(--ink); text-align: left; cursor: pointer; min-height: 56px; }
+.tk-o[aria-pressed="true"] { border-color: var(--sky); background: var(--sky-soft); box-shadow: inset 0 0 0 1px var(--sky); }
+.tk-o.big { font-size: 34px; padding: var(--s5) 0; }
+.tk-ends { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--dim); }
+.tk-part { font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-top: var(--s2); }
+.tk-part b { color: #FFB21E; font-size: var(--t-md); margin-right: var(--s1); }
+.tk input { width: 100%; font: var(--t-md) var(--sans); padding: var(--s3); border-radius: var(--r); border: 1px solid var(--line-strong); background: rgba(6, 16, 24, 0.6); color: var(--ink); }
+.tk-send { min-height: 56px; font-size: var(--t-lg); background: #FFB21E; border-color: #FFB21E; color: var(--navy); }
+.tk-send[disabled] { opacity: 0.4; }
+.tk-err { color: #FF7C8A; font-size: var(--t-sm); min-height: 1em; }
+.tk-done { text-align: center; align-items: center; }
+.tk-tick { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 46px; background: var(--ok-soft); border: 2px solid var(--ok); color: var(--ok); }
+body.in-tk { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .take-k .dot, .room-bar.flash { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><div class="loading">Loading your dashboard…</div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>/* Helm host: school settings handed over by the Host desk Student app link */try{var hc=JSON.parse(localStorage.getItem('helmStudentCfg')||'null');if(hc&&typeof hc==='object'&&!window.HELM_STUDENT)window.HELM_STUDENT={title:String(hc.title||''),school:String(hc.school||''),crest:/^data:image\/(png|webp|jpeg|gif|svg\+xml);base64,/.test(hc.crest||'')?hc.crest:'',colors:hc.colors||{},tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),pinHelp:'Pick your name and type the PIN your teacher gave you.'};}catch(e){}</script>
+<script>window.HELM_STUDENT = window.HELM_STUDENT || {
+  title: 'Helm \u00b7 Student',
+  school: 'Your School',
+  tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
+  pinHelp: 'Pick your name and type the PIN your teacher gave you.'
+  /* crest: 'data:image/png;base64,...', colors: { deep, navy, red, sky, beam } come from Helm's Host settings */
+};</script>
+<script>/* Preview only (never in Dashboard.gs): canned answers from test/demo-data.json so the page can be looked at outside Apps Script. */
+window.DEMO = (function () {
+  var D = {
+ "version": "1.5",
+ "serverNow": 1796776281760,
+ "me": {
+  "name": "Alex Rivera",
+  "first": "Alex",
+  "classKey": "P2",
+  "courseName": "Design Lab, Period 2"
+ },
+ "checkpoint": {
+  "name": "Checkpoint 13",
+  "due": 1797553881655,
+  "open": true,
+  "required": 3,
+  "target": 3,
+  "counted": 2,
+  "percent": 67,
+  "minutes": 62,
+  "complete": false,
+  "growth": 80,
+  "quota": 70,
+  "met": false,
+  "owed": 1,
+  "owedLive": 2,
+  "suggestExtra": false,
+  "classroom": {
+   "title": "Checkpoint 13: Night lamp",
+   "link": "#",
+   "state": "CREATED",
+   "late": false
+  },
+  "objectives": [
+   "Test an idea and show what changed",
+   "Explain one design choice"
+  ],
+  "learningTarget": "I can build a prototype and document how it develops.",
+  "essentialQuestion": "How does documenting your work make you a stronger designer?",
+  "criteria": [
+   "Starting and Ending pictures with details",
+   "Entries show the prototype getting better",
+   "Feedforward from testers is used in a Revision Plan"
+  ],
+  "guideUrl": "#",
+  "guideSteps": [
+   {
+    "title": "Plan",
+    "text": "Write your goal."
+   },
+   {
+    "title": "Build",
+    "text": "Build for 30 minutes."
+   }
+  ],
+  "upcoming": [
+   {
+    "name": "Checkpoint 13",
+    "start": 1796517081655,
+    "due": 1797553881655
+   },
+   {
+    "name": "Checkpoint 14",
+    "start": 1797553881655,
+    "due": 1798763481655
+   }
+  ],
+  "evidence": [
+   1,
+   0,
+   1
+  ],
+  "key": "CP13"
+ },
+ "stats": {
+  "entries": 5,
+  "minutes": 155,
+  "activeDays": 5,
+  "streak": 1,
+  "avgGrowth": 81.2,
+  "best": 90,
+  "kinds": {
+   "class": 3,
+   "solo": 2,
+   "coop": 0
+  },
+  "goals": {
+   "yes": 5,
+   "partly": 0,
+   "no": 0
+  },
+  "mids": 5,
+  "ratings": {
+   "progress": 4,
+   "focus": 3,
+   "collab": 4,
+   "thinking": 5,
+   "creativity": 4
+  },
+  "trend": [
+   {
+    "n": 1,
+    "score": 90,
+    "current": false
+   },
+   {
+    "n": 2,
+    "score": 76,
+    "current": false
+   },
+   {
+    "n": 3,
+    "score": 80,
+    "current": false
+   },
+   {
+    "n": 4,
+    "score": 80,
+    "current": true
+   },
+   {
+    "n": 5,
+    "score": 80,
+    "current": true
+   }
+  ]
+ },
+ "history": [
+  {
+   "launchId": "old-launch",
+   "name": "",
+   "current": false,
+   "started": 1795045281655,
+   "entries": 3,
+   "minutes": 93,
+   "growth": 82
+  },
+  {
+   "launchId": "288bc5f6-e34b-445f-a06c-c2b85c65d02a",
+   "name": "Checkpoint 13",
+   "current": true,
+   "started": 1796600481655,
+   "entries": 2,
+   "minutes": 62,
+   "growth": 80
+  }
+ ],
+ "samples": [
+  {
+   "id": "s5",
+   "entryNo": 5,
+   "when": 1796776281655,
+   "kind": "class",
+   "counted": true,
+   "current": true,
+   "minutes": 31,
+   "goalsToday": "Get the sensor reading light",
+   "startDetails": "Started the light sensor circuit for my night lamp",
+   "midDetails": "Half way, wiring done, testing the code now",
+   "endDetails": "The sensor now reads light levels and the LED turns on in the dark. I fixed a loose wire.",
+   "goalsNext": "Build the lamp case",
+   "goalMet": "yes",
+   "midStatus": "",
+   "media": [
+    {
+     "id": "img1",
+     "stage": "start",
+     "type": "image",
+     "posterId": ""
+    },
+    {
+     "id": "img2",
+     "stage": "end",
+     "type": "image",
+     "posterId": ""
+    }
+   ],
+   "score": 80,
+   "parts": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 11.5,
+    "continuity": 5.6,
+    "reflection": 8
+   },
+   "max": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 20,
+    "continuity": 15,
+    "reflection": 10
+   },
+   "reviewed": false,
+   "teacher": {
+    "note": "Great before and after photos. Next time, label the parts.",
+    "comment": ""
+   },
+   "peer": [
+    {
+     "glow": "Your LED test video was clear",
+     "grow": "Show the code too"
+    }
+   ],
+   "tips": [],
+   "feedForward": {
+    "push": {
+     "pinpoint": "Your End picture shows the LED working in the dark.",
+     "unpack": "That proves the sensor test worked.",
+     "strategize": "Label the parts in your picture.",
+     "harness": "Do the same on the lamp case."
+    },
+    "text": "",
+    "at": 1796776281658
+   },
+   "marks": [
+    {
+     "media": "img2",
+     "x": 0.4,
+     "y": 0.3,
+     "kind": "glow",
+     "text": "Clear shot of the lit LED"
+    },
+    {
+     "media": "img2",
+     "x": 0.8,
+     "y": 0.7,
+     "kind": "grow",
+     "text": "Label the wires"
+    }
+   ],
+   "writing": [
+    {
+     "field": "endDetails",
+     "quote": "I fixed a loose wire",
+     "kind": "glow",
+     "tip": "Good: you named the fix."
+    },
+    {
+     "field": "goalsNext",
+     "quote": "Build the lamp case",
+     "kind": "grow",
+     "tip": "Say how you will know it is done."
+    }
+   ],
+   "revision": {
+    "fields": {
+     "endDetails": "I changed the wiring because the LED flickered, and now it stays on in the dark."
+    },
+    "media": [
+     {
+      "id": "rev1",
+      "stage": "end",
+      "type": "image"
+     }
+    ],
+    "note": "",
+    "reply": "",
+    "status": "accepted",
+    "at": 1796776281733
+   },
+   "tags": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "s4",
+   "entryNo": 4,
+   "when": 1796603481655,
+   "kind": "solo",
+   "counted": true,
+   "current": true,
+   "minutes": 31,
+   "goalsToday": "Get the sensor reading light",
+   "startDetails": "Started the light sensor circuit for my night lamp",
+   "midDetails": "Half way, wiring done, testing the code now",
+   "endDetails": "The sensor now reads light levels and the LED turns on in the dark. I fixed a loose wire.",
+   "goalsNext": "Build the lamp case",
+   "goalMet": "yes",
+   "midStatus": "",
+   "media": [
+    {
+     "id": "img1",
+     "stage": "start",
+     "type": "image",
+     "posterId": ""
+    },
+    {
+     "id": "img2",
+     "stage": "end",
+     "type": "image",
+     "posterId": ""
+    }
+   ],
+   "score": 80,
+   "parts": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 11.5,
+    "continuity": 5.6,
+    "reflection": 8
+   },
+   "max": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 20,
+    "continuity": 15,
+    "reflection": 10
+   },
+   "reviewed": false,
+   "teacher": {
+    "note": "",
+    "comment": ""
+   },
+   "peer": [],
+   "tips": [],
+   "feedForward": null,
+   "marks": [],
+   "writing": [],
+   "revision": null,
+   "tags": []
+  },
+  {
+   "id": "s3",
+   "entryNo": 3,
+   "when": 1795393881655,
+   "kind": "class",
+   "counted": true,
+   "current": false,
+   "minutes": 31,
+   "goalsToday": "Get the sensor reading light",
+   "startDetails": "Started the light sensor circuit for my night lamp",
+   "midDetails": "Half way, wiring done, testing the code now",
+   "endDetails": "The sensor now reads light levels and the LED turns on in the dark. I fixed a loose wire.",
+   "goalsNext": "Build the lamp case",
+   "goalMet": "yes",
+   "midStatus": "",
+   "media": [
+    {
+     "id": "img1",
+     "stage": "start",
+     "type": "image",
+     "posterId": ""
+    },
+    {
+     "id": "img2",
+     "stage": "end",
+     "type": "image",
+     "posterId": ""
+    }
+   ],
+   "score": 80,
+   "parts": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 11.5,
+    "continuity": 5.6,
+    "reflection": 8
+   },
+   "max": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 20,
+    "continuity": 15,
+    "reflection": 10
+   },
+   "reviewed": false,
+   "teacher": {
+    "note": "",
+    "comment": ""
+   },
+   "peer": [],
+   "tips": [],
+   "feedForward": null,
+   "marks": [],
+   "writing": [],
+   "revision": null,
+   "tags": []
+  },
+  {
+   "id": "s2",
+   "entryNo": 2,
+   "when": 1795221081655,
+   "kind": "solo",
+   "counted": true,
+   "current": false,
+   "minutes": 31,
+   "goalsToday": "Get the sensor reading light",
+   "startDetails": "Started the light sensor circuit for my night lamp",
+   "midDetails": "Half way, wiring done, testing the code now",
+   "endDetails": "short",
+   "goalsNext": "Build the lamp case",
+   "goalMet": "yes",
+   "midStatus": "",
+   "media": [
+    {
+     "id": "img1",
+     "stage": "start",
+     "type": "image",
+     "posterId": ""
+    },
+    {
+     "id": "img2",
+     "stage": "end",
+     "type": "image",
+     "posterId": ""
+    }
+   ],
+   "score": 76,
+   "parts": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 9.3,
+    "continuity": 5.6,
+    "reflection": 6
+   },
+   "max": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 20,
+    "continuity": 15,
+    "reflection": 10
+   },
+   "reviewed": false,
+   "teacher": {
+    "note": "",
+    "comment": ""
+   },
+   "peer": [],
+   "tips": [
+    "Add more detail to your End State: say what changed and how."
+   ],
+   "feedForward": null,
+   "marks": [],
+   "writing": [],
+   "revision": null,
+   "tags": []
+  },
+  {
+   "id": "s1",
+   "entryNo": 1,
+   "when": 1795048281655,
+   "kind": "class",
+   "counted": true,
+   "current": false,
+   "minutes": 31,
+   "goalsToday": "Get the sensor reading light",
+   "startDetails": "Started the light sensor circuit for my night lamp",
+   "midDetails": "Half way, wiring done, testing the code now",
+   "endDetails": "The sensor now reads light levels and the LED turns on in the dark. I fixed a loose wire.",
+   "goalsNext": "Build the lamp case",
+   "goalMet": "yes",
+   "midStatus": "",
+   "media": [
+    {
+     "id": "img1",
+     "stage": "start",
+     "type": "image",
+     "posterId": ""
+    },
+    {
+     "id": "img2",
+     "stage": "end",
+     "type": "image",
+     "posterId": ""
+    }
+   ],
+   "score": 90,
+   "parts": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 11.5,
+    "continuity": 15,
+    "reflection": 8
+   },
+   "max": {
+    "goal": 25,
+    "change": 30,
+    "evidence": 20,
+    "continuity": 15,
+    "reflection": 10
+   },
+   "reviewed": false,
+   "teacher": {
+    "note": "",
+    "comment": ""
+   },
+   "peer": [],
+   "tips": [],
+   "feedForward": null,
+   "marks": [],
+   "writing": [],
+   "revision": null,
+   "tags": []
+  }
+ ],
+ "last": {
+  "id": "s5",
+  "coach": {
+   "done": 3,
+   "total": 8,
+   "items": [
+    {
+     "key": "pics",
+     "ok": true,
+     "title": "Starting and Ending pictures that show the change",
+     "how": "Take the Ending picture from the same angle as the Starting one, so the difference is easy to see."
+    },
+    {
+     "key": "mid",
+     "ok": true,
+     "title": "A Mid State check-in",
+     "how": "Snap one Mid State picture halfway through and say in one line how it is going."
+    },
+    {
+     "key": "start",
+     "ok": false,
+     "title": "Starting details that set the scene",
+     "how": "Say where your project is right now and what you will work on, in two or three sentences.",
+     "example": "My logo has two colour options. Today I will test both with my client."
+    },
+    {
+     "key": "end",
+     "ok": false,
+     "title": "Ending details that explain what changed and why",
+     "how": "Use \"I changed … because …\" and name one thing you tested or fixed.",
+     "example": "I changed the font to bold because my tester could not read it from far away."
+    },
+    {
+     "key": "next",
+     "ok": false,
+     "title": "A next goal that is specific",
+     "how": "Start with an action and finish with how you will know it is done.",
+     "example": "Next session I will print the second prototype and test it with two classmates."
+    },
+    {
+     "key": "reflect",
+     "ok": true,
+     "title": "Honest reflection on today's goal",
+     "how": "If you only partly met your goal, say what got in the way and what you will do about it."
+    },
+    {
+     "key": "fresh",
+     "ok": false,
+     "title": "New writing every entry",
+     "how": "Your Ending details read much like last time. Describe what is new in this session."
+    },
+    {
+     "key": "ff",
+     "ok": false,
+     "title": "Link to this checkpoint's criteria",
+     "how": "Mention the feedforward you got from a tester and what you will change in your Revision Plan."
+    }
+   ]
+  }
+ },
+ "helm": {
+  "asOf": "2026-12-03T05:59Z",
+  "cps": {
+   "12": [
+    {
+     "n": 1,
+     "txt": {
+      "ts": "Wiring the sensor",
+      "te": "Sensor reads light now"
+     },
+     "notes": [
+      {
+       "k": "strength",
+       "t": "Clear before and after.",
+       "b": "te"
+      },
+      {
+       "k": "feedforward",
+       "t": "Add a photo of the wiring.",
+       "b": "pe"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "live": {
+  "classKey": "P2",
+  "live": true,
+  "serverNow": 1796776281761,
+  "phase": "start",
+  "phaseLabel": "Starting State",
+  "phaseEndsAt": 1796776461717,
+  "runId": "mcbatch1",
+  "joined": true,
+  "finished": false,
+  "ticket": null
+ },
+ "links": {
+  "log": "#"
+ },
+ "guide": {
+  "title": "BrandBuilder Activity Guide",
+  "current": "CP13",
+  "checkpoints": [
+   {
+    "id": "CP3",
+    "name": "Client Profile and Empathy Map",
+    "phase": "Phase 1: Empathize | Define",
+    "ican": "",
+    "due": 0,
+    "sameAs": "",
+    "steps": [
+     {
+      "icon": "👤",
+      "short": "Client Profile",
+      "title": "Complete the Client Profile",
+      "line": "Pick a client with your team. Interview them with ClientCall. Add the profile to your portfolio.",
+      "text": "Open the Client Briefing (Nexus Narratives) and choose a shared client for your team. Use ClientCall to interview the client and answer its questions, then copy the profile into your portfolio as slide 6.",
+      "why": "You can't solve a problem for someone you don't understand.",
+      "minutes": 40,
+      "tasks": [
+       "Choose a shared client from the Nexus Narratives",
+       "Interview the client with ClientCall",
+       "Fill in the shared Client Profile slide",
+       "Copy it into your portfolio as slide 6"
+      ],
+      "links": [
+       {
+        "label": "Client Briefing",
+        "url": "https://docs.google.com/presentation/d/e/2PACX-1vQ72bPxm9Kn5lMdnE4g_Tf1evJn3ZcV7yW7zj4U9HdlRwOwahnOZZ0fa0Wl9tEgl40GlRA8JNQwL23S/pub"
+       },
+       {
+        "label": "ClientCall",
+        "url": "https://gemini.google.com/gem/1lHxVbRQKPZKU7iJrimTMvNiOCmCgVeYp"
+       }
+      ]
+     },
+     {
+      "icon": "❤️",
+      "short": "Empathy Map",
+      "title": "Complete the Client Empathy Map",
+      "line": "Fill in Says, Feels, Does and Thinks. Write one sentence about the problem. Add it as slide 7.",
+      "text": "On your own, fill each quadrant of the Client Empathy Map: Says, Feels, Does, Thinks. Put your character image in the centre, then write one short Problem Statement. Add it to your portfolio as slide 7.",
+      "why": "The Empathy Map becomes the brief for every idea you build next.",
+      "minutes": 40,
+      "tasks": [
+       "Says",
+       "Feels",
+       "Does",
+       "Thinks",
+       "Problem Statement",
+       "Add as slide 7"
+      ],
+      "links": [
+       {
+        "label": "Client Empathy Map",
+        "url": "https://canva.link/vswti5lctpbmifj"
+       }
+      ]
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 3 in Google Classroom",
+      "line": "Turn it in on Classroom.",
+      "text": "Complete the Checkpoint 3 submission in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP4",
+    "name": "SparkLab ideation",
+    "phase": "Phase 2: Ideate | Prototype | Test",
+    "ican": "",
+    "due": 0,
+    "sameAs": "",
+    "steps": [
+     {
+      "icon": "💥",
+      "short": "3 worst ideas",
+      "title": "SparkLab Round 1: worst ideas",
+      "line": "Write 3 terrible ideas for your client's problem.",
+      "text": "Open Spark Lab and the shared Ideation Development Form. Generate 3 of the worst possible solutions to your client's problem, using your Client Empathy Map.",
+      "why": "Bad ideas loosen you up and point at what a good idea must avoid.",
+      "minutes": 10,
+      "tasks": [
+       "Open Spark Lab",
+       "Open the shared Ideation Development Form",
+       "Write 3 worst ideas"
+      ],
+      "links": [
+       {
+        "label": "Spark Lab",
+        "url": "https://pflxsparklab.my.canva.site/"
+       },
+       {
+        "label": "Ideation Form",
+        "url": "https://canva.link/6vwh7opmw3fzubf"
+       }
+      ]
+     },
+     {
+      "icon": "🔄",
+      "short": "Flip them",
+      "title": "Round 2: flip them with ThinkTable",
+      "line": "Use ThinkTable to turn each bad idea into a good one.",
+      "text": "Move to Round 2 and use ThinkTable AI to turn each bad idea into a refined idea.",
+      "why": "",
+      "minutes": 10,
+      "tasks": [
+       "Flip idea 1",
+       "Flip idea 2",
+       "Flip idea 3"
+      ],
+      "links": [
+       {
+        "label": "ThinkTable AI",
+        "url": "https://gemini.google.com/gem/008e61cf5816"
+       }
+      ]
+     },
+     {
+      "icon": "✏️",
+      "short": "Sketch",
+      "title": "Round 3: sketch on paper",
+      "line": "Sketch each idea on paper. Photograph it and add it to the form.",
+      "text": "Draw concept art for each flipped idea on paper. Take a well-lit photo, crop and brighten it, and add it to the Ideation Development Form.",
+      "why": "",
+      "minutes": 20,
+      "tasks": [
+       "Sketch 3 ideas",
+       "Take a clear photo",
+       "Add it to the form"
+      ],
+      "links": []
+     },
+     {
+      "icon": "🧩",
+      "short": "Merge to 1",
+      "title": "Merge into one idea",
+      "line": "Combine your 3 ideas into 1 with AI. Make 4 pictures of it from different sides.",
+      "text": "Use your own AI tool to merge the 3 flipped ideas into one, then generate an overview and three different angles (top, side, interior) with short descriptions. Update the Project Development Infographic slide.",
+      "why": "",
+      "minutes": 25,
+      "tasks": [
+       "Merge the 3 ideas",
+       "Overview image",
+       "Angle 2",
+       "Angle 3",
+       "Angle 4",
+       "Update the infographic slide"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 4",
+      "line": "Screenshot both slides and turn them in.",
+      "text": "Submit a screenshot of both slides to Checkpoint 4 in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Screenshot both slides",
+       "Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP5",
+    "name": "Prototype: start building",
+    "phase": "Phase 2: Ideate | Prototype | Test",
+    "ican": "",
+    "due": 0,
+    "sameAs": "",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Build with ProtoDev",
+      "title": "Begin building with ProtoDev",
+      "line": "Answer ProtoDev's questions. Follow the Build Map it gives you.",
+      "text": "Use ProtoDev AI as a guide through your prototyping process. Answer each of ProtoDev's questions until it gives you a Build Map, then follow the Build Map's steps.",
+      "why": "A Build Map turns a big idea into steps you can finish in one class.",
+      "minutes": 30,
+      "tasks": [
+       "Answer ProtoDev's questions",
+       "Get your Build Map",
+       "Start step 1 of the Build Map"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track it in your Daily Growth Log",
+      "line": "Start: photo and goal. Build 30+ minutes. End: photo and next goal. 3 sessions.",
+      "text": "Each session: complete the Starting State (entry number, picture, details, goals for today), build for 30+ minutes, then complete the Ending State (picture, details, goals for next session). Do this for 3 or more sessions.",
+      "why": "Pictures from start to end prove your growth, not just your final result.",
+      "minutes": 45,
+      "tasks": [
+       "Starting State",
+       "Build 30+ minutes",
+       "Ending State",
+       "Repeat for 3 sessions"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 5",
+      "line": "Turn in your Growth Tracker.",
+      "text": "Submit the Daily Growth Tracker attached to Checkpoint 5 in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP6",
+    "name": "Prototype: continue",
+    "phase": "Phase 2: Ideate | Prototype | Test",
+    "ican": "",
+    "due": 0,
+    "sameAs": "CP5",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Build with ProtoDev",
+      "title": "Begin building with ProtoDev",
+      "line": "Answer ProtoDev's questions. Follow the Build Map it gives you.",
+      "text": "Use ProtoDev AI as a guide through your prototyping process. Answer each of ProtoDev's questions until it gives you a Build Map, then follow the Build Map's steps.",
+      "why": "A Build Map turns a big idea into steps you can finish in one class.",
+      "minutes": 30,
+      "tasks": [
+       "Answer ProtoDev's questions",
+       "Get your Build Map",
+       "Start step 1 of the Build Map"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track it in your Daily Growth Log",
+      "line": "Start: photo and goal. Build 30+ minutes. End: photo and next goal. 3 sessions.",
+      "text": "Each session: complete the Starting State (entry number, picture, details, goals for today), build for 30+ minutes, then complete the Ending State (picture, details, goals for next session). Do this for 3 or more sessions.",
+      "why": "Pictures from start to end prove your growth, not just your final result.",
+      "minutes": 45,
+      "tasks": [
+       "Starting State",
+       "Build 30+ minutes",
+       "Ending State",
+       "Repeat for 3 sessions"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 5",
+      "line": "Turn in your Growth Tracker.",
+      "text": "Submit the Daily Growth Tracker attached to Checkpoint 5 in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP7",
+    "name": "Prototype: continue",
+    "phase": "Phase 2: Ideate | Prototype | Test",
+    "ican": "",
+    "due": 0,
+    "sameAs": "CP5",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Build with ProtoDev",
+      "title": "Begin building with ProtoDev",
+      "line": "Answer ProtoDev's questions. Follow the Build Map it gives you.",
+      "text": "Use ProtoDev AI as a guide through your prototyping process. Answer each of ProtoDev's questions until it gives you a Build Map, then follow the Build Map's steps.",
+      "why": "A Build Map turns a big idea into steps you can finish in one class.",
+      "minutes": 30,
+      "tasks": [
+       "Answer ProtoDev's questions",
+       "Get your Build Map",
+       "Start step 1 of the Build Map"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track it in your Daily Growth Log",
+      "line": "Start: photo and goal. Build 30+ minutes. End: photo and next goal. 3 sessions.",
+      "text": "Each session: complete the Starting State (entry number, picture, details, goals for today), build for 30+ minutes, then complete the Ending State (picture, details, goals for next session). Do this for 3 or more sessions.",
+      "why": "Pictures from start to end prove your growth, not just your final result.",
+      "minutes": 45,
+      "tasks": [
+       "Starting State",
+       "Build 30+ minutes",
+       "Ending State",
+       "Repeat for 3 sessions"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 5",
+      "line": "Turn in your Growth Tracker.",
+      "text": "Submit the Daily Growth Tracker attached to Checkpoint 5 in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP8",
+    "name": "Prototype: continue",
+    "phase": "Phase 2: Ideate | Prototype | Test",
+    "ican": "",
+    "due": 0,
+    "sameAs": "CP5",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Build with ProtoDev",
+      "title": "Begin building with ProtoDev",
+      "line": "Answer ProtoDev's questions. Follow the Build Map it gives you.",
+      "text": "Use ProtoDev AI as a guide through your prototyping process. Answer each of ProtoDev's questions until it gives you a Build Map, then follow the Build Map's steps.",
+      "why": "A Build Map turns a big idea into steps you can finish in one class.",
+      "minutes": 30,
+      "tasks": [
+       "Answer ProtoDev's questions",
+       "Get your Build Map",
+       "Start step 1 of the Build Map"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track it in your Daily Growth Log",
+      "line": "Start: photo and goal. Build 30+ minutes. End: photo and next goal. 3 sessions.",
+      "text": "Each session: complete the Starting State (entry number, picture, details, goals for today), build for 30+ minutes, then complete the Ending State (picture, details, goals for next session). Do this for 3 or more sessions.",
+      "why": "Pictures from start to end prove your growth, not just your final result.",
+      "minutes": 45,
+      "tasks": [
+       "Starting State",
+       "Build 30+ minutes",
+       "Ending State",
+       "Repeat for 3 sessions"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 5",
+      "line": "Turn in your Growth Tracker.",
+      "text": "Submit the Daily Growth Tracker attached to Checkpoint 5 in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP9",
+    "name": "Test: FeedForward",
+    "phase": "",
+    "ican": "I can design and build a prototype that meets my client's needs and document how my project develops across multiple work sessions.",
+    "due": 0,
+    "sameAs": "CP12",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Keep building",
+      "title": "Continue building your prototype",
+      "line": "Keep building. Follow your Build Map.",
+      "text": "Keep following your Build Map with ProtoDev as your guide (see Step 1 of Checkpoint 5).",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Open your Build Map",
+       "Finish your next Build Map step"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "🤖",
+      "short": "FeedForward",
+      "title": "Start your FeedForward X-Bot",
+      "line": "Give it 4 files. Get 4 Tester Cards.",
+      "text": "Download the FeedForward file, attach it to any AI chat and type the X-Gem start prompt. Have 4 files ready: your Brand Board, Project Development Infographic, Build Map and a photo of your latest build. FeedForward asks one question at a time and helps you make Tester Cards for 4 testers: 2 peers, 1 adult and 1 professional.",
+      "why": "Testers see what you can't. Their feedforward tells you what to build next.",
+      "minutes": 25,
+      "tasks": [
+       "Brand Board",
+       "Infographic",
+       "Build Map",
+       "Build photo",
+       "Peer 1",
+       "Peer 2",
+       "Adult",
+       "Pro"
+      ],
+      "links": [
+       {
+        "label": "FeedForward file",
+        "url": "https://drive.google.com/file/d/1LHRX_Doaf0BB-k6u7mJ8RGsnfvOw0Vjb/view"
+       }
+      ]
+     },
+     {
+      "icon": "📝",
+      "short": "Revision Plan",
+      "title": "Write your Revision Plan",
+      "line": "Use what testers said to plan changes. Save 2 tester forms and your self-check.",
+      "text": "Use the feedforward you collect to refine, innovate and improve your prototype with a Revision Plan. Keep screenshots of 2 tester forms and your Self-Evaluation for your Exit Ticket.",
+      "why": "",
+      "minutes": 15,
+      "tasks": [
+       "Revision Plan",
+       "Screenshot 2 tester forms",
+       "Self-Evaluation"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track every session in your Daily Growth Log",
+      "line": "Start photo, build 30+ minutes, end photo. 3 sessions.",
+      "text": "Starting State, build for 30+ minutes, Ending State with your goal for next session, over 3 or more sessions (see Step 2 of Checkpoint 5).",
+      "why": "",
+      "minutes": 45,
+      "tasks": [
+       "Session 1",
+       "Session 2",
+       "Session 3"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 12",
+      "line": "Click Turn in before the due date.",
+      "text": "Click Turn in on Checkpoint 12 in Google Classroom before the deadline so it is not marked Missing.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP10",
+    "name": "Test: FeedForward",
+    "phase": "",
+    "ican": "I can design and build a prototype that meets my client's needs and document how my project develops across multiple work sessions.",
+    "due": 0,
+    "sameAs": "CP12",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Keep building",
+      "title": "Continue building your prototype",
+      "line": "Keep building. Follow your Build Map.",
+      "text": "Keep following your Build Map with ProtoDev as your guide (see Step 1 of Checkpoint 5).",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Open your Build Map",
+       "Finish your next Build Map step"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "🤖",
+      "short": "FeedForward",
+      "title": "Start your FeedForward X-Bot",
+      "line": "Give it 4 files. Get 4 Tester Cards.",
+      "text": "Download the FeedForward file, attach it to any AI chat and type the X-Gem start prompt. Have 4 files ready: your Brand Board, Project Development Infographic, Build Map and a photo of your latest build. FeedForward asks one question at a time and helps you make Tester Cards for 4 testers: 2 peers, 1 adult and 1 professional.",
+      "why": "Testers see what you can't. Their feedforward tells you what to build next.",
+      "minutes": 25,
+      "tasks": [
+       "Brand Board",
+       "Infographic",
+       "Build Map",
+       "Build photo",
+       "Peer 1",
+       "Peer 2",
+       "Adult",
+       "Pro"
+      ],
+      "links": [
+       {
+        "label": "FeedForward file",
+        "url": "https://drive.google.com/file/d/1LHRX_Doaf0BB-k6u7mJ8RGsnfvOw0Vjb/view"
+       }
+      ]
+     },
+     {
+      "icon": "📝",
+      "short": "Revision Plan",
+      "title": "Write your Revision Plan",
+      "line": "Use what testers said to plan changes. Save 2 tester forms and your self-check.",
+      "text": "Use the feedforward you collect to refine, innovate and improve your prototype with a Revision Plan. Keep screenshots of 2 tester forms and your Self-Evaluation for your Exit Ticket.",
+      "why": "",
+      "minutes": 15,
+      "tasks": [
+       "Revision Plan",
+       "Screenshot 2 tester forms",
+       "Self-Evaluation"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track every session in your Daily Growth Log",
+      "line": "Start photo, build 30+ minutes, end photo. 3 sessions.",
+      "text": "Starting State, build for 30+ minutes, Ending State with your goal for next session, over 3 or more sessions (see Step 2 of Checkpoint 5).",
+      "why": "",
+      "minutes": 45,
+      "tasks": [
+       "Session 1",
+       "Session 2",
+       "Session 3"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 12",
+      "line": "Click Turn in before the due date.",
+      "text": "Click Turn in on Checkpoint 12 in Google Classroom before the deadline so it is not marked Missing.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP11",
+    "name": "Test: FeedForward",
+    "phase": "",
+    "ican": "I can design and build a prototype that meets my client's needs and document how my project develops across multiple work sessions.",
+    "due": 0,
+    "sameAs": "CP12",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Keep building",
+      "title": "Continue building your prototype",
+      "line": "Keep building. Follow your Build Map.",
+      "text": "Keep following your Build Map with ProtoDev as your guide (see Step 1 of Checkpoint 5).",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Open your Build Map",
+       "Finish your next Build Map step"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "🤖",
+      "short": "FeedForward",
+      "title": "Start your FeedForward X-Bot",
+      "line": "Give it 4 files. Get 4 Tester Cards.",
+      "text": "Download the FeedForward file, attach it to any AI chat and type the X-Gem start prompt. Have 4 files ready: your Brand Board, Project Development Infographic, Build Map and a photo of your latest build. FeedForward asks one question at a time and helps you make Tester Cards for 4 testers: 2 peers, 1 adult and 1 professional.",
+      "why": "Testers see what you can't. Their feedforward tells you what to build next.",
+      "minutes": 25,
+      "tasks": [
+       "Brand Board",
+       "Infographic",
+       "Build Map",
+       "Build photo",
+       "Peer 1",
+       "Peer 2",
+       "Adult",
+       "Pro"
+      ],
+      "links": [
+       {
+        "label": "FeedForward file",
+        "url": "https://drive.google.com/file/d/1LHRX_Doaf0BB-k6u7mJ8RGsnfvOw0Vjb/view"
+       }
+      ]
+     },
+     {
+      "icon": "📝",
+      "short": "Revision Plan",
+      "title": "Write your Revision Plan",
+      "line": "Use what testers said to plan changes. Save 2 tester forms and your self-check.",
+      "text": "Use the feedforward you collect to refine, innovate and improve your prototype with a Revision Plan. Keep screenshots of 2 tester forms and your Self-Evaluation for your Exit Ticket.",
+      "why": "",
+      "minutes": 15,
+      "tasks": [
+       "Revision Plan",
+       "Screenshot 2 tester forms",
+       "Self-Evaluation"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track every session in your Daily Growth Log",
+      "line": "Start photo, build 30+ minutes, end photo. 3 sessions.",
+      "text": "Starting State, build for 30+ minutes, Ending State with your goal for next session, over 3 or more sessions (see Step 2 of Checkpoint 5).",
+      "why": "",
+      "minutes": 45,
+      "tasks": [
+       "Session 1",
+       "Session 2",
+       "Session 3"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 12",
+      "line": "Click Turn in before the due date.",
+      "text": "Click Turn in on Checkpoint 12 in Google Classroom before the deadline so it is not marked Missing.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP12",
+    "name": "Test: FeedForward",
+    "phase": "",
+    "ican": "I can design and build a prototype that meets my client's needs and document how my project develops across multiple work sessions.",
+    "due": 0,
+    "sameAs": "",
+    "steps": [
+     {
+      "icon": "🛠️",
+      "short": "Keep building",
+      "title": "Continue building your prototype",
+      "line": "Keep building. Follow your Build Map.",
+      "text": "Keep following your Build Map with ProtoDev as your guide (see Step 1 of Checkpoint 5).",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Open your Build Map",
+       "Finish your next Build Map step"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "🤖",
+      "short": "FeedForward",
+      "title": "Start your FeedForward X-Bot",
+      "line": "Give it 4 files. Get 4 Tester Cards.",
+      "text": "Download the FeedForward file, attach it to any AI chat and type the X-Gem start prompt. Have 4 files ready: your Brand Board, Project Development Infographic, Build Map and a photo of your latest build. FeedForward asks one question at a time and helps you make Tester Cards for 4 testers: 2 peers, 1 adult and 1 professional.",
+      "why": "Testers see what you can't. Their feedforward tells you what to build next.",
+      "minutes": 25,
+      "tasks": [
+       "Brand Board",
+       "Infographic",
+       "Build Map",
+       "Build photo",
+       "Peer 1",
+       "Peer 2",
+       "Adult",
+       "Pro"
+      ],
+      "links": [
+       {
+        "label": "FeedForward file",
+        "url": "https://drive.google.com/file/d/1LHRX_Doaf0BB-k6u7mJ8RGsnfvOw0Vjb/view"
+       }
+      ]
+     },
+     {
+      "icon": "📝",
+      "short": "Revision Plan",
+      "title": "Write your Revision Plan",
+      "line": "Use what testers said to plan changes. Save 2 tester forms and your self-check.",
+      "text": "Use the feedforward you collect to refine, innovate and improve your prototype with a Revision Plan. Keep screenshots of 2 tester forms and your Self-Evaluation for your Exit Ticket.",
+      "why": "",
+      "minutes": 15,
+      "tasks": [
+       "Revision Plan",
+       "Screenshot 2 tester forms",
+       "Self-Evaluation"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📸",
+      "short": "Growth Log",
+      "title": "Track every session in your Daily Growth Log",
+      "line": "Start photo, build 30+ minutes, end photo. 3 sessions.",
+      "text": "Starting State, build for 30+ minutes, Ending State with your goal for next session, over 3 or more sessions (see Step 2 of Checkpoint 5).",
+      "why": "",
+      "minutes": 45,
+      "tasks": [
+       "Session 1",
+       "Session 2",
+       "Session 3"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📤",
+      "short": "Turn in",
+      "title": "Turn in Checkpoint 12",
+      "line": "Click Turn in before the due date.",
+      "text": "Click Turn in on Checkpoint 12 in Google Classroom before the deadline so it is not marked Missing.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   },
+   {
+    "id": "CP13",
+    "name": "Exhibit Design",
+    "phase": "BrandBuilder Phase 3",
+    "ican": "I can plan an exhibit for my brand's project that fits my client, my space and my audience.",
+    "due": 1797526740000,
+    "sameAs": "",
+    "steps": [
+     {
+      "icon": "🎯",
+      "short": "My Vision",
+      "title": "Step 29: Say your brand's vision",
+      "line": "Say your brand's vision in 1 sentence.",
+      "text": "Open your Character Forge chat. Find your Vision Statement. Make it one sentence: We help ___ to ___ so that ___. Put it on your BrandBoard slide.",
+      "why": "",
+      "minutes": 15,
+      "tasks": [
+       "Find it",
+       "1 sentence",
+       "On BrandBoard"
+      ],
+      "links": []
+     },
+     {
+      "icon": "🤝",
+      "short": "My Client",
+      "title": "Step 30: Know your client",
+      "line": "Who is it for? What do they need?",
+      "text": "Use your Client Profile and Empathy Map. Make a Client Card: name, 1 need, 1 feeling, how your project helps.",
+      "why": "",
+      "minutes": 15,
+      "tasks": [
+       "Name",
+       "1 need",
+       "1 feeling",
+       "How I help"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📣",
+      "short": "Brand It",
+      "title": "Step 31: Put your brand on your project",
+      "line": "Put your brand on your project.",
+      "text": "Add your logo, colours, font and slogan to your project. Make 1 marketing piece: poster, sign, sticker or short video.",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Logo",
+       "Colours",
+       "Font",
+       "Slogan",
+       "1 marketing piece"
+      ],
+      "links": []
+     },
+     {
+      "icon": "🗂️",
+      "short": "Portfolio",
+      "title": "Step 32: Update your Canva Portfolio",
+      "line": "Add 4 new slides in Canva.",
+      "text": "New slides: Vision, Client Card, Exhibit Plan, latest build photo. Check that slides 1 to 7 are complete.",
+      "why": "",
+      "minutes": 25,
+      "tasks": [
+       "Vision",
+       "Client Card",
+       "Exhibit Plan",
+       "Build photo",
+       "Slides 1-7 done"
+      ],
+      "links": []
+     },
+     {
+      "icon": "🏛️",
+      "short": "Exhibit Plan",
+      "title": "Step 33: Plan your exhibit",
+      "line": "Sketch your space. Pass the 4 checks.",
+      "text": "Sketch from the top and the front. Check it is 🌀 Immersive, 💡 Innovative, 🙌 Engaging and 🌱 Mindful. List what you need (table, screen, print, props, power).",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Top sketch",
+       "Front sketch",
+       "🌀 Immersive",
+       "💡 Innovative",
+       "🙌 Engaging",
+       "🌱 Mindful",
+       "Needs list"
+      ],
+      "links": []
+     },
+     {
+      "icon": "🎤",
+      "short": "3-Min Pitch",
+      "title": "Step 34: Write and time your pitch",
+      "line": "Write it. Time it. Under 3:00.",
+      "text": "Use the Pitch Card: Hook (0:00-0:20), My Brand (0:20-0:50), My Client (0:50-1:20), My Solution (1:20-2:20), My Exhibit (2:20-2:50), Next (2:50-3:00). Key words only. Practise 3 times with a timer. Record one take on your device.",
+      "why": "Hard stop at 3:00. Short and clear wins.",
+      "minutes": 30,
+      "tasks": [
+       "👋 Hook",
+       "🎯 Brand",
+       "🤝 Client",
+       "🛠️ Solution",
+       "🏛️ Exhibit",
+       "🚀 Next",
+       "Practise x3",
+       "Record 1 take"
+      ],
+      "links": []
+     },
+     {
+      "icon": "📝",
+      "short": "Exam",
+      "title": "Step 35: Exam",
+      "line": "Pitch live + quick check.",
+      "text": "Part A: give your 3-minute pitch with your Exhibit Plan on screen (brand story, client fit, exhibit design, delivery). Part B: a 10-question quick check game on design thinking, brand words, client and the 4 exhibit checks.",
+      "why": "",
+      "minutes": 45,
+      "tasks": [
+       "Live pitch",
+       "Quick check"
+      ],
+      "links": []
+     },
+     {
+      "icon": "🛠️",
+      "short": "Keep Building",
+      "title": "Step 36: Keep building, log every session",
+      "line": "4 Growth Log sessions.",
+      "text": "Same as Checkpoint 12: Starting State, build 30+ min, Ending State, goal for next time. Keep using ProtoDev and FeedForward.",
+      "why": "",
+      "minutes": 30,
+      "tasks": [
+       "Session 1",
+       "Session 2",
+       "Session 3",
+       "Session 4"
+      ],
+      "links": [
+       {
+        "label": "ProtoDev AI",
+        "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+       }
+      ]
+     },
+     {
+      "icon": "✅",
+      "short": "Turn In",
+      "title": "Step 37: Turn in Checkpoint 13",
+      "line": "Click Turn in before the due date.",
+      "text": "Attach your Canva Portfolio link, Exhibit Plan slide and Pitch Card, then click Turn in on Checkpoint 13 in Google Classroom.",
+      "why": "",
+      "minutes": 5,
+      "tasks": [
+       "Portfolio link",
+       "Exhibit Plan",
+       "Pitch Card",
+       "Click Turn in"
+      ],
+      "links": []
+     }
+    ]
+   }
+  ],
+  "sidequests": {
+   "when": "Done with your prototype? Stuck? Go on a side quest.",
+   "where": "Find side quests in Google Classroom.",
+   "log": [
+    [
+     "🗺️",
+     "Pick one",
+     "Open a side quest in Classroom."
+    ],
+    [
+     "▶️",
+     "Start %",
+     "Growth Log: write the quest and your start %."
+    ],
+    [
+     "🏁",
+     "End %",
+     "Growth Log: write your end %."
+    ]
+   ],
+   "quests": [
+    {
+     "icon": "💻",
+     "name": "CodeHS",
+     "line": "Code. Level up."
+    },
+    {
+     "icon": "🎬",
+     "name": "Video + Sound",
+     "line": "Edit video. Design sound."
+    }
+   ],
+   "more": "More side quests are coming."
+  }
+ },
+ "portfolio": {
+  "checkpoint": "CP13",
+  "picks": [
+   {
+    "sessionId": "s5",
+    "why": "Best photos"
+   },
+   {
+    "sessionId": "s4",
+    "why": ""
+   },
+   {
+    "sessionId": "s3",
+    "why": ""
+   }
+  ],
+  "reflection": "I learned to show change."
+ },
+ "streak": {
+  "current": 0,
+  "best": 0,
+  "next": 3,
+  "steps": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ]
+ },
+ "peer": {
+  "given": 3,
+  "pending": 2
+ },
+ "entries": [
+  {
+   "id": "s5",
+   "entryNo": 5,
+   "when": 1796776281655
+  },
+  {
+   "id": "s4",
+   "entryNo": 4,
+   "when": 1796603481655
+  },
+  {
+   "id": "s3",
+   "entryNo": 3,
+   "when": 1795393881655
+  },
+  {
+   "id": "s2",
+   "entryNo": 2,
+   "when": 1795221081655
+  },
+  {
+   "id": "s1",
+   "entryNo": 1,
+   "when": 1795048281655
+  }
+ ]
+}, PEER = {
+ "targets": [
+  {
+   "sessionId": "s6",
+   "name": "Sam K.",
+   "entryNo": 6,
+   "when": 1796689881655,
+   "media": [
+    {
+     "id": "other",
+     "type": "image",
+     "posterId": ""
+    },
+    {
+     "id": "img2",
+     "type": "image",
+     "posterId": ""
+    }
+   ],
+   "endDetails": "The sensor now reads light levels and the LED turns on in the dark. I fixed a loose wire.",
+   "goalsNext": "Build the lamp case",
+   "mine": [
+    {
+     "media": "other",
+     "x": 1,
+     "y": 0,
+     "kind": "glow",
+     "text": "Pin number 0",
+     "status": "approved"
+    },
+    {
+     "media": "other",
+     "x": 1,
+     "y": 0.25,
+     "kind": "grow",
+     "text": "Pin number 1",
+     "status": "pending"
+    },
+    {
+     "media": "other",
+     "x": 1,
+     "y": 0.5,
+     "kind": "grow",
+     "text": "Pin number 2",
+     "status": "pending"
+    }
+   ]
+  }
+ ]
+}, joined = false;
+  var live = { classKey: 'P2', live: true, phase: 'build1', phaseLabel: 'Build 1', phaseEndsAt: Date.now() + 754000, runId: 'demo', joined: false, finished: false };
+  var q = location.hash.slice(1), tkMine = null;
+  /* #class is the real student entry from Helm. It never runs on the demo students: until a school portal answers, it says so and stops. */
+  var NOTLIVE = (q === 'class');
+  try { if (NOTLIVE) { if (localStorage.getItem('gl-dev') === 'demo') localStorage.removeItem('gl-dev'); } else localStorage.setItem('gl-dev', 'demo'); } catch (e) { }
+  var TKD = { r321: 'Today in your project', poll: 'Which part of the build is hardest right now?', rate: 'How sure are you about today\u2019s goal?', yn: 'Did you finish today\u2019s step?', word: 'One word for how today went', thumb: 'How was today?' };
+  var tkKind = /^tk-/.test(q) ? q.slice(3) : '';
+  var tk = function () { return TKD[tkKind] ? { id: 'demo-' + tkKind, kind: tkKind, prompt: TKD[tkKind], options: tkKind === 'poll' ? ['Sketching ideas', 'Building the model', 'Testing', 'Writing it up'] : [], mine: tkMine } : null; };
+  return { call: function (a, pl) {
+    return new Promise(function (ok, no) { setTimeout(function () {
+      if (NOTLIVE) return no({ code: 'not_live', message: 'Student sign in is not switched on yet. Your teacher still has to connect the school portal. Nothing you type here is checked or saved.' });
+      if (q === 'signin' && (a === 'dashMe')) return no({ code: 'no_auth', message: 'Sign in' });
+      if (a === 'loginRoster') return ok({ classKey: 'P2', classes: [{ key: 'P2', name: 'Design Lab, Period 2' }], students: [{ ref: 'r', name: 'Alex Rivera', classKey: 'P2' }] });
+      if (a === 'dashMe') { D.serverNow = Date.now(); D.live = q === 'idle' ? { classKey: 'P2', live: false, serverNow: Date.now() } : Object.assign({}, live, { joined: joined, serverNow: Date.now() }); D.live.ticket = tk(); return ok(D); }
+      if (a === 'dashLive') return ok(Object.assign(q === 'idle' ? { classKey: 'P2', live: false, serverNow: Date.now() } : Object.assign({}, live, { joined: joined, serverNow: Date.now() }), { ticket: tk() }));
+      if (a === 'dashTicket') { tkMine = pl.answer; return ok({ ok: true, answer: tkMine }); }
+      if (a === 'joinMyRun') { joined = true; return ok({}); }
+      if (a === 'dashThumb') return ok({ none: true });
+      if (a === 'dashPeerList') return ok(PEER);
+      if (a === 'uploadMedia') return ok({ id: 'demo-upload', mimeType: 'image/jpeg' });
+      ok({});
+    }, 80); });
+  } };
+})();
+</script>
+<script>
+var BOOT = {"classKey":"P2","appUrl":"#","demo":true};
+var LOCKUP = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABqCAYAAACCqNy3AAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjlhYzhkYmEyLTAzMzAtNGQ2NC1hYTlmLTJlZmZmNzQwOGUzZgAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoV3X6Wk/e4Vh/yaMJ5VTDagAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6M2I2ZWViNGYtZmVlMC00NGRiLWFhNDAtMzg1NWJkZTM4MjUzbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaPFOjFNfN4UmZSCVC1Ss/1QAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIBPqyy0U0xszIZwydWHBCUz1ki8x7lOzN7dhjsoA2RrQpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2h4KKdiOXHx8d1s4tFo/7HgAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFgg/j/3paEuabuAoR0R0oM4WCmdeVub/tmq9tk7RJeOQABkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo5YWM4ZGJhMi0wMzMwLTRkNjQtYWE5Zi0yZWZmZjc0MDhlM2YvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDplOTkzOWNjNS1kMGE3LTQ2NDYtODNkNy1mYTU4NjUwZGE3OTdyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggE+rLLRTTGzMhnDJ1YcEJTPWSLzHuU7M3t2GOygDZGtCiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIFP6kuvrbMmUorune8ik04V1VgpxiEP48WTB40QiWqtDomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIFkEFV+lVn+8QXv5p5BBOYHi3wp65ZUXHun16Y7+l5jqdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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";
+/* Optional school settings (Helm build and other hosts). The school portal sets none, so every default below stays as it was. */
+var CFG = window.HELM_STUDENT || {};
+(function () {
+  var c = CFG.colors || {}, map = { deep: '--deep', navy: '--navy', red: '--red', sky: '--sky', beam: '--warn' }, st = document.documentElement.style;
+  Object.keys(map).forEach(function (k) { if (/^#[0-9a-f]{6}$/i.test(c[k] || '')) st.setProperty(map[k], c[k]); });
+  if (CFG.title) document.title = CFG.title;
+})();
+</script>
+<script>
+/* Transport: google.script.run inside Apps Script (same as the Growth Log student page); a demo shim for previews only. */
+(function () {
+  var hasGas = !!(window.google && google.script && google.script.run), ext = !hasGas && window.HELM_TRANSPORT;
+  var TOKEN_KEY = 'gl-dev', memTok = '';
+  function getTok() { try { return localStorage.getItem(TOKEN_KEY) || memTok; } catch (e) { return memTok; } }
+  function setTok(t) { memTok = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) { } }
+  function gasCall(action, payload) {
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(function (s) {
+          var r; try { r = JSON.parse(s); } catch (e) { return reject({ message: 'Unexpected answer from the server.' }); }
+          if (r.ok) resolve(r.data); else reject({ message: r.error, code: r.code });
+        })
+        .withFailureHandler(function (e) { reject({ message: (e && e.message) || 'Can\'t reach Helm. Check your connection and try again.', code: 'network' }); })
+        .api(action, Object.assign({}, payload || {}, { dev: getTok() }));
+    });
+  }
+  window.API = {
+    demo: !hasGas && !(ext && !ext.demo),
+    call: function (action, payload) { var pl = Object.assign({}, payload || {}, { dev: getTok() }); return hasGas ? gasCall(action, payload) : (ext || window.DEMO).call(action, pl); },
+    token: getTok, setToken: setTok
+  };
+})();
+</script>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var S = { d: null, offset: 0, liveT: 0, fullT: 0, tickT: 0, joining: false, thumbs: {}, open: {}, peer: null, draft: null };
+  function editing() { var a = document.activeElement; return !!(S.room || S.modal || Object.keys(S.open).some(function (k) { return S.open[k]; }) || S.draft || (a && /TEXTAREA|INPUT|SELECT/.test(a.tagName))); }
+  var TZ = CFG.tz || 'Asia/Bangkok';
+  function $(q, r) { return (r || document).querySelector(q); }
+  function h(v) { return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function now() { return Date.now() + S.offset; }
+  function toast(msg, bad) { var t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 4000); }
+  function errMsg(e) { return (e && e.message) || 'Something went wrong. Try again.'; }
+  function when(ms, withTime) {
+    if (!ms) return '';
+    var o = { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' };
+    if (withTime) { o.hour = 'numeric'; o.minute = '2-digit'; }
+    try { return new Date(ms).toLocaleString('en-GB', o); } catch (e) { return new Date(ms).toDateString(); }
+  }
+  function go(url) { try { window.open(url, '_top'); } catch (e) { location.href = url; } }
+
+  /* ---------- sign in (same PIN and device token as the Growth Log) ---------- */
+  function renderLogin(msg) {
+    stopPolls(); API.setToken('');
+    app.innerHTML = '<div class="loading">Loading your class…</div>';
+    API.call('loginRoster', { classKey: BOOT.classKey || '' }).then(function (r) {
+      var multi = !r.classKey && r.classes.length > 1;
+      app.innerHTML = '<header class="top"><img alt="Helm, Learning Console" src="' + LOCKUP + '">' + (CFG.crest ? '<img class="crest" alt="' + h(CFG.school || '') + '" src="' + h(CFG.crest) + '">' : '') + '</header>' +
+        '<form class="card signin" id="login" novalidate><h1>My Dashboard</h1>' +
+        '<p class="muted">' + h(CFG.pinHelp || 'Pick your name and type your PIN. It is the same PIN you use for the Daily Growth Log, in the private comments on your Checkpoint in Google Classroom.') + '</p>' +
+        (multi ? '<div class="field"><label for="lg-class">Your class</label><select id="lg-class"><option value="">Pick your class…</option>' +
+          r.classes.map(function (c) { return '<option value="' + h(c.key) + '">' + h(c.name) + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="field"><label for="lg-name">Your name</label><select id="lg-name"></select></div>' +
+        '<div class="field"><label for="lg-pin">Your PIN</label><input id="lg-pin" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="6 letters and numbers"></div>' +
+        '<div class="err" id="lg-err" role="alert">' + h(msg || '') + '</div>' +
+        '<button class="btn primary" type="submit" id="lg-go">Sign in</button>' +
+        '<p class="muted small">This device remembers you for 30 days. Lost your PIN? Ask your teacher.</p></form>';
+      var fill = function () {
+        var key = multi ? $('#lg-class').value : (r.classKey || '');
+        var list = r.students.filter(function (x) { return !key || x.classKey === key; });
+        $('#lg-name').innerHTML = '<option value="">' + (multi && !key ? 'Pick your class first' : 'Pick your name…') + '</option>' +
+          list.map(function (x) { return '<option value="' + h(x.ref) + '">' + h(x.name) + '</option>'; }).join('');
+      };
+      fill();
+      if (multi) $('#lg-class').addEventListener('change', fill);
+      $('#lg-pin').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+      $('#login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var ref = $('#lg-name').value, pin = $('#lg-pin').value.trim();
+        if (!ref) { $('#lg-err').textContent = 'Pick your name.'; return; }
+        if (pin.length < 4) { $('#lg-err').textContent = 'Type your PIN.'; return; }
+        var b = $('#lg-go'); b.disabled = true; b.textContent = 'Checking…';
+        API.call('login', { ref: ref, pin: pin }).then(function (res) { API.setToken(res.token); load(); })
+          .catch(function (err) { $('#lg-err').textContent = errMsg(err); b.disabled = false; b.textContent = 'Sign in'; $('#lg-pin').value = ''; $('#lg-pin').focus(); });
+      });
+    }).catch(function (e) { renderProblem(errMsg(e)); });
+  }
+  function renderProblem(msg) {
+    stopPolls();
+    app.innerHTML = '<div class="card signin"><h1>Couldn\'t load your dashboard</h1><p>' + h(msg) + '</p><button class="btn primary" id="retry">Try again</button></div>';
+    $('#retry').addEventListener('click', load);
+  }
+
+  /* ---------- load and poll ---------- */
+  function stopPolls() { clearInterval(S.liveT); clearInterval(S.fullT); clearInterval(S.tickT); S.liveT = S.fullT = S.tickT = 0; }
+  function load() {
+    if (!API.token()) return renderLogin();
+    if (!S.d) app.innerHTML = '<div class="loading">Loading your dashboard…</div>';
+    API.call('dashMe').then(function (d) {
+      S.d = d; S.offset = d.serverNow - Date.now(); render(); startPolls();
+    }).catch(function (e) {
+      if (e.code === 'no_auth' || e.code === 'no_student') renderLogin(e.code === 'no_student' ? errMsg(e) : '');
+      else if (S.d) toast(errMsg(e), true); else renderProblem(errMsg(e));
+    });
+  }
+  function startPolls() {
+    stopPolls();
+    S.liveT = setInterval(pollLive, 5000);
+    S.fullT = setInterval(function () { if (!document.hidden) API.call('dashMe').then(function (d) { S.d = d; S.offset = d.serverNow - Date.now(); if (!editing()) render(); }).catch(function () { }); }, 120000);
+    S.tickT = setInterval(tick, 1000);
+  }
+  function pollLive() {
+    if (document.hidden || S.joining) return;
+    API.call('dashLive').then(function (L) {
+      var sig = function (x) { return JSON.stringify([x.live, x.phase, x.phaseEndsAt, x.runId, x.joined, x.finished]); };
+      var was = sig(S.d.live), prev = S.d.live.ticket;
+      if (L.ticket && prev && prev.id === L.ticket.id && L.ticket.mine == null) L.ticket.mine = prev.mine;
+      S.d.live = L; S.offset = L.serverNow - Date.now();
+      var ts = function (t) { return t ? t.id + '|' + JSON.stringify(t.mine) : ''; };
+      if (sig(L) !== was) drawLive(); else if (ts(L.ticket) !== ts(prev)) drawTicket(L);
+    }).catch(function (e) { if (e.code === 'no_auth') renderLogin(); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.d) pollLive(); });
+
+  /* ---------- live session ---------- */
+  function liveHtml(L) {
+    if (!L.live) {
+      return '<div class="txt"><h2>No live session</h2><p class="small muted">This lights up when class starts.</p></div>' +
+        '<button class="btn join quiet" type="button" disabled><span class="dot" aria-hidden="true"></span>Join live session</button>';
+    }
+    var clock = '<span class="phase">Now: <b>' + h(L.phaseLabel) + '</b> · <b class="num" data-clock="' + L.phaseEndsAt + '">--:--</b> left</span>';
+    if (L.finished) return '<div class="txt"><h2>Session done. Entry saved.</h2>' + clock + '</div>';
+    if (L.joined) return '<div class="txt"><h2>You\'re in the live session</h2>' + clock + '</div><button class="btn primary" type="button" id="open-live">Open the live session</button>';
+    return '<div class="txt"><h2>Your class is live</h2>' + clock + '</div>' +
+      '<button class="btn join" type="button" id="join"><span class="dot" aria-hidden="true"></span>Join live session</button>';
+  }
+  function drawLive() {
+    var box = $('#live'); if (!box) return;
+    var L = S.d.live;
+    box.className = 'card live' + (L.live && !L.joined && !L.finished ? ' on' : '');
+    box.innerHTML = liveHtml(L);
+    var j = $('#join'), o = $('#open-live');
+    if (j) j.addEventListener('click', joinLive);
+    if (o) o.addEventListener('click', function () { openRoom(true); });
+    drawTake(L); roomTitle(L); drawTicket(L);
+    tick();
+  }
+  /* ---------- live takeover (1.5): a live stage takes the screen, like Nearpod ---------- */
+  var DO_NOW = { start: ['Enter your Starting State now', 'Photo, details and today\'s goal.'], build1: ['Build time', 'Work on your project. Your Mid State comes next.'],
+    mid: ['Enter your Mid State now', 'A photo and what is done so far.'], build2: ['Build time', 'Keep building. Your End State comes next.'], end: ['Enter your End State now', 'Photo, what you got done, and your next goal.'] };
+  function liveKey(L) { return L && L.live && !L.finished ? L.runId + '|' + L.phase : ''; }
+  function drawTake(L) {
+    var k = liveKey(L), box = $('#take');
+    var show = !!k && !S.room && S.takeOff !== k;
+    if (!show) { if (box) box.hidden = true; document.body.classList.remove('in-take'); return; }
+    if (!box) {
+      box = document.createElement('div'); box.id = 'take'; box.className = 'take'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'take-h');
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.id === 'take-go') { if (S.d.live.joined) openRoom(true); else joinLive(); }
+        if (b.id === 'take-later') { S.takeOff = liveKey(S.d.live); drawTake(S.d.live); }
+      });
+    }
+    var m = DO_NOW[L.phase] || [L.phaseLabel, ''];
+    box.innerHTML = '<div class="take-in"><p class="take-k"><span class="dot" aria-hidden="true"></span>Live · ' + h(L.phaseLabel) + '</p>' +
+      '<h1 id="take-h">' + h(m[0]) + '</h1><p class="take-sub">' + h(m[1]) + '</p>' +
+      '<div class="take-clock num" data-clock="' + L.phaseEndsAt + '">--:--</div>' +
+      '<button type="button" class="btn primary take-go" id="take-go">' + (L.joined ? 'Open the Growth Log ▶' : 'Join live session ▶') + '</button>' +
+      '<button type="button" class="linkbtn" id="take-later">Not now</button></div>';
+    box.hidden = false; document.body.classList.add('in-take');
+    if (S.takeShown !== k) { S.takeShown = k; var g = $('#take-go'); if (g) g.focus(); }
+  }
+  /* ---------- live exit ticket (Helm): a question from the teacher takes the screen until answered ---------- */
+  var TK = { r321: { parts: ['things you learned', 'question you still have', 'next step'], counts: [3, 2, 1] }, rate: { lo: 'Not sure', hi: 'Very sure' },
+    thumb: [['up', '👍'], ['side', '👌'], ['down', '👎']], yn: [['yes', 'Yes'], ['no', 'Not yet']] };
+  function tkReady(t, d) {
+    if (t.kind === 'r321') return ['0.0', '1.0', '2.0'].every(function (x) { return (d.txt[x] || '').trim(); });
+    if (t.kind === 'word') return !!(d.txt.w || '').trim();
+    return d.pick !== null && d.pick !== undefined;
+  }
+  function tkAnswer(t, d) {
+    if (t.kind === 'r321') { var g = function (pi, n) { var a = []; for (var j = 0; j < n; j++) a.push((d.txt[pi + '.' + j] || '').trim()); return a; }; return { three: g(0, 3), two: g(1, 2), one: g(2, 1)[0] }; }
+    if (t.kind === 'word') return d.txt.w.trim();
+    return d.pick;
+  }
+  function drawTicket(L) {
+    var t = L && L.ticket, box = $('#tk');
+    if (!t) { if (box) box.hidden = true; document.body.classList.remove('in-tk'); S.tk = null; return; }
+    if (!S.tk || S.tk.id !== t.id) S.tk = { id: t.id, pick: null, txt: {}, edit: false, busy: false, err: '' };
+    var d = S.tk, sent = t.mine !== null && t.mine !== undefined && !d.edit;
+    if (sent && d.closedByMe) { if (box) box.hidden = true; document.body.classList.remove('in-tk'); return; }
+    if (!box) {
+      box = document.createElement('div'); box.id = 'tk'; box.className = 'tk'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tk-h');
+      document.body.appendChild(box);
+      box.addEventListener('click', tkClick);
+      box.addEventListener('input', function (e) { var i = e.target.closest('[data-t]'); if (!i || !S.tk) return; S.tk.txt[i.dataset.t] = i.value; var b = $('#tk-send'); if (b) b.disabled = !tkReady(S.d.live.ticket, S.tk); });
+    }
+    var html;
+    if (sent) {
+      html = '<div class="tk-in tk-done"><div class="tk-tick" aria-hidden="true">✓</div><h1 id="tk-h">Sent!</h1><p class="muted">Eyes up to the class screen.</p>' +
+        '<button type="button" class="btn" data-tk="change">Change my answer</button><button type="button" class="linkbtn" data-tk="hide">Back</button></div>';
+    } else {
+      var k = t.kind, b = '';
+      var on = function (v) { return d.pick === v ? 'true' : 'false'; };
+      if (k === 'poll') b = '<div class="tk-opts">' + t.options.map(function (o, i) { return '<button type="button" class="tk-o" data-p="' + i + '" aria-pressed="' + on(i) + '">' + h(o || 'Choice ' + (i + 1)) + '</button>'; }).join('') + '</div>';
+      else if (k === 'thumb' || k === 'yn') b = '<div class="tk-row">' + TK[k].map(function (o) { return '<button type="button" class="tk-o' + (k === 'thumb' ? ' big' : '') + '" data-p="' + o[0] + '" aria-pressed="' + on(o[0]) + '"' + (k === 'thumb' ? ' aria-label="' + o[0] + '"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>';
+      else if (k === 'rate') b = '<div class="tk-row">' + [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" class="tk-o" data-p="' + i + '" aria-pressed="' + on(i) + '">' + i + '</button>'; }).join('') + '</div><div class="tk-ends"><span>' + TK.rate.lo + '</span><span>' + TK.rate.hi + '</span></div>';
+      else if (k === 'r321') TK.r321.parts.forEach(function (p, pi) { b += '<p class="tk-part"><b>' + TK.r321.counts[pi] + '</b>' + p + '</p>'; for (var j = 0; j < TK.r321.counts[pi]; j++) b += '<input data-t="' + pi + '.' + j + '" maxlength="200" aria-label="' + h(p) + ' ' + (j + 1) + '" value="' + h(d.txt[pi + '.' + j] || '') + '">'; });
+      else if (k === 'word') b = '<input data-t="w" maxlength="80" aria-label="Your answer" placeholder="Type here" value="' + h(d.txt.w || '') + '">';
+      html = '<div class="tk-in"><p class="tk-k">Exit ticket</p><h1 id="tk-h">' + h(t.prompt) + '</h1>' + b +
+        '<p class="tk-err" role="status">' + h(d.err) + '</p><button type="button" class="btn tk-send" id="tk-send" data-tk="send"' + (tkReady(t, d) && !d.busy ? '' : ' disabled') + '>' + (d.busy ? 'Sending…' : 'Send') + '</button></div>';
+    }
+    var focusT = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.t : null;
+    box.innerHTML = html; box.hidden = false; document.body.classList.add('in-tk');
+    if (focusT) { var f = box.querySelector('[data-t="' + focusT + '"]'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+    else if (S.tkShown !== t.id + sent) { S.tkShown = t.id + sent; var first = box.querySelector('.tk-o, input, .btn'); if (first) first.focus(); }
+  }
+  function tkClick(e) {
+    var t = S.d.live.ticket, d = S.tk; if (!t || !d) return;
+    var p = e.target.closest('[data-p]');
+    if (p) { var v = p.dataset.p; d.pick = (t.kind === 'poll' || t.kind === 'rate') ? Number(v) : v; d.err = ''; drawTicket(S.d.live); return; }
+    var a = e.target.closest('[data-tk]'); if (!a) return;
+    if (a.dataset.tk === 'change') { d.edit = true; d.closedByMe = false; drawTicket(S.d.live); }
+    if (a.dataset.tk === 'hide') { d.closedByMe = true; drawTicket(S.d.live); }
+    if (a.dataset.tk === 'send' && tkReady(t, d) && !d.busy) {
+      d.busy = true; d.err = ''; drawTicket(S.d.live);
+      API.call('dashTicket', { ticketId: t.id, answer: tkAnswer(t, d) }).then(function (r) {
+        d.busy = false; d.edit = false; if (S.d.live.ticket && S.d.live.ticket.id === t.id) S.d.live.ticket.mine = r.answer; drawTicket(S.d.live);
+      }).catch(function (er) {
+        d.busy = false; if (er && er.code === 'closed') { S.d.live.ticket = null; toast('That question just closed.'); } else d.err = errMsg(er); drawTicket(S.d.live);
+      });
+    }
+  }
+  function roomTitle(L) {
+    var t = $('.room-t'); if (!t || !S.room) return;
+    var m = L.live && !L.finished ? DO_NOW[L.phase] : null;
+    t.innerHTML = L.live ? '<b>Live</b> · ' + h(m ? m[0] : L.phaseLabel || '') + ' · <b class="num" data-clock="' + L.phaseEndsAt + '">--:--</b>' : 'My Growth Log';
+    if (m && S.roomKey !== liveKey(L)) { S.roomKey = liveKey(L); var bar = $('.room-bar'); if (bar) { bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); } }
+  }
+  // The Growth Log opens inside the dashboard, in a full-screen panel with a bar to come back.
+  function openRoom(live) {
+    var r = $('#room');
+    if (!r) {
+      r = document.createElement('div'); r.id = 'room'; r.className = 'room'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Growth Log');
+      r.innerHTML = '<div class="room-bar"><button type="button" class="btn sm" id="room-back">← My dashboard</button><span class="room-t"></span>' +
+        '<a class="linkbtn" id="room-full" target="_top">Open full page</a></div><iframe id="room-f" title="Growth Log" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"></iframe>';
+      document.body.appendChild(r);
+      $('#room-back').addEventListener('click', closeRoom);
+    }
+    var f = $('#room-f'), url = S.d.links.log;
+    if (f.getAttribute('src') !== url) f.setAttribute('src', url);
+    $('#room-full').setAttribute('href', url);
+    var L = S.d.live || {};
+    $('.room-t').innerHTML = live && L.live ? '<b>Live</b> · ' + h(L.phaseLabel || '') + ' · <b class="num" data-clock="' + L.phaseEndsAt + '">--:--</b>' : 'My Growth Log';
+    r.hidden = false; document.body.classList.add('in-room'); S.room = true; drawTake(S.d.live); roomTitle(S.d.live); tick();
+    $('#room-back').focus();
+  }
+  function closeRoom() {
+    var r = $('#room'); if (r) r.hidden = true;
+    document.body.classList.remove('in-room'); S.room = false; S.takeOff = liveKey(S.d.live);
+    refresh().catch(function () { });
+  }
+  function joinLive() {
+    if (S.joining) return;
+    S.joining = true;
+    var b = $('#join'); if (b) { b.disabled = true; b.lastChild.textContent = 'Joining…'; }
+    API.call('joinMyRun').then(function () { S.joining = false; S.d.live.joined = true; drawLive(); openRoom(true); })
+      .catch(function (e) {
+        S.joining = false;
+        if (e.code === 'no_run' || e.code === 'not_live') { toast('That session just ended. Your teacher will start another.', true); pollLive(); }
+        else if (e.code === 'busy') { toast('Lots of people are joining. Trying again…'); setTimeout(joinLive, 1500); }
+        else { toast(errMsg(e), true); if (b) { b.disabled = false; b.lastChild.textContent = 'Join live session'; } }
+      });
+  }
+
+  /* ---------- clocks ---------- */
+  function tick() {
+    document.querySelectorAll('[data-clock]').forEach(function (n) {
+      var s = Math.max(0, Math.ceil((Number(n.getAttribute('data-clock')) - now()) / 1000));
+      n.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    });
+    var c = $('#count'); if (!c) return;
+    var due = Number(c.getAttribute('data-due')), left = Math.max(0, due - now());
+    var d = Math.floor(left / 86400000), hr = Math.floor(left % 86400000 / 3600000), m = Math.floor(left % 3600000 / 60000), sc = Math.floor(left % 60000 / 1000);
+    c.innerHTML = '<div><b>' + d + '</b><span>days</span></div><div><b>' + hr + '</b><span>hours</span></div><div><b>' + m + '</b><span>min</span></div><div><b>' + String(sc).padStart(2, '0') + '</b><span>sec</span></div>';
+  }
+
+  /* ---------- the page ---------- */
+  function checkpointHtml(d, opt) {
+    var c = d.checkpoint, out = '';
+    var dueTxt = c.due ? (c.due > now() ? 'Due ' + when(c.due, true) : 'Was due ' + when(c.due, true)) : '';
+    out += '<div class="card-h"><h2>' + h(c.name || 'This checkpoint') + '</h2><span class="muted small">' + h(dueTxt) + '</span></div>';
+    out += '<div class="cp"><div style="display:flex;flex-direction:column;gap:var(--s4)">';
+    if (c.due && c.due > now()) out += '<div class="count" id="count" data-due="' + c.due + '" aria-live="off"></div>';
+    var pct = Math.max(0, Math.min(100, c.percent || 0));
+    out += '<div class="facts"><div class="fact"><b>' + c.counted + ' of ' + c.target + '</b><span>entries done</span></div>' +
+      '<div class="fact"><b>' + (c.growth === null || c.growth === undefined ? '–' : c.growth) + '</b><span>growth (aim ' + c.quota + ')</span></div></div>';
+    out += '<div class="bar" role="img" aria-label="' + pct + '% of entries done"><i style="width:' + pct + '%"></i></div>';
+    var line = c.complete && c.met ? 'All done. Nice work.' : c.owed ? c.owed + ' more to go.' : '';
+    if (line) out += '<p class="small">' + h(line) + '</p>';
+    out += '</div><div style="display:flex;flex-direction:column;gap:var(--s4)">';
+    var cr = c.classroom, done = cr && (cr.state === 'TURNED_IN' || cr.state === 'RETURNED');
+    if (opt && opt.short) {
+      out += '</div><div style="display:flex;flex-direction:column;gap:var(--s2);justify-content:center">' +
+        (done ? '<p class="small ok">✓ Turned in on Classroom</p>' : (cr && cr.link ? '<a class="btn primary" href="' + h(cr.link) + '" target="_blank" rel="noopener">Turn in on Classroom</a>' : '<p class="small">Turn in on Classroom</p>') + '<p class="xs muted">So it isn\'t marked Missing. Doesn\'t change your grade.</p>') +
+        '</div></div>';
+      return out;
+    }
+    out += '<div class="turnin' + (done ? ' done' : '') + '">' +
+      (done ? '<h3>✓ Turned in on Classroom</h3>' : '<h3>Click Turn in on Classroom</h3><p class="small">So it isn\'t marked Missing. It doesn\'t change your grade.</p>') +
+      (cr && cr.link ? '<a class="btn ' + (done ? '' : 'primary') + '" href="' + h(cr.link) + '" target="_blank" rel="noopener">' + (done ? 'View in Classroom' : 'Turn in on Classroom') + '</a>' : '') + '</div>';
+    out += '</div></div>';
+    if (opt && opt.short) return out;
+    if (c.essentialQuestion) out += '<p class="eq">' + h(c.essentialQuestion) + '</p>';
+    if (c.learningTarget) out += '<details><summary>Learning target</summary><p class="small more">' + h(c.learningTarget) + '</p></details>';
+    if (c.criteria && c.criteria.length) out += '<div><h3>What a strong checkpoint shows</h3><ul class="obj small">' + c.criteria.map(function (o, i) {
+      var n = c.evidence ? c.evidence[i] || 0 : null;
+      return '<li>' + h(o) + (n ? ' <span class="chip ev">' + n + ' ✓</span>' : '') + '</li>';
+    }).join('') + '</ul></div>';
+    if (c.objectives && c.objectives.length && !(c.objectives.length === 1 && c.objectives[0] === c.learningTarget)) out += '<details><summary>Learning objectives</summary><ul class="obj small more">' + c.objectives.map(function (o) { return '<li>' + h(o) + '</li>'; }).join('') + '</ul></details>';
+    if ((c.guideSteps && c.guideSteps.length) || c.guideUrl) {
+      out += '<details><summary>Activity Guide steps</summary><div class="more">' + (c.guideSteps && c.guideSteps.length ? '<ol class="steps small">' + c.guideSteps.map(function (g) { return '<li>' + (g.title ? '<b>' + h(g.title) + '</b>' : '') + h(g.text) + '</li>'; }).join('') + '</ol>' : '') +
+        (c.guideUrl ? '<p><a href="' + h(c.guideUrl) + '" target="_blank" rel="noopener">Open the Activity Guide</a></p>' : '') + '</div></details>';
+    }
+    if (c.upcoming && c.upcoming.length > 1) out += '<p class="xs muted">Next: ' + h(c.upcoming[1].name) + ', due ' + h(when(c.upcoming[1].due)) + '</p>';
+    return out;
+  }
+  function statsHtml(d) {
+    var s = d.stats;
+    var tile = function (v, l) { return '<div class="tile"><b>' + (v === null || v === undefined ? '–' : h(v)) + '</b><span>' + h(l) + '</span></div>'; };
+    var out = '<div class="card-h"><h2>My stats</h2><span class="muted small">All your Growth Log entries</span></div><div class="tiles">' +
+      tile(s.entries, 'entries finished') + tile(s.minutes, 'minutes built') + tile(s.streak, 'school-day streak') + tile(s.avgGrowth, 'average growth score') +
+      tile(s.best, 'best growth score') + tile(s.mids, 'Mid States shared') + '</div>';
+    if (d.streak) out += streakHtml(d.streak);
+    out += '<p class="small muted">' + s.kinds['class'] + ' live in class · ' + s.kinds.solo + ' on your own · ' + (s.kinds.coop || 0) + ' with a team · goals met: ' + s.goals.yes + ' yes, ' + s.goals.partly + ' partly, ' + s.goals.no + ' not yet</p>';
+    if (s.trend.length) {
+      out += '<div><h3>Growth score, last ' + s.trend.length + ' entries</h3><div class="trend" role="img" aria-label="Growth scores: ' + s.trend.map(function (t) { return t.score; }).join(', ') + '">' +
+        s.trend.map(function (t) { return '<div class="' + (t.current ? 'cur' : '') + '"><em>' + t.score + '</em><i style="height:' + Math.max(4, t.score) + '%"></i></div>'; }).join('') + '</div>' +
+        '<p class="xs muted" style="margin-top:4px">Brighter bars are this checkpoint.</p></div>';
+    }
+    var R = s.ratings, keys = [['progress', 'Progress'], ['focus', 'Focus'], ['collab', 'Collaboration'], ['thinking', 'Thinking'], ['creativity', 'Creativity']];
+    if (keys.some(function (k) { return R[k[0]] !== null; })) {
+      out += '<div><h3>How you rated yourself (out of 5)</h3><div class="rates">' + keys.map(function (k) {
+        var v = R[k[0]]; return '<span>' + k[1] + '</span><div class="bar"><i style="width:' + (v ? v / 5 * 100 : 0) + '%"></i></div><span class="num">' + (v === null ? '–' : v) + '</span>';
+      }).join('') + '</div></div>';
+    }
+    return out;
+  }
+  function historyHtml(d) {
+    if (!d.history.length) return '';
+    return '<div class="card-h"><h2>My checkpoints</h2></div><div class="tbl"><table><thead><tr><th>Checkpoint</th><th class="n">Entries</th><th class="n">Minutes</th><th class="n">Growth</th></tr></thead><tbody>' +
+      d.history.map(function (x) { return '<tr><td>' + h(x.name || ('Started ' + when(x.started))) + (x.current ? ' <span class="chip">now</span>' : '') + '</td><td class="n">' + x.entries + '</td><td class="n">' + x.minutes + '</td><td class="n">' + (x.growth === null ? '–' : x.growth) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  var PART = { goal: 'Goal', change: 'Real change', evidence: 'Evidence', continuity: 'Continuity', reflection: 'Reflection' };
+  var KIND = { 'class': 'Live in class', solo: 'On my own', coop: 'Team' };
+  var MK = { glow: 'Glow', grow: 'Grow', fix: 'Fix', question: 'Question' };
+  var FIELD = { goalsToday: 'Goal for today', startDetails: 'Starting State', midDetails: 'Mid State', endDetails: 'End State', goalsNext: 'Next time' };
+  // one entry with its pictures, pins on the pictures, highlighted writing and numbered notes
+  function sampleHtml(x, opt) {
+    opt = opt || {};
+    var notes = [], n = 0;
+    var add = function (k, label, t) { if (t) { n++; notes.push('<div class="note"><span class="pin k-' + k + '">' + n + '</span><div><b>' + h(label) + '</b>' + h(t) + '</div></div>'); } return n; };
+    var pins = {};
+    (x.marks || []).forEach(function (m) { var i = add(m.kind, (m.peer ? 'Classmate ' + MK[m.kind].toLowerCase() : MK[m.kind]) + ' · on your ' + (stageOf(x, m.media) || 'picture'), m.text); (pins[m.media] = pins[m.media] || []).push({ n: i, m: m }); });
+    var marked = {};
+    (x.writing || []).forEach(function (w) { var i = add(w.kind, MK[w.kind] + ' · ' + FIELD[w.field], (w.quote && !w.tip ? '"' + w.quote + '"' : w.tip)); (marked[w.field] = marked[w.field] || []).push({ n: i, w: w }); });
+    add('teacher', 'Your teacher', x.teacher.note); add('teacher', 'Your teacher', x.teacher.comment);
+    x.peer.forEach(function (p) { add('glow', 'Classmate: glow', p.glow); add('grow', 'Classmate: grow', p.grow); });
+    x.tips.forEach(function (t) { add('tip', 'Tip', t); });
+    var stage = function (f, t) { return t ? '<div class="stage"><i>' + FIELD[f] + '</i><span>' + hl(t, marked[f]) + '</span></div>' : ''; };
+    var parts = Object.keys(PART).map(function (k) {
+      var v = x.parts[k] || 0, m = x.max[k] || 1; return '<span>' + PART[k] + '</span><div class="bar"><i style="width:' + Math.round(v / m * 100) + '%"></i></div><span class="num">' + v + '/' + m + '</span>';
+    }).join('');
+    var pic = function (m) {
+      return '<div class="pic" data-thumb="' + h(m.type === 'video' && m.posterId ? m.posterId : m.id) + '"><span>' + h(m.stage) + '</span>' +
+        (pins[m.id] || []).map(function (p) { return '<b class="pin mk k-' + h(p.m.kind) + '" style="left:' + (p.m.x * 100).toFixed(1) + '%;top:' + (p.m.y * 100).toFixed(1) + '%" title="' + h(p.m.text) + '">' + p.n + '</b>'; }).join('') + '</div>';
+    };
+    return '<article class="sample' + (opt.big ? ' big' : '') + '" data-sid="' + h(x.id) + '">' +
+      (opt.big ? '' : '<div class="sample-h"><h3>Entry #' + x.entryNo + '</h3><span class="muted small">' + h(when(x.when, true)) + ' · ' + h(KIND[x.kind] || x.kind) + ' · ' + x.minutes + ' min</span>' +
+        (x.current ? '<span class="chip">this checkpoint</span>' : '') + (x.revision && x.revision.status === 'accepted' ? '<span class="chip ev">Revised</span>' : '') + (bestHas(x.id) ? '<span class="chip best">Best work</span>' : '') +
+        '<span class="score num" title="Growth score">' + x.score + '</span></div>') +
+      '<div style="display:flex;flex-direction:column;gap:var(--s3)">' +
+      (x.media.length ? '<div class="pics">' + x.media.map(pic).join('') + '</div>' : '') +
+      stage('endDetails', x.endDetails) + stage('goalsNext', x.goalsNext) +
+      ((x.goalsToday || x.startDetails || x.midDetails) ? '<details><summary>All my writing</summary><div class="more">' + stage('goalsToday', x.goalsToday) + stage('startDetails', x.startDetails) + stage('midDetails', x.midDetails) + '</div></details>' : '') +
+      '</div><div style="display:flex;flex-direction:column;gap:var(--s3)">' + ffHtml(x) +
+      (notes.length ? '<details' + (opt.big ? ' open' : '') + '><summary>Notes (' + notes.length + ')</summary><div class="notes more">' + notes.join('') + '</div></details>' : '') +
+      revisionHtml(x) + actionsHtml(x) + tagsHtml(x) +
+      '<details><summary>Why this score</summary><div class="parts more">' + parts + '</div></details></div></article>';
+  }
+  function stageOf(x, id) { var m = (x.media || []).filter(function (q) { return q.id === id; })[0]; return m ? m.stage + ' picture' : ''; }
+  // highlight quoted phrases from the writing notes, numbered like the notes
+  function hl(t, list) {
+    if (!list || !list.length) return h(t);
+    var spots = [], low = String(t).toLowerCase();
+    list.forEach(function (o) { var q = String(o.w.quote || '').trim(); if (!q) return; var i = low.indexOf(q.toLowerCase()); if (i >= 0 && !spots.some(function (s) { return i < s.e && i + q.length > s.b; })) spots.push({ b: i, e: i + q.length, n: o.n, k: o.w.kind }); });
+    spots.sort(function (a, b) { return a.b - b.b; });
+    var out = '', at = 0;
+    spots.forEach(function (s) { out += h(t.slice(at, s.b)) + '<mark class="k-' + h(s.k) + '">' + h(t.slice(s.b, s.e)) + '<sup>' + s.n + '</sup></mark>'; at = s.e; });
+    return out + h(t.slice(at));
+  }
+  var PUSH = [['pinpoint', 'Pinpoint', 'What you did well'], ['unpack', 'Unpack', 'Why it matters'], ['strategize', 'Strategize', 'What to try next'], ['harness', 'Harness', 'How to use it next time']];
+  function ffHtml(x) {
+    var f = x.feedForward;
+    if (!f) return '';
+    if (!f.push) return '<div class="ff"><b>From your teacher</b><p>' + h(f.text) + '</p></div>';
+    var main = f.push.strategize || f.push.pinpoint || '';
+    var rest = PUSH.filter(function (p) { return f.push[p[0]] && f.push[p[0]] !== main; });
+    return '<div class="ff"><b>' + (f.push.strategize ? 'Try next' : 'From your teacher') + '</b><p>' + h(main) + '</p>' +
+      (rest.length ? '<details><summary>Full feedforward</summary><dl class="push more">' + rest.map(function (p) { return '<div><dt>' + p[1] + '</dt><dd>' + h(f.push[p[0]]) + '</dd></div>'; }).join('') + '</dl></details>' : '') + '</div>';
+  }
+  function coachHtml(d) {
+    var c = d.last && d.last.coach;
+    if (!c) return '';
+    var todo = c.items.filter(function (i) { return !i.ok; }), done = c.items.filter(function (i) { return i.ok; });
+    var li = function (i) { return '<li><b>' + h(i.title) + '</b><span>' + h(i.how) + '</span>' + (i.example ? '<em>' + h(i.example) + '</em>' : '') + '</li>'; };
+    return '<div class="coach"><div class="card-h"><h2>Improve your next entry</h2><span class="muted small">' + c.done + '/' + c.total + ' done</span></div>' +
+      (todo.length ? '<ul class="todo">' + todo.slice(0, 2).map(li).join('') + '</ul>' +
+        (todo.length > 2 ? '<details><summary>' + (todo.length - 2) + ' more ' + (todo.length - 2 === 1 ? 'tip' : 'tips') + '</summary><ul class="todo more">' + todo.slice(2).map(li).join('') + '</ul></details>' : '')
+        : '<p class="small">Everything we check for is there. Keep it up.</p>') + '</div>';
+  }
+  /* ---------- 1.2: streak, criteria tags, revise and resubmit, best work, peer pins ---------- */
+  function streakHtml(st) {
+    var dots = st.steps.map(function (m) { return '<span class="ms' + (st.current >= m ? ' got' : '') + '" title="' + m + ' in a row">' + m + '</span>'; }).join('');
+    return '<div class="streak"><div><b>' + st.current + '</b><span>complete entries in a row' + (st.next ? ' · XC at ' + st.next : '') + '</span></div>' +
+      '<div class="ms-row" aria-label="XC milestones">' + dots + '</div></div>';
+  }
+  function bestHas(id) { var p = S.d && S.d.portfolio; return !!(p && p.picks.some(function (x) { return String(x.sessionId) === String(id); })); }
+  function tagsHtml(x) {
+    var cr = S.d.checkpoint.criteria || [];
+    if (!x.current || !cr.length) return '';
+    return '<details class="tagbox"><summary>Tag criteria' + ((x.tags || []).length ? ' (' + x.tags.length + ')' : '') + '</summary><div class="tags more">' + cr.map(function (c, i) {
+      var on = (x.tags || []).indexOf(i) >= 0;
+      return '<button type="button" class="tag" data-act="tag" data-i="' + i + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + h(c) + '</button>';
+    }).join('') + '</div></details>';
+  }
+  var FIELDS = ['goalsToday', 'startDetails', 'midDetails', 'endDetails', 'goalsNext'];
+  function revisionHtml(x) {
+    var r = x.revision;
+    if (!r) return '';
+    var ST = { submitted: 'Sent to your teacher', accepted: 'Accepted by your teacher', returned: 'Returned: have another go' };
+    var rows = FIELDS.filter(function (f) { return r.fields && r.fields[f]; }).map(function (f) {
+      return '<div class="ba"><i>' + FIELD[f] + '</i><div><span class="before">Before</span>' + h(x[f] || '(empty)') + '</div><div><span class="after">After</span>' + h(r.fields[f]) + '</div></div>';
+    }).join('');
+    var pics = (r.media || []).length ? '<div class="pics">' + r.media.map(function (m) { return '<div class="pic" data-thumb="' + h(m.id) + '"><span>new ' + h(m.stage) + '</span></div>'; }).join('') + '</div>' : '';
+    return '<div class="rev-show"><div class="card-h"><h3>My revision</h3><span class="chip' + (r.status === 'accepted' ? ' ev' : '') + '">' + h(ST[r.status] || r.status) + '</span></div>' + rows + pics +
+      (r.note ? '<p class="small muted">My note: ' + h(r.note) + '</p>' : '') + (r.reply && r.status !== 'submitted' ? '<div class="note"><span class="pin k-teacher">!</span><div><b>Your teacher</b>' + h(r.reply) + '</div></div>' : '') + '</div>';
+  }
+  function actionsHtml(x) {
+    if (S.open[x.id]) return reviseForm(x);
+    return '<div class="acts"><button type="button" class="btn sm" data-act="revise">' + (x.revision ? 'Revise again' : 'Revise') + '</button>' +
+      '<button type="button" class="btn sm" data-act="best" aria-pressed="' + bestHas(x.id) + '">' + (bestHas(x.id) ? '★ Best work' : '☆ Best work') + '</button></div>';
+  }
+  function reviseForm(x) {
+    var cur = function (f) { return x.revision && x.revision.fields && x.revision.fields[f] ? x.revision.fields[f] : (x[f] || ''); };
+    return '<form class="rev" novalidate><h3>Revise this entry</h3>' +
+      FIELDS.map(function (f) { return '<div class="field"><label for="rv-' + f + '-' + h(x.id) + '">' + FIELD[f] + '</label><textarea id="rv-' + f + '-' + h(x.id) + '" name="' + f + '" rows="3" maxlength="2000">' + h(cur(f)) + '</textarea></div>'; }).join('') +
+      '<div class="field"><label for="rv-pic-' + h(x.id) + '">Add a new picture (optional)</label><input id="rv-pic-' + h(x.id) + '" name="pic" type="file" accept="image/*">' +
+      '<select name="stage" aria-label="Which picture it replaces"><option value="end">New Ending State picture</option><option value="start">New Starting State picture</option><option value="mid">New Mid State picture</option></select></div>' +
+      '<div class="field"><label for="rv-note-' + h(x.id) + '">What did you change? (optional)</label><input id="rv-note-' + h(x.id) + '" name="note" type="text" maxlength="500"></div>' +
+      '<div class="err" role="alert"></div><div class="acts"><button class="btn primary" type="submit">Send my revision</button><button class="btn" type="button" data-act="revise-cancel">Cancel</button></div></form>';
+  }
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var fr = new FileReader();
+      fr.onerror = function () { no({ message: 'That picture couldn\'t be read.' }); };
+      fr.onload = function () {
+        var im = new Image();
+        im.onerror = function () { no({ message: 'That file isn\'t a picture we can use.' }); };
+        im.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function sendRevision(form, sid) {
+    var btn = form.querySelector('[type=submit]'), err = form.querySelector('.err');
+    var fields = {}; FIELDS.forEach(function (f) { fields[f] = form.elements[f].value; });
+    var file = form.elements.pic.files && form.elements.pic.files[0];
+    btn.disabled = true; btn.textContent = 'Sending…'; err.textContent = '';
+    var up = file ? shrink(file).then(function (b64) { return API.call('uploadMedia', { mimeType: 'image/jpeg', dataBase64: b64, name: 'revision.jpg' }); })
+      .then(function (m) { return [{ id: m.id, stage: form.elements.stage.value }]; }) : Promise.resolve([]);
+    up.then(function (media) { return API.call('dashRevise', { sessionId: sid, fields: fields, media: media, note: form.elements.note.value }); })
+      .then(function () { S.open[sid] = false; toast('Revision sent to your teacher.'); return refresh(); })
+      .catch(function (e) { err.textContent = errMsg(e); btn.disabled = false; btn.textContent = 'Send my revision'; });
+  }
+  function refresh() { return API.call('dashMe').then(function (d) { S.d = d; S.offset = d.serverNow - Date.now(); render(); }); }
+  function portfolioHtml(d) {
+    var p = d.portfolio, ents = d.entries || [];
+    if (!p) return '';
+    var slot = function (i) {
+      var pk = p.picks[i] || {};
+      return '<div class="pf-slot"><label for="pf-e' + i + '">Pick ' + (i + 1) + '</label><select id="pf-e' + i + '" name="e' + i + '"><option value="">Choose an entry…</option>' +
+        ents.map(function (e) { return '<option value="' + h(e.id) + '"' + (String(pk.sessionId) === String(e.id) ? ' selected' : '') + '>Entry #' + e.entryNo + ' · ' + h(when(e.when)) + '</option>'; }).join('') + '</select>' +
+        '<input type="text" name="w' + i + '" maxlength="300" placeholder="Why this one?" aria-label="Why pick ' + (i + 1) + ' shows your best work" value="' + h(pk.why || '') + '"></div>';
+    };
+    return '<div class="card-h"><h2>My best work</h2><span class="muted small">Up to 3 entries</span></div>' +
+      '<form id="pf" class="pf" novalidate>' + slot(0) + slot(1) + slot(2) +
+      '<div class="field"><label for="pf-r">How did you grow?</label><textarea id="pf-r" name="r" rows="3" maxlength="1000">' + h(p.reflection) + '</textarea></div>' +
+      '<div class="err" role="alert"></div><button class="btn primary" type="submit">Save my best work</button></form>';
+  }
+  function savePortfolio(form) {
+    var picks = [0, 1, 2].map(function (i) { return { sessionId: form.elements['e' + i].value, why: form.elements['w' + i].value }; }).filter(function (x) { return x.sessionId; });
+    var btn = form.querySelector('[type=submit]'); btn.disabled = true;
+    API.call('dashPortfolio', { picks: picks, reflection: form.elements.r.value }).then(function () { toast('Best work saved.'); return refresh(); })
+      .catch(function (e) { form.querySelector('.err').textContent = errMsg(e); btn.disabled = false; });
+  }
+  function peerHtml(d) {
+    var head = '<div class="card-h"><h2>Give feedback</h2><span class="muted small">Tap a classmate\'s picture to leave a pin</span></div>';
+    if (!S.peer) return head + '<button type="button" class="btn" data-act="peer-load">Show today\'s 2 classmates</button>';
+    if (!S.peer.length) return head + '<p class="small muted">No classmate entries yet today.</p>';
+    return head + '<div class="samples">' + S.peer.map(function (t) {
+      var pins = t.mine.map(function (m, i) { return { m: m, n: i + 1 } });
+      var draft = S.draft && S.draft.sessionId === t.sessionId ? S.draft : null;
+      return '<article class="sample peer" data-peer="' + h(t.sessionId) + '"><div class="sample-h"><h3>' + h(t.name) + ', entry #' + t.entryNo + '</h3><span class="muted small">' + h(when(t.when, true)) + '</span></div>' +
+        '<div style="display:flex;flex-direction:column;gap:var(--s3)"><div class="pics">' + t.media.map(function (m) {
+          return '<div class="pic tap" role="button" tabindex="0" aria-label="Drop a pin on this picture" data-media="' + h(m.id) + '" data-thumb="' + h(m.type === 'video' && m.posterId ? m.posterId : m.id) + '">' +
+            pins.filter(function (p) { return p.m.media === m.id; }).map(function (p) { return '<b class="pin mk k-' + h(p.m.kind) + '" style="left:' + (p.m.x * 100).toFixed(1) + '%;top:' + (p.m.y * 100).toFixed(1) + '%">' + p.n + '</b>'; }).join('') +
+            (draft && draft.media === m.id ? '<b class="pin mk k-' + draft.kind + ' draft" style="left:' + (draft.x * 100).toFixed(1) + '%;top:' + (draft.y * 100).toFixed(1) + '%">+</b>' : '') + '</div>';
+        }).join('') + '</div>' + (t.endDetails ? '<div class="stage"><i>End State</i><span>' + h(t.endDetails) + '</span></div>' : '') + (t.goalsNext ? '<div class="stage"><i>Next time</i><span>' + h(t.goalsNext) + '</span></div>' : '') + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:var(--s3)">' +
+        (draft ? '<form class="pinform" novalidate><h3>Your pin</h3><div class="seg" role="radiogroup" aria-label="Pin type">' +
+          ['glow', 'grow'].map(function (k) { return '<button type="button" role="radio" data-act="pin-kind" data-k="' + k + '" aria-checked="' + (draft.kind === k) + '">' + (k === 'glow' ? 'Glow' : 'Grow') + '</button>'; }).join('') +
+          '</div><input type="text" name="t" maxlength="240" placeholder="' + (draft.kind === 'glow' ? 'What works well here?' : 'What could make this better?') + '" aria-label="Your feedback"><div class="err" role="alert"></div>' +
+          '<div class="acts"><button class="btn primary" type="submit">Send pin</button><button class="btn" type="button" data-act="pin-cancel">Cancel</button></div></form>'
+          : '') +
+        (pins.length ? '<div class="notes">' + pins.map(function (p) { return '<div class="note"><span class="pin k-' + h(p.m.kind) + '">' + p.n + '</span><div><b>' + h(p.m.kind) + ' · ' + (p.m.status === 'approved' ? 'shared' : p.m.status === 'hidden' ? 'not shared' : 'waiting') + '</b>' + h(p.m.text) + '</div></div>'; }).join('') + '</div>' : '') +
+        '</div></article>';
+    }).join('') + '</div>';
+  }
+  function drawPeer() { var el = $('#peercard'); if (el) { el.innerHTML = peerHtml(S.d); thumbs(); } }
+  function wire() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'), art = e.target.closest('[data-sid]');
+      var sid = art ? art.getAttribute('data-sid') : '';
+      if (b) {
+        var act = b.getAttribute('data-act');
+        if (act === 'room') { openRoom(false); return; }
+        if (act === 'gcp') { S.gcp = b.getAttribute('data-id'); render(); return; }
+        if (act === 'gtick') { var gk = b.getAttribute('data-id').split('|'), gi = Number(gk[1]); setTick(gk[0], gi, (ticks()[gk[0]] || []).indexOf(gi) < 0); render(); return; }
+        if (act === 'tab') { S.tab = b.getAttribute('data-t'); S.open = {}; S.draft = null; S.modal = null; render(); return; }
+        if (act === 'go') { var j = Math.max(0, Math.min(SLIDES.length - 1, idx() + Number(b.getAttribute('data-dir')))); S.tab = SLIDES[j][0]; render(); return; }
+        if (act === 'pop') { S.modal = { p: b.getAttribute('data-p'), id: b.getAttribute('data-id') }; S.open = {}; drawPop(); thumbs(); var x0 = $('.pop-x'); if (x0) x0.focus(); return; }
+        if (act === 'pop-close') { S.modal = null; S.open = {}; S.draft = null; drawPop(); return; }
+        if (act === 'revise') { S.open[sid] = true; render(); var f = document.querySelector('[data-sid="' + sid + '"] form.rev textarea'); if (f) f.focus(); }
+        else if (act === 'revise-cancel') { S.open[sid] = false; render(); }
+        else if (act === 'tag') {
+          var x = S.d.samples.filter(function (q) { return String(q.id) === sid; })[0], i = Number(b.getAttribute('data-i'));
+          var tags = (x.tags || []).slice(), at = tags.indexOf(i); if (at >= 0) tags.splice(at, 1); else tags.push(i);
+          b.disabled = true;
+          API.call('dashTag', { sessionId: sid, tags: tags }).then(refresh).catch(function (er) { toast(errMsg(er), true); b.disabled = false; });
+        } else if (act === 'best') {
+          var p = S.d.portfolio, picks = p.picks.slice(), k = picks.map(function (q) { return String(q.sessionId); }).indexOf(sid);
+          if (k >= 0) picks.splice(k, 1); else if (picks.length >= 3) return toast('You already have 3 picks. Remove one in My best work first.', true); else picks.push({ sessionId: sid, why: '' });
+          API.call('dashPortfolio', { picks: picks, reflection: p.reflection }).then(function () { toast(k >= 0 ? 'Removed from your best work.' : 'Added to your best work. Say why in My best work.'); return refresh(); }).catch(function (er) { toast(errMsg(er), true); });
+        } else if (act === 'peer-load') {
+          b.disabled = true; b.textContent = 'Loading…';
+          API.call('dashPeerList').then(function (r) { S.peer = r.targets; drawPeer(); }).catch(function (er) { toast(errMsg(er), true); b.disabled = false; b.textContent = 'Show today\'s classmates'; });
+        } else if (act === 'pin-kind') { S.draft.kind = b.getAttribute('data-k'); var keep = ($('.pinform input') || {}).value || ''; drawPeer(); var inp = $('.pinform input'); if (inp) { inp.value = keep; inp.focus(); } }
+        else if (act === 'pin-cancel') { S.draft = null; drawPeer(); }
+        return;
+      }
+      var tap = e.target.closest('.pic.tap');
+      if (tap) placePin(tap, e);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && S.modal) { S.modal = null; S.open = {}; S.draft = null; drawPop(); return; }
+      var tg = e.target && e.target.tagName;
+      if (!S.modal && !S.room && S.d && !/INPUT|TEXTAREA|SELECT/.test(tg || '') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { var k = Math.max(0, Math.min(SLIDES.length - 1, idx() + (e.key === 'ArrowRight' ? 1 : -1))); if (SLIDES[k][0] !== S.tab) { S.tab = SLIDES[k][0]; render(); } return; } var t = e.target.closest && e.target.closest('.pic.tap'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); placePin(t, null); } });
+    document.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      if (f.classList.contains('rev')) sendRevision(f, f.closest('[data-sid]').getAttribute('data-sid'));
+      else if (f.id === 'pf') savePortfolio(f);
+      else if (f.classList.contains('pinform')) sendPin(f);
+    });
+  }
+  (function () {
+    var x0 = null, y0 = 0;
+    document.addEventListener('touchstart', function (e) { var st = e.target.closest && e.target.closest('.deck'); x0 = st && !S.modal ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { var k = Math.max(0, Math.min(SLIDES.length - 1, idx() + (dx < 0 ? 1 : -1))); S.tab = SLIDES[k][0]; render(); }
+    }, { passive: true });
+  })();
+  function placePin(tap, e) {
+    var r = tap.getBoundingClientRect(), x = e ? (e.clientX - r.left) / r.width : 0.5, y = e ? (e.clientY - r.top) / r.height : 0.5;
+    S.draft = { sessionId: tap.closest('[data-peer]').getAttribute('data-peer'), media: tap.getAttribute('data-media'), x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)), kind: (S.draft && S.draft.kind) || 'glow' };
+    drawPeer(); var inp = $('.pinform input'); if (inp) inp.focus();
+  }
+  function sendPin(f) {
+    var d = S.draft, btn = f.querySelector('[type=submit]'); btn.disabled = true;
+    API.call('dashPeerPin', { sessionId: d.sessionId, media: d.media, x: d.x, y: d.y, kind: d.kind, text: f.elements.t.value })
+      .then(function () { S.draft = null; toast('Pin sent. Your teacher checks it before your classmate sees it.'); return API.call('dashPeerList'); })
+      .then(function (r) { S.peer = r.targets; drawPeer(); })
+      .catch(function (e) { f.querySelector('.err').textContent = errMsg(e); btn.disabled = false; });
+  }
+  function lastHtml(d) {
+    var x = d.samples[0];
+    if (!x) return '<div class="card-h"><h2>My last entry</h2></div><p class="muted">Your entries show up here.</p>';
+    return '<div class="card-h"><h2>My last entry</h2><span class="muted small">#' + x.entryNo + ' · ' + h(when(x.when)) + '</span>' +
+      '<span class="score num" title="Growth score" style="margin-left:auto">' + x.score + '</span></div>' +
+      sampleHtml(x, { big: true });
+  }
+  var HK = { strength: 'Strength', comment: 'Comment', question: 'Question', feedforward: 'Next step' };
+  var HB = { ps: 'Starting picture', pe: 'Ending picture', ts: 'Starting details', te: 'Ending details', tg: 'Goal for today', tn: 'Goal for next session' };
+  function helmHtml(hm) {
+    if (!hm || !hm.cps) return '';
+    var cps = Object.keys(hm.cps).sort(function (a, b) { return Number(b) - Number(a); }).slice(0, 3);
+    var slides = [];
+    cps.forEach(function (cp) { (hm.cps[cp] || []).forEach(function (s) { if (s.notes && s.notes.length) slides.push({ cp: cp, s: s }); }); });
+    if (!slides.length) return '';
+    return '<div class="card-h"><h2>Notes on my slides</h2><span class="muted small">From Helm\'s slide review' + (hm.asOf ? ', ' + h(when(Date.parse(hm.asOf))) : '') + '</span></div><div class="samples">' +
+      slides.slice(0, 8).map(function (o) {
+        return '<article class="sample"><div class="sample-h"><h3>Checkpoint ' + h(o.cp) + ', slide ' + h(o.s.n) + '</h3></div><div style="display:flex;flex-direction:column;gap:var(--s2)">' +
+          Object.keys(HB).filter(function (k) { return o.s.txt && o.s.txt[k]; }).map(function (k) { return '<div class="stage"><i>' + HB[k] + '</i>' + h(o.s.txt[k]) + '</div>'; }).join('') +
+          '</div><div class="notes">' + o.s.notes.map(function (x, i) { return '<div class="note"><span class="pin k-' + h(x.k) + '">' + (i + 1) + '</span><div><b>' + h(HK[x.k] || x.k) + (HB[x.b] ? ' · ' + HB[x.b] : '') + '</b>' + h(x.t) + '</div></div>'; }).join('') + '</div></article>';
+      }).join('') + '</div>';
+  }
+  /* ---------- slides (one idea per slide) + popups for detail ---------- */
+  var SLIDES = [['guide', 'Guide', '🗺'], ['now', 'Due', '⏱'], ['last', 'Last entry', '🖼'], ['work', 'My work', '🗂'], ['cp', 'Checkpoint', '🎯'], ['peers', 'Peers', '💬'], ['stats', 'Stats', '📈']];
+  function idx() { var t = S.tab || 'guide'; for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i][0] === t) return i; return 0; }
+  function thumbTag(m, cls, pins) {
+    return '<div class="pic ' + (cls || '') + '" data-thumb="' + h(m.type === 'video' && m.posterId ? m.posterId : m.id) + '"><span>' + h(m.stage || '') + '</span>' +
+      (pins || []).map(function (p) { return '<b class="pin mk k-' + h(p.m.kind) + '" style="left:' + (p.m.x * 100).toFixed(1) + '%;top:' + (p.m.y * 100).toFixed(1) + '%">' + p.n + '</b>'; }).join('') + '</div>';
+  }
+  /* ---------- the Guide (1.5): home slide ---------- */
+  var TICK_KEY = 'gl-guide-ticks';
+  function ticks() { try { return JSON.parse(localStorage.getItem(TICK_KEY) || '{}') || {}; } catch (e) { return S.mticks || (S.mticks = {}); } }
+  function setTick(cp, i, on) { var t = ticks(), a = (t[cp] || []).filter(function (x) { return x !== i; }); if (on) a.push(i); t[cp] = a; S.mticks = t; try { localStorage.setItem(TICK_KEY, JSON.stringify(t)); } catch (e) { } }
+  function guideCp(d) { var g = d.guide, id = S.gcp || (g && g.current); return g ? g.checkpoints.filter(function (x) { return x.id === id; })[0] || g.checkpoints[g.checkpoints.length - 1] : null; }
+  function daysLeft(ms) { var n = Math.ceil((ms - now()) / 86400000); return n > 1 ? n + ' days left' : n === 1 ? '1 day left' : n === 0 ? 'Due today' : 'Past due'; }
+  function slideGuide(d) {
+    var g = d.guide, cp = guideCp(d);
+    if (!g || !cp) return '<p class="kicker">Guide</p><p class="big-q">No guide yet.</p>' + (d.checkpoint.guideUrl ? '<div class="slide-acts"><a class="btn primary" href="' + h(d.checkpoint.guideUrl) + '" target="_blank" rel="noopener">Open the Activity Guide</a></div>' : '');
+    var isCur = cp.id === g.current, done = ticks()[cp.id] || [], next = -1;
+    cp.steps.forEach(function (x, i) { if (next < 0 && done.indexOf(i) < 0) next = i; });
+    var due = isCur ? (cp.due || d.checkpoint.due) : cp.due;
+    return '<nav class="cp-row" aria-label="Checkpoints">' + g.checkpoints.map(function (x) {
+        return '<button type="button" class="cp-chip' + (x.id === g.current ? ' cur' : '') + '" data-act="gcp" data-id="' + h(x.id) + '"' + (x.id === cp.id ? ' aria-current="true"' : '') + '>' + h(x.id.replace('CP', 'CP ')) + '</button>';
+      }).join('') + '</nav>' +
+      '<p class="kicker">' + (isCur ? 'Now · ' : 'Earlier · ') + h(cp.id.replace('CP', 'Checkpoint ')) + (isCur && due ? ' · <b>' + h(daysLeft(due)) + '</b>' : '') + '</p>' +
+      '<h2 class="g-name">' + h(cp.name) + '</h2>' +
+      (cp.sameAs ? '<p class="muted small">Same steps as ' + h(cp.sameAs.replace('CP', 'Checkpoint ')) + '.</p>' : '') +
+      '<ol class="g-steps">' + cp.steps.map(function (x, i) {
+        var ok = done.indexOf(i) >= 0;
+        return '<li><button type="button" class="g-step' + (ok ? ' ok' : '') + (i === next ? ' next' : '') + '" data-act="pop" data-p="step" data-id="' + h(cp.id + '|' + i) + '">' +
+          '<span class="g-ic" aria-hidden="true">' + (ok ? '✓' : h(x.icon || (i + 1))) + '</span><span class="g-t">' + h(x.short || x.title) + '</span>' +
+          (i === next ? '<span class="g-next">▶ Start here</span>' : '') + '</button></li>';
+      }).join('') + '</ol>' +
+      '<div class="slide-acts">' + (cp.ican ? '<button type="button" class="btn" data-act="pop" data-p="ican" data-id="' + h(cp.id) + '">🎯 I can</button>' : '') +
+      (g.sidequests ? '<button type="button" class="btn" data-act="pop" data-p="sq">🗺️ Side quests</button>' : '') +
+      (!isCur ? '<button type="button" class="btn primary" data-act="gcp" data-id="' + h(g.current) + '">Back to now</button>' : '') + '</div>';
+  }
+  function stepPop(d, id) {
+    var k = String(id || '').split('|'), cp = (d.guide.checkpoints.filter(function (x) { return x.id === k[0]; })[0]), i = Number(k[1]), x = cp && cp.steps[i];
+    if (!x) return ['', ''];
+    var ok = (ticks()[cp.id] || []).indexOf(i) >= 0;
+    return [x.title || x.short,
+      '<p class="big-q g-line">' + h(x.line || x.text) + '</p>' +
+      (x.minutes ? '<p class="muted small">⏱ About ' + x.minutes + ' min</p>' : '') +
+      (x.tasks.length ? '<ul class="g-tasks">' + x.tasks.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul>' : '') +
+      (x.links.length ? '<div class="slide-acts left">' + x.links.map(function (l) { return '<a class="btn" href="' + h(l.url) + '" target="_blank" rel="noopener">' + h(l.label) + ' ↗</a>'; }).join('') + '</div>' : '') +
+      ((x.text && x.text !== x.line) || x.why ? '<details class="fold"><summary>More</summary>' + (x.text && x.text !== x.line ? '<p>' + h(x.text) + '</p>' : '') + (x.why ? '<p class="muted"><b>Why:</b> ' + h(x.why) + '</p>' : '') + '</details>' : '') +
+      '<div class="slide-acts"><button type="button" class="btn' + (ok ? '' : ' primary') + '" data-act="gtick" data-id="' + h(cp.id + '|' + i) + '">' + (ok ? 'Mark not done' : '✓ Done') + '</button>' +
+      (i + 1 < cp.steps.length ? '<button type="button" class="btn" data-act="pop" data-p="step" data-id="' + h(cp.id + '|' + (i + 1)) + '">Next step ›</button>' : '') + '</div>'];
+  }
+  function sqPop(d) {
+    var q = d.guide.sidequests;
+    return ['Side quests', '<p class="big-q g-line">' + h(q.when) + '</p>' +
+      '<div class="tiles q-tiles">' + q.quests.map(function (x) { return '<div class="tile"><b>' + h(x.icon || '') + ' ' + h(x.name) + '</b><span>' + h(x.line || '') + '</span></div>'; }).join('') + '</div>' +
+      '<ol class="g-tasks num">' + q.log.map(function (r) { return '<li>' + h(r[0] || '') + ' <b>' + h(r[1] || '') + '</b> ' + h(r[2] || '') + '</li>'; }).join('') + '</ol>' +
+      '<p class="muted small">' + h(q.where) + (q.more ? ' ' + h(q.more) : '') + '</p>'];
+  }
+  function slideNow(d) {
+    var c = d.checkpoint, cr = c.classroom, done = cr && (cr.state === 'TURNED_IN' || cr.state === 'RETURNED');
+    var pct = Math.max(0, Math.min(100, c.percent || 0));
+    return '<p class="kicker">' + h(c.name || 'This checkpoint') + '</p>' +
+      (c.due && c.due > now() ? '<div class="count big" id="count" data-due="' + c.due + '" aria-live="off"></div>' : '<p class="big-n">' + (c.due ? 'Due date passed' : '') + '</p>') +
+      '<div class="rings"><div class="ring" style="--p:' + pct + '"><b>' + c.counted + '/' + c.target + '</b><span>entries</span></div>' +
+      '<div class="ring" style="--p:' + Math.min(100, Math.round((c.growth || 0) / Math.max(1, c.quota) * 100)) + '"><b>' + (c.growth === null || c.growth === undefined ? '–' : c.growth) + '</b><span>growth · aim ' + c.quota + '</span></div></div>' +
+      '<div class="slide-acts">' + (done ? '<span class="pill ok">✓ Turned in</span>' : (cr && cr.link ? '<a class="btn primary" href="' + h(cr.link) + '" target="_blank" rel="noopener">Turn in on Classroom</a>' : '')) +
+      '<button type="button" class="btn" data-act="pop" data-p="turnin" aria-label="Why turn in?">?</button></div>';
+  }
+  function slideLast(d) {
+    var x = d.samples[0];
+    if (!x) return '<p class="kicker">Last entry</p><p class="big-q">No entries yet.</p>';
+    var f = x.feedForward, next = f ? (f.push ? (f.push.strategize || f.push.pinpoint) : f.text) : '';
+    var pins = {}; (x.marks || []).forEach(function (m, i) { (pins[m.media] = pins[m.media] || []).push({ n: i + 1, m: m }); });
+    return '<p class="kicker">Entry #' + x.entryNo + ' · ' + h(when(x.when)) + ' <span class="score-badge">' + x.score + '</span></p>' +
+      (x.media.length ? '<div class="hero-pics">' + x.media.slice(0, 2).map(function (m) { return '<button type="button" class="pic-btn" data-act="pop" data-p="entry" data-id="' + h(x.id) + '">' + thumbTag(m, 'hero', pins[m.id]) + '</button>'; }).join('') + '</div>' : '') +
+      (next ? '<p class="big-q"><span>Try next</span>' + h(next) + '</p>' : '') +
+      '<div class="slide-acts"><button type="button" class="btn" data-act="pop" data-p="entry" data-id="' + h(x.id) + '">Notes</button>' +
+      '<button type="button" class="btn" data-act="pop" data-p="tips">Tips</button><button type="button" class="btn primary" data-act="room">Growth Log</button></div>';
+  }
+  function slideWork(d) {
+    if (!d.samples.length) return '<p class="kicker">My work</p><p class="big-q">No entries yet.</p>';
+    return '<p class="kicker">My work</p><div class="tiles-grid">' + d.samples.map(function (x) {
+      var m = x.media.filter(function (q) { return q.stage === 'end'; })[0] || x.media[0];
+      return '<button type="button" class="tile-btn" data-act="pop" data-p="entry" data-id="' + h(x.id) + '">' + (m ? thumbTag(m, '') : '<div class="pic"></div>') +
+        '<span class="tb"><b>#' + x.entryNo + '</b><em>' + x.score + '</em>' + (x.feedForward ? '<i class="dot-ff" title="Feedforward"></i>' : '') + (bestHas(x.id) ? '<i class="star">★</i>' : '') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function slideCp(d) {
+    var c = d.checkpoint;
+    var b = function (p, l) { return '<button type="button" class="btn" data-act="pop" data-p="' + p + '">' + l + '</button>'; };
+    return '<p class="kicker">' + h(c.name || 'Checkpoint') + '</p><p class="big-q">' + h(c.essentialQuestion || c.learningTarget || 'What will you build next?') + '</p>' +
+      '<div class="slide-acts">' + (c.criteria && c.criteria.length ? b('criteria', 'Criteria') : '') + ((c.guideSteps && c.guideSteps.length) || c.guideUrl ? b('guide', 'Guide') : '') +
+      (c.learningTarget && c.essentialQuestion ? b('target', 'Target') : '') + (d.portfolio ? b('best', '★ Best work') : '') + '</div>';
+  }
+  function slidePeers(d) {
+    return '<p class="kicker">Peers</p><p class="big-q">Give 2 classmates a glow or a grow.</p><div class="slide-acts"><button type="button" class="btn primary" data-act="pop" data-p="peers">Start</button></div>';
+  }
+  function slideStats(d) {
+    var s = d.stats, t = function (v, l) { return '<div class="tile"><b>' + (v === null || v === undefined ? '–' : h(v)) + '</b><span>' + l + '</span></div>'; };
+    return '<p class="kicker">Stats</p><div class="tiles">' + t(s.entries, 'entries') + t(s.minutes, 'minutes') + t(s.avgGrowth, 'avg growth') + t(s.streak, 'day streak') + '</div>' +
+      (d.streak ? streakHtml(d.streak) : '') + '<div class="slide-acts"><button type="button" class="btn" data-act="pop" data-p="stats">More</button></div>';
+  }
+  var SLIDE_FN = { guide: slideGuide, now: slideNow, last: slideLast, work: slideWork, cp: slideCp, peers: slidePeers, stats: slideStats };
+  /* popups */
+  function popHtml(m) {
+    var d = S.d, c = d.checkpoint, x;
+    if (m.p === 'entry') { x = d.samples.filter(function (q) { return String(q.id) === String(m.id); })[0]; return x ? ['Entry #' + x.entryNo, '<div class="samples">' + sampleHtml(x, { big: true }) + '</div>'] : ['', '']; }
+    if (m.p === 'step') return stepPop(d, m.id);
+    if (m.p === 'sq') return sqPop(d);
+    if (m.p === 'ican') { x = d.guide && d.guide.checkpoints.filter(function (q) { return q.id === m.id; })[0]; return ['I can…', '<p class="big-q g-line">' + h(x ? x.ican : '') + '</p>']; }
+    if (m.p === 'tips') return ['Improve your next entry', coachHtml(d)];
+    if (m.p === 'turnin') return ['Turn in', '<p>Click <b>Turn in</b> on Classroom so it isn\'t marked Missing. It doesn\'t change your grade.</p>'];
+    if (m.p === 'criteria') return ['Criteria', '<ul class="obj">' + c.criteria.map(function (o, i) { var n = c.evidence ? c.evidence[i] || 0 : 0; return '<li>' + h(o) + (n ? ' <span class="chip ev">' + n + ' ✓</span>' : '') + '</li>'; }).join('') + '</ul><p class="xs muted">Tag entries in My work.</p>'];
+    if (m.p === 'guide') return ['Activity Guide', (c.guideSteps && c.guideSteps.length ? '<ol class="steps">' + c.guideSteps.map(function (g) { return '<li>' + (g.title ? '<b>' + h(g.title) + '</b>' : '') + h(g.text) + '</li>'; }).join('') + '</ol>' : '') + (c.guideUrl ? '<p><a href="' + h(c.guideUrl) + '" target="_blank" rel="noopener">Open the Activity Guide</a></p>' : '')];
+    if (m.p === 'target') return ['Learning target', '<p>' + h(c.learningTarget) + '</p>'];
+    if (m.p === 'best') return ['My best work', portfolioHtml(d)];
+    if (m.p === 'peers') return ['Give feedback', '<div id="peercard">' + peerHtml(d) + '</div>'];
+    if (m.p === 'stats') return ['My stats', statsHtml(d) + historyHtml(d) + helmHtml(d.helm)];
+    return ['', ''];
+  }
+  function drawPop() {
+    var root = $('#pop');
+    if (!S.modal) { if (root) root.hidden = true; document.body.classList.remove('in-pop'); return; }
+    if (!root) {
+      root = document.createElement('div'); root.id = 'pop'; root.className = 'pop';
+      root.innerHTML = '<div class="pop-bg" data-act="pop-close"></div><div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="pop-h"><div class="pop-top"><h2 id="pop-h"></h2><button type="button" class="pop-x" data-act="pop-close" aria-label="Close">✕</button></div><div class="pop-body"></div></div>';
+      document.body.appendChild(root);
+    }
+    var hb = popHtml(S.modal);
+    $('#pop-h').textContent = hb[0]; $('.pop-body').innerHTML = hb[1];
+    root.hidden = false; document.body.classList.add('in-pop');
+    if (S.modal.p === 'peers' && !S.peer) API.call('dashPeerList').then(function (r) { S.peer = r.targets; drawPeer(); }).catch(function () { });
+  }
+  function render() {
+    var d = S.d, i = idx(), t = SLIDES[i][0];
+    app.innerHTML = '<header class="top"><img alt="Helm, Learning Console" src="' + LOCKUP + '">' + (CFG.crest ? '<img class="crest" alt="' + h(CFG.school || '') + '" src="' + h(CFG.crest) + '">' : '') + '' +
+      '<div class="who"><b>' + h(d.me.first || d.me.name) + '</b><span class="muted small">' + h(d.me.classKey) + '</span> · <button class="linkbtn" id="out" type="button">Sign out</button></div></header>' +
+      '<section class="card live" id="live" aria-live="polite"></section>' +
+      '<div class="deck"><button type="button" class="nav-arrow prev" data-act="go" data-dir="-1" aria-label="Previous slide"' + (i ? '' : ' disabled') + '>‹</button>' +
+      '<section class="slide s-' + t + '" aria-label="' + h(SLIDES[i][1]) + '">' + SLIDE_FN[t](d) + '</section>' +
+      '<button type="button" class="nav-arrow next" data-act="go" data-dir="1" aria-label="Next slide"' + (i < SLIDES.length - 1 ? '' : ' disabled') + '>›</button></div>' +
+      '<nav class="tabbar" aria-label="Slides">' + SLIDES.map(function (x) { return '<button type="button" data-act="tab" data-t="' + x[0] + '"' + (x[0] === t ? ' aria-current="page"' : '') + '><span aria-hidden="true">' + x[2] + '</span>' + x[1] + '</button>'; }).join('') + '</nav>';
+    $('#out').addEventListener('click', function () { renderLogin(); });
+    drawLive(); drawPop(); tick(); thumbs();
+    var cr = $('.cp-row'), cc = $('.cp-chip[aria-current]'); if (cr && cc) cr.scrollLeft = Math.max(0, cc.offsetLeft - cr.offsetLeft - cr.clientWidth + cc.offsetWidth + 8);
+  }
+  function thumbs() {
+    var list = [].slice.call(document.querySelectorAll('[data-thumb]'));
+    var next = function () {
+      var el = list.shift(); if (!el) return;
+      var id = el.getAttribute('data-thumb');
+      var show = function (src) { if (src) { var im = new Image(); im.alt = 'Photo from this entry'; im.src = src; el.appendChild(im); } else el.insertAdjacentHTML('beforeend', '<div class="none">No preview</div>'); };
+      if (S.thumbs[id] !== undefined) { show(S.thumbs[id]); return next(); }
+      API.call('dashThumb', { id: id }).then(function (t) { S.thumbs[id] = t.none ? '' : 'data:' + t.mimeType + ';base64,' + t.dataBase64; show(S.thumbs[id]); })
+        .catch(function () { show(''); }).then(next);
+    };
+    next(); next();
+  }
+  wire();
+  load();
+})();
+</script>
+</body>
+</html>

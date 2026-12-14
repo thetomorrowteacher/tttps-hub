@@ -1,0 +1,769 @@
+{
+ "format": "helm.guide.v1",
+ "title": "BrandBuilder Activity Guide",
+ "source": {
+  "kind": "gdoc",
+  "id": "1IlHTcIQ59VXPtD5EoXIIKgcGrcmX1otgO97K_Ia78EU"
+ },
+ "terms": {
+  "Build Map": "ProtoDev's plan for your build: your main tool, your first three steps, and your sprints.",
+  "ProtoDev": "Your build coach. It scans your idea, picks your tools, and gives you a Build Map.",
+  "Starting State": "Entry number, a photo of where your project is right now, the details, and your goals for today.",
+  "Ending State": "A photo of your new progress, what you got done, and your goals for next session.",
+  "Daily Growth Log": "The slide you fill in every class session. Starting State at the start, Ending State at the end.",
+  "Feedforward Force": "The Beta Tester's Network. Other students test your prototype and give you forward-looking feedback.",
+  "Prototype": "An early working version of your idea that proves how it works.",
+  "X-Gem start prompt": "\"You are now (name). Read the attached file and follow it exactly for the rest of this chat. Start now.\"",
+  "Empathy Map": "A chart of what your client says, thinks, does and feels about the problem."
+ },
+ "faq": [
+  {
+   "q": "Old checkpoint?",
+   "a": "No. Use the current Checkpoint for current Daily Log entries.",
+   "long": "Can I still complete Checkpoint 5?"
+  },
+  {
+   "q": "Entry numbers?",
+   "a": "Yes. Continue in order from your last Checkpoint entry.",
+   "long": "Should I continue my previous entry numbers?"
+  },
+  {
+   "q": "Build finished?",
+   "a": "Ask ProtoDev for new core pathway options (Game Designer, CS/AI, Digital Artist, 3D Modeler, Sound, Content Creator, Industrial Designer) and update your Build Map.",
+   "long": "What if I finished my build?"
+  },
+  {
+   "q": "ProtoDev resets?",
+   "a": "Download ProtoDev.md, attach it with your Build Map and last Growth Log to any AI, and ask it to continue where you left off.",
+   "long": "What if ProtoDev keeps resetting?"
+  },
+  {
+   "q": "No project access?",
+   "a": "Ask ProtoDev for other steps that still move your Build Map forward, and log those in your Growth Log.",
+   "long": "I can't get to my project."
+  },
+  {
+   "q": "Done early?",
+   "a": "Go on a side quest. Log your start % and end % in your Growth Log."
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CP3",
+   "name": "Client Profile and Empathy Map",
+   "phase": "Phase 1: Empathize | Define",
+   "steps": [
+    {
+     "icon": "👤",
+     "short": "Client Profile",
+     "title": "Complete the Client Profile",
+     "line": "Pick a client with your team. Interview them with ClientCall. Add the profile to your portfolio.",
+     "text": "Open the Client Briefing (Nexus Narratives) and choose a shared client for your team. Use ClientCall to interview the client and answer its questions, then copy the profile into your portfolio as slide 6.",
+     "why": "You can't solve a problem for someone you don't understand.",
+     "minutes": 40,
+     "img": "guide/g8.jpg",
+     "tasks": [
+      "Choose a shared client from the Nexus Narratives",
+      "Interview the client with ClientCall",
+      "Fill in the shared Client Profile slide",
+      "Copy it into your portfolio as slide 6"
+     ],
+     "links": [
+      {
+       "label": "Client Briefing",
+       "url": "https://docs.google.com/presentation/d/e/2PACX-1vQ72bPxm9Kn5lMdnE4g_Tf1evJn3ZcV7yW7zj4U9HdlRwOwahnOZZ0fa0Wl9tEgl40GlRA8JNQwL23S/pub"
+      },
+      {
+       "label": "ClientCall",
+       "url": "https://gemini.google.com/gem/1lHxVbRQKPZKU7iJrimTMvNiOCmCgVeYp"
+      }
+     ]
+    },
+    {
+     "icon": "❤️",
+     "short": "Empathy Map",
+     "title": "Complete the Client Empathy Map",
+     "line": "Fill in Says, Feels, Does and Thinks. Write one sentence about the problem. Add it as slide 7.",
+     "text": "On your own, fill each quadrant of the Client Empathy Map: Says, Feels, Does, Thinks. Put your character image in the centre, then write one short Problem Statement. Add it to your portfolio as slide 7.",
+     "why": "The Empathy Map becomes the brief for every idea you build next.",
+     "minutes": 40,
+     "img": "guide/g13.jpg",
+     "tasks": [
+      "Says",
+      "Feels",
+      "Does",
+      "Thinks",
+      "Problem Statement",
+      "Add as slide 7"
+     ],
+     "links": [
+      {
+       "label": "Client Empathy Map",
+       "url": "https://canva.link/vswti5lctpbmifj"
+      }
+     ]
+    },
+    {
+     "icon": "📤",
+     "short": "Turn in",
+     "title": "Turn in Checkpoint 3 in Google Classroom",
+     "line": "Turn it in on Classroom.",
+     "text": "Complete the Checkpoint 3 submission in Google Classroom.",
+     "minutes": 5,
+     "tasks": [
+      "Click Turn in"
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "CP4",
+   "name": "SparkLab ideation",
+   "phase": "Phase 2: Ideate | Prototype | Test",
+   "steps": [
+    {
+     "icon": "💥",
+     "short": "3 worst ideas",
+     "title": "SparkLab Round 1: worst ideas",
+     "line": "Write 3 terrible ideas for your client's problem.",
+     "text": "Open Spark Lab and the shared Ideation Development Form. Generate 3 of the worst possible solutions to your client's problem, using your Client Empathy Map.",
+     "why": "Bad ideas loosen you up and point at what a good idea must avoid.",
+     "minutes": 10,
+     "img": "guide/g20.jpg",
+     "tasks": [
+      "Open Spark Lab",
+      "Open the shared Ideation Development Form",
+      "Write 3 worst ideas"
+     ],
+     "links": [
+      {
+       "label": "Spark Lab",
+       "url": "https://pflxsparklab.my.canva.site/"
+      },
+      {
+       "label": "Ideation Form",
+       "url": "https://canva.link/6vwh7opmw3fzubf"
+      }
+     ]
+    },
+    {
+     "icon": "🔄",
+     "short": "Flip them",
+     "title": "Round 2: flip them with ThinkTable",
+     "line": "Use ThinkTable to turn each bad idea into a good one.",
+     "text": "Move to Round 2 and use ThinkTable AI to turn each bad idea into a refined idea.",
+     "minutes": 10,
+     "img": "guide/g21.jpg",
+     "tasks": [
+      "Flip idea 1",
+      "Flip idea 2",
+      "Flip idea 3"
+     ],
+     "links": [
+      {
+       "label": "ThinkTable AI",
+       "url": "https://gemini.google.com/gem/008e61cf5816"
+      }
+     ]
+    },
+    {
+     "icon": "✏️",
+     "short": "Sketch",
+     "title": "Round 3: sketch on paper",
+     "line": "Sketch each idea on paper. Photograph it and add it to the form.",
+     "text": "Draw concept art for each flipped idea on paper. Take a well-lit photo, crop and brighten it, and add it to the Ideation Development Form.",
+     "minutes": 20,
+     "img": "guide/g22.jpg",
+     "tasks": [
+      "Sketch 3 ideas",
+      "Take a clear photo",
+      "Add it to the form"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🧩",
+     "short": "Merge to 1",
+     "title": "Merge into one idea",
+     "line": "Combine your 3 ideas into 1 with AI. Make 4 pictures of it from different sides.",
+     "text": "Use your own AI tool to merge the 3 flipped ideas into one, then generate an overview and three different angles (top, side, interior) with short descriptions. Update the Project Development Infographic slide.",
+     "minutes": 25,
+     "img": "guide/g23.jpg",
+     "tasks": [
+      "Merge the 3 ideas",
+      "Overview image",
+      "Angle 2",
+      "Angle 3",
+      "Angle 4",
+      "Update the infographic slide"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📤",
+     "short": "Turn in",
+     "title": "Turn in Checkpoint 4",
+     "line": "Screenshot both slides and turn them in.",
+     "text": "Submit a screenshot of both slides to Checkpoint 4 in Google Classroom.",
+     "minutes": 5,
+     "tasks": [
+      "Screenshot both slides",
+      "Turn in"
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "CP5",
+   "name": "Prototype: start building",
+   "phase": "Phase 2: Ideate | Prototype | Test",
+   "steps": [
+    {
+     "icon": "🛠️",
+     "short": "Build with ProtoDev",
+     "title": "Begin building with ProtoDev",
+     "line": "Answer ProtoDev's questions. Follow the Build Map it gives you.",
+     "text": "Use ProtoDev AI as a guide through your prototyping process. Answer each of ProtoDev's questions until it gives you a Build Map, then follow the Build Map's steps.",
+     "why": "A Build Map turns a big idea into steps you can finish in one class.",
+     "minutes": 30,
+     "img": "guide/g28.jpg",
+     "tasks": [
+      "Answer ProtoDev's questions",
+      "Get your Build Map",
+      "Start step 1 of the Build Map"
+     ],
+     "links": [
+      {
+       "label": "ProtoDev AI",
+       "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+      }
+     ]
+    },
+    {
+     "icon": "📸",
+     "short": "Growth Log",
+     "title": "Track it in your Daily Growth Log",
+     "line": "Start: photo and goal. Build 30+ minutes. End: photo and next goal. 3 sessions.",
+     "text": "Each session: complete the Starting State (entry number, picture, details, goals for today), build for 30+ minutes, then complete the Ending State (picture, details, goals for next session). Do this for 3 or more sessions.",
+     "why": "Pictures from start to end prove your growth, not just your final result.",
+     "minutes": 45,
+     "img": "guide/g31.jpg",
+     "img2": "guide/g32.jpg",
+     "video": "https://drive.google.com/file/d/1x1Gtnrw4i1lj90phepErSTgU-iv20HNA/view",
+     "tasks": [
+      "Starting State",
+      "Build 30+ minutes",
+      "Ending State",
+      "Repeat for 3 sessions"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📤",
+     "short": "Turn in",
+     "title": "Turn in Checkpoint 5",
+     "line": "Turn in your Growth Tracker.",
+     "text": "Submit the Daily Growth Tracker attached to Checkpoint 5 in Google Classroom.",
+     "minutes": 5,
+     "tasks": [
+      "Click Turn in"
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "CP6",
+   "name": "Prototype: continue",
+   "phase": "",
+   "ref": "CP5"
+  },
+  {
+   "id": "CP7",
+   "name": "Prototype: continue",
+   "phase": "",
+   "ref": "CP5"
+  },
+  {
+   "id": "CP8",
+   "name": "Prototype: continue",
+   "phase": "",
+   "ref": "CP5"
+  },
+  {
+   "id": "CP9",
+   "name": "Test: FeedForward",
+   "phase": "",
+   "ref": "CP12"
+  },
+  {
+   "id": "CP10",
+   "name": "Test: FeedForward",
+   "phase": "",
+   "ref": "CP12"
+  },
+  {
+   "id": "CP11",
+   "name": "Test: FeedForward",
+   "phase": "",
+   "ref": "CP12"
+  },
+  {
+   "id": "CP12",
+   "name": "Test: FeedForward",
+   "phase": "",
+   "ican": "I can design and build a prototype that meets my client's needs and document how my project develops across multiple work sessions.",
+   "steps": [
+    {
+     "icon": "🛠️",
+     "short": "Keep building",
+     "title": "Continue building your prototype",
+     "line": "Keep building. Follow your Build Map.",
+     "text": "Keep following your Build Map with ProtoDev as your guide (see Step 1 of Checkpoint 5).",
+     "minutes": 30,
+     "img": "guide/g28.jpg",
+     "tasks": [
+      "Open your Build Map",
+      "Finish your next Build Map step"
+     ],
+     "links": [
+      {
+       "label": "ProtoDev AI",
+       "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+      }
+     ]
+    },
+    {
+     "icon": "🤖",
+     "short": "FeedForward",
+     "title": "Start your FeedForward X-Bot",
+     "line": "Give it 4 files. Get 4 Tester Cards.",
+     "text": "Download the FeedForward file, attach it to any AI chat and type the X-Gem start prompt. Have 4 files ready: your Brand Board, Project Development Infographic, Build Map and a photo of your latest build. FeedForward asks one question at a time and helps you make Tester Cards for 4 testers: 2 peers, 1 adult and 1 professional.",
+     "why": "Testers see what you can't. Their feedforward tells you what to build next.",
+     "minutes": 25,
+     "img": "guide/g40.jpg",
+     "tasks": [
+      "Brand Board",
+      "Infographic",
+      "Build Map",
+      "Build photo",
+      "Peer 1",
+      "Peer 2",
+      "Adult",
+      "Pro"
+     ],
+     "links": [
+      {
+       "label": "FeedForward file",
+       "url": "https://drive.google.com/file/d/1LHRX_Doaf0BB-k6u7mJ8RGsnfvOw0Vjb/view"
+      }
+     ]
+    },
+    {
+     "icon": "📝",
+     "short": "Revision Plan",
+     "title": "Write your Revision Plan",
+     "line": "Use what testers said to plan changes. Save 2 tester forms and your self-check.",
+     "text": "Use the feedforward you collect to refine, innovate and improve your prototype with a Revision Plan. Keep screenshots of 2 tester forms and your Self-Evaluation for your Exit Ticket.",
+     "minutes": 15,
+     "tasks": [
+      "Revision Plan",
+      "Screenshot 2 tester forms",
+      "Self-Evaluation"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📸",
+     "short": "Growth Log",
+     "title": "Track every session in your Daily Growth Log",
+     "line": "Start photo, build 30+ minutes, end photo. 3 sessions.",
+     "text": "Starting State, build for 30+ minutes, Ending State with your goal for next session, over 3 or more sessions (see Step 2 of Checkpoint 5).",
+     "minutes": 45,
+     "img": "guide/g31.jpg",
+     "img2": "guide/g32.jpg",
+     "video": "https://drive.google.com/file/d/1x1Gtnrw4i1lj90phepErSTgU-iv20HNA/view",
+     "tasks": [
+      "Session 1",
+      "Session 2",
+      "Session 3"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📤",
+     "short": "Turn in",
+     "title": "Turn in Checkpoint 12",
+     "line": "Click Turn in before the due date.",
+     "text": "Click Turn in on Checkpoint 12 in Google Classroom before the deadline so it is not marked Missing.",
+     "minutes": 5,
+     "tasks": [
+      "Click Turn in"
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "CP13",
+   "name": "Last Build Test",
+   "phase": "BrandBuilder Phase 2: Test",
+   "due": "2026-12-17",
+   "ican": "I can design and build a prototype that meets my client's needs and document how my project develops across multiple work sessions.",
+   "steps": [
+    {
+     "icon": "🛠️",
+     "short": "Keep building",
+     "title": "Continue building your prototype",
+     "line": "Keep building. Follow your Build Map.",
+     "text": "Keep following your Build Map with ProtoDev as your guide (see Step 1 of Checkpoint 5).",
+     "minutes": 30,
+     "img": "guide/g28.jpg",
+     "tasks": [
+      "Open your Build Map",
+      "Finish your next Build Map step"
+     ],
+     "links": [
+      {
+       "label": "ProtoDev AI",
+       "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+      }
+     ]
+    },
+    {
+     "icon": "🤖",
+     "short": "FeedForward",
+     "title": "Start your FeedForward X-Bot",
+     "line": "Give it 4 files. Get 4 Tester Cards.",
+     "text": "Download the FeedForward file, attach it to any AI chat and type the X-Gem start prompt. Have 4 files ready: your Brand Board, Project Development Infographic, Build Map and a photo of your latest build. FeedForward asks one question at a time and helps you make Tester Cards for 4 testers: 2 peers, 1 adult and 1 professional.",
+     "why": "Testers see what you can't. Their feedforward tells you what to build next.",
+     "minutes": 25,
+     "img": "guide/g40.jpg",
+     "tasks": [
+      "Brand Board",
+      "Infographic",
+      "Build Map",
+      "Build photo",
+      "Peer 1",
+      "Peer 2",
+      "Adult",
+      "Pro"
+     ],
+     "links": [
+      {
+       "label": "FeedForward file",
+       "url": "https://drive.google.com/file/d/1LHRX_Doaf0BB-k6u7mJ8RGsnfvOw0Vjb/view"
+      }
+     ]
+    },
+    {
+     "icon": "📝",
+     "short": "Revision Plan",
+     "title": "Write your Revision Plan",
+     "line": "Use what testers said to plan changes. Save 2 tester forms and your self-check.",
+     "text": "Use the feedforward you collect to refine, innovate and improve your prototype with a Revision Plan. Keep screenshots of 2 tester forms and your Self-Evaluation for your Exit Ticket.",
+     "minutes": 15,
+     "tasks": [
+      "Revision Plan",
+      "Screenshot 2 tester forms",
+      "Self-Evaluation"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📸",
+     "short": "Growth Log",
+     "title": "Track every session in your Daily Growth Log",
+     "line": "Start photo, build 30+ minutes, end photo. 3 sessions.",
+     "text": "Starting State, build for 30+ minutes, Ending State with your goal for next session, over 3 or more sessions (see Step 2 of Checkpoint 5).",
+     "minutes": 45,
+     "img": "guide/g31.jpg",
+     "img2": "guide/g32.jpg",
+     "video": "https://drive.google.com/file/d/1x1Gtnrw4i1lj90phepErSTgU-iv20HNA/view",
+     "tasks": [
+      "Session 1",
+      "Session 2",
+      "Session 3"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🧭",
+     "short": "Check-In",
+     "title": "Semester Check-In",
+     "line": "1 new slide. 9 short answers.",
+     "text": "Add 1 new slide at the end of your Growth Log. Answer in short lines: 🧑‍🚀 My Alter Ego (name + 1 trait). 🎨 My Brand (name + slogan). 🎯 My Vision (1 sentence). 🤝 My Client (who + what they need). 💡 My Project (what it is + how it helps). 🛠️ My Build (what works now, add a photo). 🧪 My Change (1 thing testers made me fix). 🗂️ My Portfolio (slides done + slides missing). 🚀 Next (my first step in January).",
+     "minutes": 15,
+     "tasks": [
+      "Alter Ego",
+      "Brand",
+      "Vision",
+      "Client",
+      "Project",
+      "Build photo",
+      "Change",
+      "Portfolio",
+      "Next"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📤",
+     "short": "Turn in",
+     "title": "Turn in Checkpoint 13",
+     "line": "Click Turn in by Thu 17 Dec.",
+     "text": "Click Turn in on Checkpoint 13 in Google Classroom before Thu 17 Dec, 11:59 PM, so it is not marked Missing.",
+     "minutes": 5,
+     "tasks": [
+      "Click Turn in"
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "CP14",
+   "name": "Exhibit Design",
+   "phase": "BrandBuilder Phase 3",
+   "due": "2027-01-25",
+   "ican": "I can plan an exhibit for my brand's project that fits my client, my space and my audience.",
+   "steps": [
+    {
+     "icon": "🎯",
+     "short": "My Vision",
+     "title": "Step 29: Say your brand's vision",
+     "line": "Say your brand's vision in 1 sentence.",
+     "text": "Open your Character Forge chat. Find your Vision Statement. Make it one sentence: We help ___ to ___ so that ___. Put it on your BrandBoard slide.",
+     "minutes": 15,
+     "tasks": [
+      "Find it",
+      "1 sentence",
+      "On BrandBoard"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🤝",
+     "short": "My Client",
+     "title": "Step 30: Know your client",
+     "line": "Who is it for? What do they need?",
+     "text": "Use your Client Profile and Empathy Map. Make a Client Card: name, 1 need, 1 feeling, how your project helps.",
+     "minutes": 15,
+     "tasks": [
+      "Name",
+      "1 need",
+      "1 feeling",
+      "How I help"
+     ],
+     "links": []
+    },
+    {
+     "icon": "📣",
+     "short": "Brand It",
+     "title": "Step 31: Put your brand on your project",
+     "line": "Put your brand on your project.",
+     "text": "Add your logo, colours, font and slogan to your project. Make 1 marketing piece: poster, sign, sticker or short video.",
+     "minutes": 30,
+     "tasks": [
+      "Logo",
+      "Colours",
+      "Font",
+      "Slogan",
+      "1 marketing piece"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🗂️",
+     "short": "Portfolio",
+     "title": "Step 32: Update your Canva Portfolio",
+     "line": "Add 4 new slides in Canva.",
+     "text": "New slides: Vision, Client Card, Exhibit Plan, latest build photo. Check that slides 1 to 7 are complete.",
+     "minutes": 25,
+     "tasks": [
+      "Vision",
+      "Client Card",
+      "Exhibit Plan",
+      "Build photo",
+      "Slides 1-7 done"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🏛️",
+     "short": "Exhibit Plan",
+     "title": "Step 33: Plan your exhibit",
+     "line": "Sketch your space. Pass the 4 checks.",
+     "text": "Sketch from the top and the front. Check it is 🌀 Immersive, 💡 Innovative, 🙌 Engaging and 🌱 Mindful. List what you need (table, screen, print, props, power).",
+     "minutes": 30,
+     "tasks": [
+      "Top sketch",
+      "Front sketch",
+      "🌀 Immersive",
+      "💡 Innovative",
+      "🙌 Engaging",
+      "🌱 Mindful",
+      "Needs list"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🎤",
+     "short": "3-Min Pitch",
+     "title": "Step 34: Write and time your pitch",
+     "line": "Write it. Time it. Under 3:00.",
+     "text": "Use the Pitch Card: Hook (0:00-0:20), My Brand (0:20-0:50), My Client (0:50-1:20), My Solution (1:20-2:20), My Exhibit (2:20-2:50), Next (2:50-3:00). Key words only. Practise 3 times with a timer. Record one take on your device.",
+     "minutes": 30,
+     "tasks": [
+      "👋 Hook",
+      "🎯 Brand",
+      "🤝 Client",
+      "🛠️ Solution",
+      "🏛️ Exhibit",
+      "🚀 Next",
+      "Practise x3",
+      "Record 1 take"
+     ],
+     "links": [],
+     "why": "Hard stop at 3:00. Short and clear wins."
+    },
+    {
+     "icon": "📝",
+     "short": "Exam",
+     "title": "Step 35: Exam",
+     "line": "Pitch live + quick check.",
+     "text": "Part A: give your 3-minute pitch with your Exhibit Plan on screen (brand story, client fit, exhibit design, delivery). Part B: a 10-question quick check game on design thinking, brand words, client and the 4 exhibit checks.",
+     "minutes": 45,
+     "tasks": [
+      "Live pitch",
+      "Quick check"
+     ],
+     "links": []
+    },
+    {
+     "icon": "🛠️",
+     "short": "Keep Building",
+     "title": "Step 36: Keep building, log every session",
+     "line": "4 Growth Log sessions.",
+     "text": "Same as Checkpoint 12: Starting State, build 30+ min, Ending State, goal for next time. Keep using ProtoDev and FeedForward.",
+     "minutes": 30,
+     "tasks": [
+      "Session 1",
+      "Session 2",
+      "Session 3",
+      "Session 4"
+     ],
+     "links": [
+      {
+       "label": "ProtoDev AI",
+       "url": "https://gemini.google.com/gem/13hACoHOicvsImpHROFAjDKWCJTNYTqs-"
+      }
+     ],
+     "img": "guide/g31.jpg",
+     "img2": "guide/g32.jpg",
+     "video": "https://drive.google.com/file/d/1x1Gtnrw4i1lj90phepErSTgU-iv20HNA/view"
+    },
+    {
+     "icon": "✅",
+     "short": "Turn In",
+     "title": "Step 37: Turn in Checkpoint 14",
+     "line": "Click Turn in before the due date.",
+     "text": "Attach your Canva Portfolio link, Exhibit Plan slide and Pitch Card, then click Turn in on Checkpoint 14 in Google Classroom.",
+     "minutes": 5,
+     "tasks": [
+      "Portfolio link",
+      "Exhibit Plan",
+      "Pitch Card",
+      "Click Turn in"
+     ],
+     "links": []
+    }
+   ]
+  }
+ ],
+ "sidequests": {
+  "title": "Side quests",
+  "when": "Done with your prototype? Stuck? Go on a side quest.",
+  "where": "Tap a side quest to start. Turn in on Classroom when done.",
+  "log": [
+   [
+    "🗺️",
+    "Pick one",
+    "Tap a side quest to start."
+   ],
+   [
+    "▶️",
+    "Start %",
+    "Growth Log: write the quest and your start %."
+   ],
+   [
+    "🏁",
+    "End %",
+    "Growth Log: write your end %."
+   ]
+  ],
+  "quests": [
+   {
+    "icon": "💻",
+    "name": "CodeHS",
+    "line": "Code. Level up.",
+    "urls": {
+     "6.1": "https://classroom.google.com/c/ODY5MDc0NjI0Mjkw/a/ODk2NDkwMTA5NDc3/details",
+     "6.2": "https://classroom.google.com/c/ODcxMjQ5NDE5OTE2/a/ODk2NzM1NTE1Mzgy/details",
+     "7.1": "https://classroom.google.com/c/ODcxMjQ5Mzc4ODUy/a/ODk2NzQ5Njc1Nzk3/details",
+     "7.2": "https://classroom.google.com/c/ODU1NzA3NDY4Mjc5/a/ODk2NTE3MjQzMDg3/details",
+     "8.1": "https://classroom.google.com/c/ODU1NzA3NDQ0OTI1/a/ODk3MDI5Mjg2NjI5/details",
+     "8.2": "https://classroom.google.com/c/ODU1NzA3MzkzMzk3/a/ODk2NTA4MTg3Njgx/details"
+    },
+    "go": {
+     "6.1": "https://codehs.com/go/22ABF",
+     "6.2": "https://codehs.com/go/22ABF",
+     "7.1": "https://codehs.com/go/22ABF",
+     "7.2": "https://codehs.com/go/22ABF",
+     "8.1": "https://codehs.com/app/roster/section/963699",
+     "8.2": "https://codehs.com/app/roster/section/963699"
+    },
+    "titles": {
+     "6.1": "Karel Adventures 1",
+     "6.2": "Karel Adventures 1",
+     "7.1": "Karel Adventures 1",
+     "7.2": "Coder's Matrix",
+     "8.1": "CS Forward",
+     "8.2": "CS Forward"
+    }
+   },
+   {
+    "icon": "🎬",
+    "name": "Video + Sound",
+    "line": "Edit video. Design sound.",
+    "urls": {
+     "6.1": "https://classroom.google.com/c/ODY5MDc0NjI0Mjkw/m/OTAxNzg0OTY4MTg3/details",
+     "6.2": "https://classroom.google.com/c/ODcxMjQ5NDE5OTE2/m/OTAxNzgyODg5MjU2/details",
+     "7.1": "https://classroom.google.com/c/ODcxMjQ5Mzc4ODUy/m/OTAxNzgxNTk4Mzcw/details",
+     "7.2": "https://classroom.google.com/c/ODU1NzA3NDY4Mjc5/m/OTAxNzgyMzk3MzA0/details",
+     "8.1": "https://classroom.google.com/c/ODU1NzA3NDQ0OTI1/m/OTAxNzgzOTUxNjM2/details",
+     "8.2": "https://classroom.google.com/c/ODU1NzA3MzkzMzk3/m/OTAxNzgzNjY4OTMw/details"
+    },
+    "go": {
+     "6.1": "https://thetomorrowteacher.github.io/pflx-courses/video-editing/",
+     "6.2": "https://thetomorrowteacher.github.io/pflx-courses/video-editing/",
+     "7.1": "https://thetomorrowteacher.github.io/pflx-courses/video-editing/",
+     "7.2": "https://thetomorrowteacher.github.io/pflx-courses/video-editing/",
+     "8.1": "https://thetomorrowteacher.github.io/pflx-courses/video-editing/",
+     "8.2": "https://thetomorrowteacher.github.io/pflx-courses/video-editing/"
+    },
+    "titles": {
+     "6.1": "Intro to Video Editing/Sound Design",
+     "6.2": "Intro to Video Editing/Sound Design",
+     "7.1": "Intro to Video Editing/Sound Design",
+     "7.2": "Intro to Video Editing/Sound Design",
+     "8.1": "Intro to Video Editing/Sound Design",
+     "8.2": "Intro to Video Editing/Sound Design"
+    }
+   }
+  ],
+  "more": "More side quests are coming."
+ }
+}

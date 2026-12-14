@@ -34,7 +34,7 @@ export const APPS = [
     logo: "logos/helm.png",
     logoHeight: 30,
     line: "Learning console for live classes",
-    url: "https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs",
+    url: "https://thetomorrowteacher.github.io/tttps-hub/helm/",
     accent: "#f8fafc"
   },
   {
