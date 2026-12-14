@@ -67,7 +67,7 @@
           return go(next, true);
         }
         if (!x.ok || !/^[0-9a-f]{64}$/.test(x.j.token || '')) return x.j.error || 'Sign-in didn’t work. Try again.';
-        try { localStorage.setItem(PK, p); } catch (e) { /* default next time */ }
+        try { localStorage.setItem(PK, p); if (keep) localStorage.setItem('tttps.email', email); else localStorage.removeItem('tttps.email'); } catch (e) { /* default next time */ }
         save({ token: x.j.token, me: x.j.me || { email: email } }, keep);
         return null;
       });
@@ -79,7 +79,7 @@
   var CSS = '@import url("https://fonts.googleapis.com/css2?family=Jura:wght@500;600;700&family=Orbitron:wght@600&family=Rajdhani:wght@500;600&family=Share+Tech+Mono&display=swap");'
     + '#tttps-si{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;overflow-x:hidden;padding:24px 16px;'
     + 'background:radial-gradient(ellipse at 50% 40%,#141e3c 0%,#080c18 70%,#04060e 100%);color:#e0e6ff;font-family:Rajdhani,system-ui,sans-serif;box-sizing:border-box}'
-    + '#tttps-si *{box-sizing:border-box}'
+    + '#tttps-si[hidden]{display:none!important}#tttps-si *{box-sizing:border-box}'
     + '#tttps-si::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.035) 1px,transparent 1px);background-size:48px 48px}'
     + '#tttps-si .si-in{position:relative;width:min(720px,100%);display:flex;flex-direction:column;align-items:center}'
     + '#tttps-si .si-logo{width:min(400px,86vw);height:min(220px,32vh);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;animation:siPulse 4s ease-in-out infinite}'
@@ -147,7 +147,8 @@
       var f = box.querySelector('form'), id = f.querySelector('#si-id'), pin = f.querySelector('#si-pin'), btn = f.querySelector('.si-btn'), msg = f.querySelector('.si-msg');
       pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, pinLen); });
       f.keep.addEventListener('change', function () { try { localStorage.setItem('tttps.keep', f.keep.checked ? '1' : '0'); } catch (e) { /* default */ } });
-      box.querySelector('.si-forget').addEventListener('click', function () { signOut(); id.value = ''; pin.value = ''; msg.textContent = 'This device has forgotten your sign-in.'; id.focus(); });
+      if (o.idValue) id.value = o.idValue;
+      box.querySelector('.si-forget').addEventListener('click', function () { signOut(); try { localStorage.removeItem('tttps.email'); } catch (e) { /* none */ } id.value = ''; pin.value = ''; msg.textContent = 'This device has forgotten your sign-in.'; id.focus(); });
       (o.extra || []).forEach(function (x, i) { box.querySelector('[data-x="' + i + '"]').addEventListener('click', x.onClick); });
       f.addEventListener('submit', function (ev) {
         ev.preventDefault();
@@ -159,7 +160,7 @@
           pin.value = ''; if (o.done) o.done();
         });
       });
-      setTimeout(function () { id.focus(); }, 30);
+      setTimeout(function () { (id.value ? pin : id).focus(); }, 30);
     });
   }
 
@@ -169,6 +170,7 @@
     lastOpts = opts || {};
     return new Promise(function (res) {
       form({
+        idValue: (function () { try { return localStorage.getItem('tttps.email') || ''; } catch (e) { return ''; } })(),
         label: lastOpts.label || 'Sign in', idLabel: 'School email', idType: 'email', idAuto: 'email', idPlaceholder: 'School email', pinLen: 4,
         extra: lastOpts.extra, submit: function (id, pin, keep) { return suiteLogin(id, pin, keep, lastOpts.portal); },
         done: function () { var s = session(); hide(); if (lastOpts.onSignedIn) lastOpts.onSignedIn(s); res(s); }
