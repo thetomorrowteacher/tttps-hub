@@ -10,19 +10,24 @@ export const PORTALS = [
   ["parent", "Parent"]
 ];
 // Same key and shape as tttps.js ({token, me} in sessionStorage "ttt.session"), so a hub sign-in
-// carries into every suite app opened in the same tab. The session ends when the browser or tab closes,
-// which suits shared classroom computers. The extension keeps it in chrome.storage.session for the same reason.
+// carries into every suite app on the site. On the web it is kept in localStorage when "Keep me signed in on this
+// device" was ticked (tttps-signin.js), otherwise sessionStorage, which ends with the tab (shared classroom computers). The extension keeps it in chrome.storage.session for the same reason.
 const KEY = "ttt.session";
 
 const ext = !!(globalThis.chrome && chrome.storage && chrome.storage.session);
 const store = {
   async get() {
     if (ext) return (await chrome.storage.session.get(KEY))[KEY] || null;
-    try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch { return null; }
+    const rd = (s) => { try { return JSON.parse(s.getItem(KEY) || "null"); } catch { return null; } };
+    return rd(localStorage) || rd(sessionStorage);
   },
-  async set(v) {
+  async set(v, keep) {
     if (ext) return v ? chrome.storage.session.set({ [KEY]: v }) : chrome.storage.session.remove(KEY);
-    try { if (v) sessionStorage.setItem(KEY, JSON.stringify(v)); else sessionStorage.removeItem(KEY); } catch {}
+    try {
+      if (keep === undefined) keep = !!localStorage.getItem(KEY);
+      localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
+      if (v) (keep ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(v));
+    } catch {}
   }
 };
 

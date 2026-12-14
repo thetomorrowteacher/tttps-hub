@@ -6,15 +6,19 @@
    Any app loads this one file:   <script src="tttps.js"></script>   then   await TTTPS.ready('nexus-studio')
    It runs where the app is hosted by The Tomorrow Teacher (GitHub Pages now, Cloudflare later). Inside Claude
    (window.claude) the app keeps using Claude's own storage, because Claude pages can't reach other servers.
-   Single sign-on: apps on the same site share the sign-in for the browser tab, the same way Trellis keeps its own
-   (sessionStorage, so a shared classroom computer forgets it when the tab closes). A Trellis sign-in in this tab counts too. */
+   Single sign-on: every app on the same site shares one sign-in. The sign-in screen is tttps-signin.js (PFLX look);
+   "Keep me signed in on this device" keeps it in localStorage, otherwise sessionStorage (a shared classroom computer
+   forgets it when the tab closes). A Trellis sign-in in this tab counts too. */
 (function () {
   if (window.TTTPS) return;
   const FN = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/';
   const KEY = 'ttt.session';
   const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
   let app = null, st = null; const subs = new Set();
-  const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { v ? sessionStorage.setItem(k, JSON.stringify(v)) : sessionStorage.removeItem(k); } catch (e) { /* private mode */ } } };
+  // One session for the whole site (14 Dec): localStorage when "Keep me signed in on this device" was ticked on the
+  // suite sign-in screen (tttps-signin.js), otherwise sessionStorage. Reads both; writes back where it found it.
+  const rd = (s, k) => { try { return JSON.parse(s.getItem(k) || 'null'); } catch (e) { return null; } };
+  const ss = { get(k) { return rd(localStorage, k) || rd(sessionStorage, k); }, set(k, v) { try { const keep = !!rd(localStorage, k); localStorage.removeItem(k); sessionStorage.removeItem(k); if (v) (keep ? localStorage : sessionStorage).setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
   function adopt() {
     st = ss.get(KEY);
     if (!st) { const t = ss.get('trellis.auth'); if (t && t.api && /^[0-9a-f]{64}$/.test(t.token || '')) st = { token: t.token, me: { id: t.id, name: t.name, email: t.email, roles: t.roles || [], portal: t.via || (t.roles || [])[0], school: t.school, schoolName: t.schoolName } }; }

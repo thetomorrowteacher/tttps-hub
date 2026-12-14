@@ -22,7 +22,8 @@
   var SK = 'ttt.session';
   function ssGet(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function suiteToken() {
-    var st = ssGet(SK); if (st && /^[0-9a-f]{64}$/.test(st.token || '')) return st.token;
+    if (window.TTTPS_SIGNIN) { var one = window.TTTPS_SIGNIN.session(); return one ? one.token : ''; }
+    var st = (function () { try { return JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { return null; } })() || ssGet(SK); if (st && /^[0-9a-f]{64}$/.test(st.token || '')) return st.token;
     var t = ssGet('trellis.auth'); if (t && t.api && /^[0-9a-f]{64}$/.test(t.token || '')) return t.token;
     return '';
   }
@@ -47,18 +48,47 @@
   var ready, setReady;
   ready = new Promise(function (res) { setReady = res; });
   var ME = null;
-  function signOut() { token = ''; try { localStorage.removeItem(TK); sessionStorage.removeItem(SK); } catch (e) { /* ignore */ } }
+  function signOut() { token = ''; try { localStorage.removeItem(TK); } catch (e) { /* ignore */ } if (window.TTTPS_SIGNIN) window.TTTPS_SIGNIN.signOut(); else { try { sessionStorage.removeItem(SK); localStorage.removeItem(SK); } catch (e) { /* ignore */ } } }
   var mode = 'suite';
   function gate() {
     if (!token) return showGate('');
     call('GET', '/v1/me').then(function (j) {
       var m = j && j.me;
-      if (!m || (m.role !== 'owner' && m.role !== 'teacher')) { signOut(); return showGate('This account is not a Helm teacher yet. Ask the Helm owner to add you.'); }
-      ME = m; hideGate(); setReady(true);
+      if (!m || (m.role !== 'owner' && m.role !== 'teacher')) { token = ''; try { localStorage.removeItem(TK); } catch (e) { /* ignore */ } return showGate('This account is not a Helm teacher yet. Ask the Helm owner to add you.'); }
+      ME = m; hideGate(); if (window.TTTPS_SIGNIN) window.TTTPS_SIGNIN.hide(); setReady(true);
     }).catch(function (e) { showGate(e.code === 'signin' ? '' : 'Can’t reach Helm right now. Check your connection and try again.'); });
   }
   var box = null;
+  /* 14 Dec: the one suite sign-in screen (tttps-signin.js from the suite hub, PFLX look, Helm logo large at the top).
+     The old in-page form below is only used if that script could not load. */
+  var HELM_SI = { app: 'helm', logo: 'helm-lockup-white.png', logoAlt: 'Helm', tagline: 'Take the helm of learning' };
+  function suiteGate(msg) {
+    var S = window.TTTPS_SIGNIN;
+    HELM_SI.extra = [{ label: 'Sign in with PFLX instead', onClick: pflxGate }];
+    S.mount(HELM_SI).then(function (s) { token = s ? s.token : ''; gate(); });
+    if (msg) setTimeout(function () { var m = document.querySelector('#tttps-si .si-msg'); if (m) m.textContent = msg; }, 60);
+  }
+  function pflxGate() {
+    window.TTTPS_SIGNIN.form({
+      label: 'PFLX sign in', idLabel: 'Brand name', idPlaceholder: 'Your PFLX brand name', pinLen: 6, noRequest: true, dividerText: 'Or',
+      extra: [{ label: 'Use school email instead', onClick: function () { suiteGate(''); } }],
+      submit: function (who, pin, keep) {
+        var h = { 'content-type': 'application/json' };
+        if (ANON) { h.apikey = ANON; h.authorization = 'Bearer ' + ANON; }
+        return fetch(BASE + 'pflx-auth', { method: 'POST', headers: h, body: JSON.stringify({ action: 'login', who: who, pin: pin }) })
+          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (!r || !r.ok || !r.token) { var M = { wrong_pin: 'That brand name and PIN don’t match. Try again.', too_many_attempts: 'Too many tries. Wait 15 minutes, then try again.' }; return M[r && r.error] || 'Sign-in didn’t work. Try again.'; }
+            token = r.token; if (keep) { try { localStorage.setItem(TK, token); } catch (e) { /* this visit only */ } }
+            return null;
+          })
+          .catch(function () { return 'Can’t reach Helm. Check your connection and try again.'; });
+      },
+      done: function () { window.TTTPS_SIGNIN.hide(); gate(); }
+    });
+  }
   function showGate(msg) {
+    if (window.TTTPS_SIGNIN) return suiteGate(msg);
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { showGate(msg); }); return; }
     if (!box) {
       box = document.createElement('div');

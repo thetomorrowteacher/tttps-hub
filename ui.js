@@ -19,6 +19,13 @@ function renderLoading() {
 }
 
 function renderSignIn() {
+  // On the web hub: the one suite sign-in screen (tttps-signin.js, PFLX look). The Chrome tray keeps the small form below.
+  if (!inExt && globalThis.TTTPS_SIGNIN) {
+    view.innerHTML = "";
+    TTTPS_SIGNIN.mount({ app: "hub", logo: "tt-prototype.svg", logoAlt: "The Tomorrow Teacher Prototype Suite", logoWidth: 680, credit: false, tagline: "Sign in once for every app" })
+      .then((s) => { state.session = s; renderTray(); });
+    return;
+  }
   view.innerHTML = `
   <form class="signin" novalidate>
     <h1>Sign in to the suite</h1>
