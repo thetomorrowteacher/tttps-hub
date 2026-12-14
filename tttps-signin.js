@@ -10,7 +10,9 @@
            TTTPS_SIGNIN.session()        -> {token, me} or null (no server check)
            TTTPS_SIGNIN.signOut()        -> ends the session everywhere on this site
            TTTPS_SIGNIN.mount(opts)      -> shows the screen; opts: logo, logoAlt, logoWidth (px, for wide logos), tagline,
-                                            credit:false (hide the TTT footer), extra = [{label, onClick}] adds outline buttons
+                                            credit:false (hide the TTT footer), extra = [{label, onClick}] adds outline buttons,
+                                            portal ('educator'|'admin'|'student'|'parent'): sign in to that portal only (no auto retry).
+                                            Without portal it tries the last one used (default educator), then the person's own role.
            TTTPS_SIGNIN.form(opts)       -> the same look for another sign-in (e.g. PFLX brand + PIN):
                                             {label, idLabel, idType, idAuto, pinLen, submit(id, pin, keep) -> Promise<error text|null>}
 */
@@ -53,14 +55,14 @@
     if (s) return api('/v1/logout', { method: 'POST', token: s.token }).catch(function () {});
     return Promise.resolve();
   }
-  function suiteLogin(email, pin, keep) {
+  function suiteLogin(email, pin, keep, fixedPortal) {
     email = String(email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Promise.resolve('Enter the email address your school used.');
     if (!/^\d{4}$/.test(pin)) return Promise.resolve('Enter your 4-digit PIN.');
-    var portal = 'educator'; try { portal = localStorage.getItem(PK) || 'educator'; } catch (e) { /* default */ }
+    var portal = fixedPortal || 'educator'; if (!fixedPortal) { try { portal = localStorage.getItem(PK) || 'educator'; } catch (e) { /* default */ } }
     function go(p, tried) {
       return api('/v1/login', { method: 'POST', body: { email: email, pin: pin, portal: p } }).then(function (x) {
-        if (x.status === 403 && Array.isArray(x.j.roles) && x.j.roles.length && !tried) {
+        if (x.status === 403 && Array.isArray(x.j.roles) && x.j.roles.length && !tried && !fixedPortal) {
           var order = ['educator', 'admin', 'student', 'parent'], next = order.filter(function (r) { return x.j.roles.indexOf(r) >= 0; })[0] || x.j.roles[0];
           return go(next, true);
         }
@@ -168,7 +170,7 @@
     return new Promise(function (res) {
       form({
         label: lastOpts.label || 'Sign in', idLabel: 'School email', idType: 'email', idAuto: 'email', idPlaceholder: 'School email', pinLen: 4,
-        extra: lastOpts.extra, submit: suiteLogin,
+        extra: lastOpts.extra, submit: function (id, pin, keep) { return suiteLogin(id, pin, keep, lastOpts.portal); },
         done: function () { var s = session(); hide(); if (lastOpts.onSignedIn) lastOpts.onSignedIn(s); res(s); }
       });
     });
