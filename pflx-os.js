@@ -2,7 +2,7 @@
    dashboard inside Prototype FLX. When the app runs inside it, PFLX says hello and this answers, so PFLX shows
    the app as connected. Standalone (not inside PFLX), it does nothing.
    Loaded for you by tttps.js and tttps-signin.js, or on its own:
-     <script src="https://thetomorrowteacher.github.io/tttps-hub/pflx-os.js" async></script>
+     <script src="https://hub.thetomorrowteacher.org/pflx-os.js" async></script>
    Add a button to the X-Bot Universal Remote:
      PFLX_OS_BRIDGE.control('next', 'Next slide', () => goNext(), 'Class screen')   // returns a remove function
    Show a line of status under the app on the remote:

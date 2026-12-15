@@ -10,7 +10,7 @@
    "Keep me signed in on this device" keeps it in localStorage, otherwise sessionStorage (a shared classroom computer
    forgets it when the tab closes). A Trellis sign-in in this tab counts too. */
 /* single sign-on across the suite's addresses (sso.js) */
-if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelector('script[src*="tttps-hub/sso.js"],script[src="sso.js"]')) document.write('<script src="https://thetomorrowteacher.github.io/tttps-hub/sso.js"><\/script>');
+if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelector('script[src*="tttps-hub/sso.js"],script[src$="hub.thetomorrowteacher.org/sso.js"],script[src="sso.js"]')) document.write('<script src="https://hub.thetomorrowteacher.org/sso.js"><\/script>');
 
 (function () {
   if (window.TTTPS) return;
@@ -77,4 +77,4 @@ if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelec
   window.TTTPS = api;
 })();
 /* PFLX OS bridge: lets PFLX's Universal Command see this app as connected (pflx-os.js). */
-(function () { if (window.PFLX_OS_BRIDGE || document.querySelector('script[data-pflx-os]')) return; var s = document.createElement('script'); s.src = 'https://thetomorrowteacher.github.io/tttps-hub/pflx-os.js'; s.async = true; s.setAttribute('data-pflx-os', ''); (document.head || document.documentElement).appendChild(s); })();
+(function () { if (window.PFLX_OS_BRIDGE || document.querySelector('script[data-pflx-os]')) return; var s = document.createElement('script'); s.src = 'https://hub.thetomorrowteacher.org/pflx-os.js'; s.async = true; s.setAttribute('data-pflx-os', ''); (document.head || document.documentElement).appendChild(s); })();

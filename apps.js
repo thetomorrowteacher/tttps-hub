@@ -7,7 +7,7 @@ export const APPS = [
     logo: "logos/trellis.png",
     logoHeight: 22,
     line: "Curriculum and professional development",
-    url: "https://thetomorrowteacher.github.io/trellis-beta/",
+    url: "https://trellis.thetomorrowteacher.org/",
     accent: "#4ade80"
   },
   {
@@ -25,7 +25,7 @@ export const APPS = [
     logo: "logos/nexus-studio.png",
     logoHeight: 22,
     line: "Digital media production studio",
-    url: "https://thetomorrowteacher.github.io/nexus-studio-beta/",
+    url: "https://nexusstudio.thetomorrowteacher.org/",
     accent: "#38bdf8"
   },
   {
@@ -34,7 +34,7 @@ export const APPS = [
     logo: "logos/helm.png",
     logoHeight: 30,
     line: "Learning console for live classes",
-    url: "https://thetomorrowteacher.github.io/tttps-hub/helm/",
+    url: "https://helm.thetomorrowteacher.org/",
     accent: "#f8fafc"
   },
   {
@@ -48,6 +48,6 @@ export const APPS = [
   }
 ];
 
-export const SUITE_URL = "https://thetomorrowteacher.github.io/prototypes/";
+export const SUITE_URL = "https://www.thetomorrowteacher.org/prototypes/";
 
 export const REQUEST_URL = "mailto:info@thetomorrowteacher.org?subject=Prototype%20Suite%20access";

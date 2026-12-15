@@ -5,7 +5,7 @@
    is ticked, otherwise in sessionStorage (this tab only, for shared classroom computers). tttps.js and the
    hub read both, so signing in once in any suite app on thetomorrowteacher.github.io signs you in to all of them.
 
-   Load:   <script src="https://thetomorrowteacher.github.io/tttps-hub/tttps-signin.js"></script>
+   Load:   <script src="https://hub.thetomorrowteacher.org/tttps-signin.js"></script>
    Use:    TTTPS_SIGNIN.require({ app: 'helm', logo: 'https://…/helm-logo.png', logoAlt: 'Helm' }).then(session => …)
            TTTPS_SIGNIN.session()        -> {token, me} or null (no server check)
            TTTPS_SIGNIN.signOut()        -> ends the session everywhere on this site
@@ -17,11 +17,11 @@
                                             {label, idLabel, idType, idAuto, pinLen, submit(id, pin, keep) -> Promise<error text|null>}
 */
 /* single sign-on across the suite's addresses (sso.js) */
-if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelector('script[src*="tttps-hub/sso.js"],script[src="sso.js"]')) document.write('<script src="https://thetomorrowteacher.github.io/tttps-hub/sso.js"><\/script>');
+if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelector('script[src*="tttps-hub/sso.js"],script[src$="hub.thetomorrowteacher.org/sso.js"],script[src="sso.js"]')) document.write('<script src="https://hub.thetomorrowteacher.org/sso.js"><\/script>');
 
 (function () {
   if (window.TTTPS_SIGNIN) return;
-  var HUB = 'https://thetomorrowteacher.github.io/tttps-hub/';
+  var HUB = 'https://hub.thetomorrowteacher.org/';
   var API = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/trellis-api';
   var KEY = 'ttt.session', PK = 'tttps.portal';
   var REQUEST = 'mailto:info@thetomorrowteacher.org?subject=Prototype%20Suite%20access';
@@ -144,7 +144,7 @@ if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelec
         + (o.extra || []).map(function (x, i) { return '<button type="button" class="si-out" data-x="' + i + '">' + esc(x.label) + '</button>'; }).join('')
         + (o.noRequest ? '' : '<div class="si-div">No PIN yet?</div><a class="si-out" href="' + REQUEST + '">Ask for access</a>')
         + '</form>'
-        + (base.credit === false ? '' : '<a class="si-credit" href="https://thetomorrowteacher.github.io/" target="_blank" rel="noopener"><img src="' + HUB + 'tt-mark.svg" alt="The Tomorrow Teacher"><span>Production</span></a>')
+        + (base.credit === false ? '' : '<a class="si-credit" href="https://www.thetomorrowteacher.org/" target="_blank" rel="noopener"><img src="' + HUB + 'tt-mark.svg" alt="The Tomorrow Teacher"><span>Prototype</span></a>')
         + '</div>';
       box.hidden = false;
       var f = box.querySelector('form'), id = f.querySelector('#si-id'), pin = f.querySelector('#si-pin'), btn = f.querySelector('.si-btn'), msg = f.querySelector('.si-msg');
@@ -185,4 +185,4 @@ if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelec
   window.TTTPS_SIGNIN = { session: session, check: check, signOut: signOut, mount: mount, require: require_, form: form, hide: hide, login: suiteLogin, save: save };
 })();
 /* PFLX OS bridge: lets PFLX's Universal Command see this app as connected (pflx-os.js). */
-(function () { if (window.PFLX_OS_BRIDGE || document.querySelector('script[data-pflx-os]')) return; var s = document.createElement('script'); s.src = 'https://thetomorrowteacher.github.io/tttps-hub/pflx-os.js'; s.async = true; s.setAttribute('data-pflx-os', ''); (document.head || document.documentElement).appendChild(s); })();
+(function () { if (window.PFLX_OS_BRIDGE || document.querySelector('script[data-pflx-os]')) return; var s = document.createElement('script'); s.src = 'https://hub.thetomorrowteacher.org/pflx-os.js'; s.async = true; s.setAttribute('data-pflx-os', ''); (document.head || document.documentElement).appendChild(s); })();

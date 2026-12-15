@@ -2,7 +2,7 @@
    Sign in once (hub, Helm, Trellis, any suite app) and every suite app opens signed in. Sign out anywhere, out everywhere.
 
    Load it FIRST in <head>, as a plain (not module, not async) script, before the app's own scripts:
-     <script src="https://thetomorrowteacher.github.io/tttps-hub/sso.js" data-app="trellis"></script>
+     <script src="https://hub.thetomorrowteacher.org/sso.js" data-app="trellis"></script>
    data-app picks the adapter that hands the suite sign-in to that app's own sign-in:
      trellis  writes Trellis's own session (trellis.auth) from the suite sign-in, and the other way round
      nexus    turns the suite sign-in into the PFLX player sign-in Nexus Studio uses (nexus.pflx.token);
@@ -10,7 +10,7 @@
      (none)   only shares the suite session (hub, Helm: they already read ttt.session)
 
    How the session travels:
-   - Same site (thetomorrowteacher.github.io now): localStorage / sessionStorage "ttt.session", as before.
+   - Same origin (one app address): localStorage / sessionStorage "ttt.session", as before.
    - Across subdomains (trellis., nexusstudio., helm., morpheus.thetomorrowteacher.org): a cookie "ttt_sso" for the
      whole thetomorrowteacher.org domain mirrors it. Once a page has used the cookie, the cookie decides: no cookie
      means someone signed out, so this page signs out too.
