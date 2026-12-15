@@ -48,6 +48,6 @@ export const APPS = [
   }
 ];
 
-export const SUITE_URL = "https://claude.ai/artifact/JiWyUUzqRaGahXKyNo9Js1";
+export const SUITE_URL = "https://thetomorrowteacher.github.io/prototypes/";
 
 export const REQUEST_URL = "mailto:info@thetomorrowteacher.org?subject=Prototype%20Suite%20access";
