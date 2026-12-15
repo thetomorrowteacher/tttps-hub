@@ -1,6 +1,6 @@
 // Shared UI for the Chrome tray (popup.html) and the web hub (index.html).
 import { APPS, SUITE_URL, REQUEST_URL } from "./apps.js";
-import { PORTALS, signIn, current, signOut } from "./suite-auth.js";
+import { PORTALS, signIn, current, signOut, handoffUrl } from "./suite-auth.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const inExt = !!(globalThis.chrome && chrome.tabs && chrome.tabs.create);
@@ -9,9 +9,12 @@ const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const state = { portal: localStorage.getItem("tttps.portal") || "educator", msg: "", busy: false, session: null };
 const view = $("#view");
 
-function open(url) {
+async function open(url) {
+  // Same site: the sign-in is already shared. Another address (and always from the tray): pass a one-time hand-off code.
+  let sameSite = false; try { sameSite = !inExt && new URL(url).origin === location.origin; } catch {}
+  if (!sameSite) url = await handoffUrl(url);
   if (inExt) { chrome.tabs.create({ url }); window.close(); }
-  else location.href = url; // same tab, so the sign-in carries into the app
+  else location.href = url; // same tab
 }
 
 function renderLoading() {

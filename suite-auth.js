@@ -78,3 +78,19 @@ export async function signOut() {
   await store.set(null);
   if (s && s.token) { try { await call("/v1/logout", { method: "POST", token: s.token }); } catch {} }
 }
+
+// Single sign-on hand-off (ttt-sso): a one-time code that carries this sign-in to an app on another address
+// (from the Chrome tray, or to prototypeflx.com). The app's sso.js swaps #ttt=<code> for the sign-in.
+export const SSO = "https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/ttt-sso";
+export async function handoffUrl(url) {
+  if (/^https:\/\/claude\.ai\//.test(url)) return url; // Claude pages keep their own sign-in
+  const s = await store.get();
+  if (!s || !s.token) return url;
+  try {
+    const r = await fetch(SSO + "/v1/handoff", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + s.token }, body: "{}" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.code) return url;
+    const [base, frag] = url.split("#");
+    return base + "#" + (frag ? frag + "&" : "") + "ttt=" + j.code;
+  } catch { return url; }
+}

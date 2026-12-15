@@ -9,6 +9,9 @@
    Single sign-on: every app on the same site shares one sign-in. The sign-in screen is tttps-signin.js (PFLX look);
    "Keep me signed in on this device" keeps it in localStorage, otherwise sessionStorage (a shared classroom computer
    forgets it when the tab closes). A Trellis sign-in in this tab counts too. */
+/* single sign-on across the suite's addresses (sso.js) */
+if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelector('script[src*="tttps-hub/sso.js"],script[src="sso.js"]')) document.write('<script src="https://thetomorrowteacher.github.io/tttps-hub/sso.js"><\/script>');
+
 (function () {
   if (window.TTTPS) return;
   const FN = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/';

@@ -16,6 +16,9 @@
            TTTPS_SIGNIN.form(opts)       -> the same look for another sign-in (e.g. PFLX brand + PIN):
                                             {label, idLabel, idType, idAuto, pinLen, submit(id, pin, keep) -> Promise<error text|null>}
 */
+/* single sign-on across the suite's addresses (sso.js) */
+if (!window.TTT_SSO && document.readyState === 'loading' && !document.querySelector('script[src*="tttps-hub/sso.js"],script[src="sso.js"]')) document.write('<script src="https://thetomorrowteacher.github.io/tttps-hub/sso.js"><\/script>');
+
 (function () {
   if (window.TTTPS_SIGNIN) return;
   var HUB = 'https://thetomorrowteacher.github.io/tttps-hub/';
