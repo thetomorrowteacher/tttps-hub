@@ -25,7 +25,7 @@ export const APPS = [
     logo: "logos/nexus-studio.png",
     logoHeight: 22,
     line: "Digital media production studio",
-    url: "https://claude.ai/artifact/HJaGX9nYxKZfdfhfgwSyn3",
+    url: "https://thetomorrowteacher.github.io/nexus-studio-beta/",
     accent: "#38bdf8"
   },
   {
