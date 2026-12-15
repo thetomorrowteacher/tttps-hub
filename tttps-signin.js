@@ -181,3 +181,5 @@
 
   window.TTTPS_SIGNIN = { session: session, check: check, signOut: signOut, mount: mount, require: require_, form: form, hide: hide, login: suiteLogin, save: save };
 })();
+/* PFLX OS bridge: lets PFLX's Universal Command see this app as connected (pflx-os.js). */
+(function () { if (window.PFLX_OS_BRIDGE || document.querySelector('script[data-pflx-os]')) return; var s = document.createElement('script'); s.src = 'https://thetomorrowteacher.github.io/tttps-hub/pflx-os.js'; s.async = true; s.setAttribute('data-pflx-os', ''); (document.head || document.documentElement).appendChild(s); })();

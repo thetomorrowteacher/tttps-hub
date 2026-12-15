@@ -70,5 +70,8 @@
       list: classId => C('/v1/live/' + classId).then(j => j.live),
     },
   };
+  Object.defineProperty(api, 'os', { get() { return window.PFLX_OS_BRIDGE || null; } }); // PFLX OS bridge, see pflx-os.js
   window.TTTPS = api;
 })();
+/* PFLX OS bridge: lets PFLX's Universal Command see this app as connected (pflx-os.js). */
+(function () { if (window.PFLX_OS_BRIDGE || document.querySelector('script[data-pflx-os]')) return; var s = document.createElement('script'); s.src = 'https://thetomorrowteacher.github.io/tttps-hub/pflx-os.js'; s.async = true; s.setAttribute('data-pflx-os', ''); (document.head || document.documentElement).appendChild(s); })();
