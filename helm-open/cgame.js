@@ -63,9 +63,9 @@ function qrPath(u){if(QRP.u===u)return QRP.d;let d='';try{const q=qrcode(0,'M');
 function lobbySVG(V){const names=Object.values(V.pl).map(p=>p.n);const G=GAMES[V.g];let g='';
  g+=T(110,230,72,esc(G.n),{serif:1,w:600,k:'lt'})+(()=>{const w=String(G.tag).split(' ');const L=[''];w.forEach(x=>{if((L[L.length-1]+' '+x).length>62&&L.length<2)L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()});return L.map((l,j)=>T(110,276+j*34,28,esc(l),{c:'#B6C7D6',mx:960})).join('')})();
  const ju=V.ju||JOIN;
- g+=`<g data-k="steps">`+[['1','Open the Student app, or '+ju],['2','Sign in with your PFLX brand name and PIN'],['3','The game opens by itself']].map((s,i)=>`<circle cx="134" cy="${352+i*62}" r="22" fill="#4FA3E3"/>`+T(134,362+i*62,26,s[0],{a:'middle',c:'#061018',w:700})+T(176,363+i*62,30,esc(s[1]),{mx:960})).join('')+`</g>`;
+ g+=`<g data-k="steps">`+[['1','Open '+ju],['2','Type the game code and your first name'],['3','The game opens by itself']].map((s,i)=>`<circle cx="134" cy="${352+i*62}" r="22" fill="#4FA3E3"/>`+T(134,362+i*62,26,s[0],{a:'middle',c:'#061018',w:700})+T(176,363+i*62,30,esc(s[1]),{mx:960})).join('')+`</g>`;
  if(V.jc)g+=`<g data-k="code"><rect x="110" y="520" width="520" height="104" rx="52" fill="#FFB21E"/>`+T(370,594,64,esc(V.jc),{a:'middle',c:'#1b1000',w:700,serif:1,ls:10})+`</g>`+T(650,566,24,'GAME',{c:'#B6C7D6',w:700,ls:3})+T(650,600,24,'CODE',{c:'#B6C7D6',w:700,ls:3});
- const q=qrPath('https://'+ju);if(q){const s=300/q.n;g+=`<g data-k="qr"><rect x="1170" y="170" width="340" height="340" rx="24" fill="#F4F8FC"/><g transform="translate(1190 190) scale(${s.toFixed(3)})"><path d="${q.d}" fill="#0B1D33"/></g></g>`+T(1340,552,24,'Scan to open the game',{a:'middle',c:'#B6C7D6'})}
+ const q=qrPath('https://'+ju+(V.jc?'#g='+V.jc:''));if(q){const s=300/q.n;g+=`<g data-k="qr"><rect x="1170" y="170" width="340" height="340" rx="24" fill="#F4F8FC"/><g transform="translate(1190 190) scale(${s.toFixed(3)})"><path d="${q.d}" fill="#0B1D33"/></g></g>`+T(1340,552,24,'Scan to open the game',{a:'middle',c:'#B6C7D6'})}
  g+=T(1340,604,26,V.wu?'Warm-up rounds cleared: '+V.wu:'Warm up on your screen: flashcards and quick match',{a:'middle',c:V.wu?'#5FD39A':'#B6C7D6',w:V.wu?700:400,mx:560});
  g+=T(110,700,34,`<tspan fill="#4FA3E3" font-weight="700" data-cu="joined">${names.length}</tspan> joined`,{});
  if(V.lt&&V.lt.length&&names.length){const n=V.lt.length,gap=16,W=(1380-(n-1)*gap)/n;V.lt.forEach((t,i)=>{const x=110+i*(W+gap),y=726;const mem=t.m.map(k=>V.who(k));
@@ -305,7 +305,7 @@ function buildTrack(c){const cp=cpOf(c);const st=cp?cp.st.map(s=>deEmoji(s.s)).f
 
 // ===== the games server on PFLX, through the viewer's Supabase connector =====
 const PFLX='hyxiagexyptzvetqjmnj';
-const JOIN='helm-class-games.netlify.app/?play';
+const JOIN=location.host+location.pathname.replace(/[^/]*$/,'')+'student.html';
 let SB=null;
 const cgErr=(code)=>Object.assign(new Error(code),{code});
 const toText=(r)=>{if(r==null)return'';if(typeof r==='string')return r;const p=r.payload!==undefined?r.payload:r;if(typeof p==='string')return p;if(p&&typeof p.result==='string')return p.result;if(p&&Array.isArray(p.content))return p.content.map(x=>x&&x.text||'').join('\n');if(r&&Array.isArray(r.content))return r.content.map(x=>x&&x.text||'').join('\n');return JSON.stringify(p)};
@@ -325,7 +325,7 @@ async function poll(code){
  try{const r=await sbq(`select helm.game_poll('${code}') as r`);const o=r&&r[0]&&r[0].r;
   if(o&&o.pub){if(code!==CG.code){CG.code=code;CG.lastSt=null;if(window.__sceneSync)window.__sceneSync()}CG.pub=o.pub;CG.got=Date.now();CG.active=!!o.active;CG.err=''}
   else if(!o)CG.err='This game was not found.';}
- catch(e){CG.err=e&&e.code==='nomcp'?'Connectors are not available in this view.':'Cannot reach the games server right now. Trying again.'}
+ catch(e){CG.err=e&&e.code==='nomcp'?'Class games need a Prototype Suite sign-in.':'Cannot reach the games server right now. Trying again.'}
  finally{CG.busy=false}
  paint()}
 function wantCode(){if(SCR.follow&&LIVE&&LIVE.scene==='cgame')return LIVE.msg;if(!SCR.follow&&SCR.scene==='cgame')return SCR.msg;return ''}
@@ -487,10 +487,10 @@ window.__cgGo=async(st,i,ok)=>{
   const groups=c.tm==='custom'?c.groups:c.tm==='seat'?seatGroups(cls):null;
   const cfg={g:c.g,title:G.n,mode:c.mode,delay:c.delay,size:c.size,nt:c.nt,t:c.t,total,dif:c.dif,groups:G.teams?groups:null,dk,wd:buildWords(dk),trk:buildTrack(c),sq:c.g==='fp'?buildSeq(c):null,url:'https://'+JOIN};
   const js=JSON.stringify(cfg);if(js.indexOf('$cg$')>=0)throw cgErr('bad');
-  const r=await sbq(`select helm.game_new('${cls.replace(/[^A-Za-z0-9._-]/g,'')}', $cg$${js}$cg$::jsonb, 'helm') as r`);
+  const r=await sbq(`select helm.game_new('${HELM_CK(cls)}', $cg$${js}$cg$::jsonb, 'helm') as r`);
   const code=r&&r[0]&&r[0].r&&r[0].r.code;if(!isCode(code))throw cgErr('nocode');
   CG.code=code;CG.active=true;if(SCR.step===i&&SCR.scene==='cgame'){SCR.msg=code;rmTouch();if(i<0&&typeof CAN_EDIT!=='undefined'&&CAN_EDIT&&typeof pjSend==='function')pjSend()}poll(code)}
- catch(e){CG.key='';CG.err=e&&e.code==='nomcp'?'Connectors are not available in this view.':'Could not start the game. Check the Supabase connector, then press Restart.'}
+ catch(e){CG.key='';CG.err=e&&e.code==='nomcp'?'Class games need a Prototype Suite sign-in.':(e&&e.code==='signin'?'Sign in with your Prototype Suite account, then press Restart.':'Could not start the game. Press Restart to try again.')}
  finally{CG.starting=false;paint()}};
 // ===== host settings pop-up before every launch (quick launch and agenda step) =====
 // Launches by itself after a countdown unless the host touches it, so hands-free agendas keep moving.
@@ -569,7 +569,7 @@ function paint(){
  const head=V?`${esc(GAMES[V.g].n)} · ${esc(V.st<0?'Starts soon':V.sl)} · ${mmss(V.left)}${V.pa?' · paused':''}${V.en?' · finished':''}`:(CG.starting?'Starting the class game…':esc(CG.err||'Class game'));
  const nPl=V?Object.keys(V.pl||{}).length:0;
  const btn=(k,l,dis)=>`<button type="button" class="gl-chip" data-cg="${k}"${dis?' disabled':''}>${l}</button>`;
- const html=`<p class="cg-h">${head}</p>${code?`<p class="cg-j">Code <b>${code}</b> · ${nPl} joined · students: Student app or ${JOIN}</p>`:''}
+ const html=`<p class="cg-h">${head}</p>${code?`<p class="cg-j">Code <b>${code}</b> · ${nPl} joined · students: ${JOIN}</p>`:''}
  <div class="cg-btns">${V&&!V.en?(V.pa?btn('resume','Resume'):btn('pause','Pause'))+btn('add','+30 s')+btn('skip',V.st<0||V.sk==='lobby'?'Start now':'Skip')+((V.teams&&V.teams.length)||V.lt?btn('shuffle','Shuffle teams'):'')+(V.lt?btn('teams','Load teams'):'')+btn('end','Results'):''}${V&&!V.en?btn('close','Stop game'):btn('restart','Restart')}</div>`;
  if(bar._h!==html){bar.innerHTML=html;bar._h=html}}
 setInterval(paint,500);
@@ -637,7 +637,7 @@ setTimeout(buildQuick,0);document.addEventListener('DOMContentLoaded',buildQuick
  function paced(){const d=sceneFor();if(d.kind!=='none'&&d.endsAt){const P=window.__helmPace||{};d.timer=P.timer==='strict'?'strict':'soft';d.onEnd=P.onEnd==='next'?'next':'wait'}return d}
  async function push(){
   if(SS.busy){SS.again=true;return}
-  const d=paced(),cls=typeof SCR!=='undefined'?SCR.cls:'';
+  const d=paced(),cls=typeof SCR!=='undefined'?HELM_CK(SCR.cls):'';
   if(!/^[A-Za-z0-9._-]{1,16}$/.test(cls))return;
   const sig=cls+'|'+JSON.stringify(d);
   if(sig===SS.sig)return;
@@ -650,16 +650,16 @@ setTimeout(buildQuick,0);document.addEventListener('DOMContentLoaded',buildQuick
  window.__sceneSync=()=>{try{push()}catch(e){}};
  // 12 Dec push-out: the screen on now goes to some students only (a group or one student); the rest keep the class screen.
  // helm.scene_to writes scene/<cls>/@<sid>; the newer of that and the class screen shows on each student's screen.
- window.__scenePushTo=async(sids,to,d)=>{const cls=typeof SCR!=='undefined'?SCR.cls:'';
+ window.__scenePushTo=async(sids,to,d)=>{const cls=typeof SCR!=='undefined'?HELM_CK(SCR.cls):'';
   if(!/^[A-Za-z0-9._-]{1,16}$/.test(cls))throw cgErr('cls');
   const ids=(sids||[]).map(String).filter(x=>/^[A-Za-z0-9._-]{1,40}$/.test(x)).slice(0,60);if(!ids.length)throw cgErr('nobody');
   d=d||paced();if(d.kind==='none')d={kind:'eyes',title:'Eyes up',sub:'Give your attention to the instructor.'};
   const j=JSON.stringify(d).replace(/\$sc\$/g,''),arr="array["+ids.map(x=>"'"+x+"'").join(',')+"]::text[]";
   const r=await sbq(`select helm.scene_to('${cls}',${arr},$sc$${j}$sc$::jsonb,'helm','${to==='student'?'student':'group'}') as r`);return r&&r[0]&&r[0].r};
- window.__scenePushClear=async()=>{const cls=typeof SCR!=='undefined'?SCR.cls:'';if(!/^[A-Za-z0-9._-]{1,16}$/.test(cls))return null;
+ window.__scenePushClear=async()=>{const cls=typeof SCR!=='undefined'?HELM_CK(SCR.cls):'';if(!/^[A-Za-z0-9._-]{1,16}$/.test(cls))return null;
   const r=await sbq(`select helm.scene_clear_to('${cls}') as r`);return r&&r[0]&&r[0].r};
  // who in this class can get a screen: students linked to a PFLX sign-in (ids only)
- window.__scenePflxIds=async()=>{const cls=typeof SCR!=='undefined'?SCR.cls:'';if(!/^[A-Za-z0-9._-]{1,16}$/.test(cls))return [];
+ window.__scenePflxIds=async()=>{const cls=typeof SCR!=='undefined'?HELM_CK(SCR.cls):'';if(!/^[A-Za-z0-9._-]{1,16}$/.test(cls))return [];
   const r=await sbq(`select dashboard_id id from public.pflx_school_links where school_class='${cls}'`);return (r||[]).map(x=>String(x.id))};
  window.__cgIntro=()=>{CG.introUntil=Date.now()+4500};
  window.__sceneSyncState=()=>Object.assign({},SS,{now:paced()});

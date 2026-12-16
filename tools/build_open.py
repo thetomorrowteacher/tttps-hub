@@ -118,11 +118,41 @@ def build_app(s):
               "  c: Object.assign({deep: '#05080F', navy: '#101826', red: '#3D8BFF', sky: '#7FD4FF', beam: '#FFB21E'}, B.c || {})}; })();", name=n, flags=re.S)
     s = sub(s, "['School default', {deep: '#061018', navy: '#0B1D33', red: '#C8102E', sky: '#4FA3E3', beam: '#FFB21E'}],",
             "['Helm', {deep: '#05080F', navy: '#101826', red: '#3D8BFF', sky: '#7FD4FF', beam: '#FFB21E'}],\n  ['Navy and red', {deep: '#061018', navy: '#0B1D33', red: '#C8102E', sky: '#4FA3E3', beam: '#FFB21E'}],", name=n)
+    # links to this Helm: the page's own address, never another Helm's
+    s = sub(s, "const REPORT_DOC = 'https://claude.ai/artifact/3df7frtCzHD7zVawYHQZSV';", "const REPORT_DOC = '';", name=n)
+    s = sub(s, "const PJ_SELF = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs';", "const PJ_SELF = location.href.split('#')[0];", name=n)
+    s = sub(s, "a.href = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs#remote';", "a.href = location.href.split('#')[0] + '#remote';", name=n)
+    s = sub(s, "const HELM_URL = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs';", "const HELM_URL = location.href.split('#')[0];", name=n)
+    s = sub(s, "const LINK = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs#student';", "const LINK = new URL('student.html', location.href).href;", name=n)
+    s = sub(s, "'Student sign in link (each student types their own PIN): '", "'Student join page (students type the join code and their first name): '", name=n)
+    s = sub(s, "'Until the school portal is connected, that link shows a \"not switched on yet\" message. No demo student ever opens from it.'",
+            "'Make a join code for a class in Student devices and phone remote.'", name=n)
+    # student devices: the class key on the shared tables, the screen overlay for the join code, guests counted by first name
+    s = sub(s, "window.__helmPick = pick;", "window.__helmPick = pick; window.__helmOvSend = ovSend;", name=n)
+    s = sub(s, "SCR.scene !== 'poll' || !P.id || !okCls(SCR.cls)) return;", "SCR.scene !== 'poll' || !P.id || !okCls(HELM_CK(SCR.cls))) return;", name=n)
+    s = sub(s, "'select helm.poll_tally(' + lit(P.id) + ',' + lit(SCR.cls) + ') as r'", "'select helm.poll_tally(' + lit(P.id) + ',' + lit(HELM_CK(SCR.cls)) + ') as r'", name=n)
+    s = sub(s, "got = new Set((P2.ans || []).map((x) => String(x.sid)));", "got = new Set((P2.ans || []).flatMap((x) => [String(x.sid), String(x.n || '').toLowerCase()]));", name=n)
+    s = sub(s, "const not = ros.filter((r) => !got.has(String(r.id)))", "const not = ros.filter((r) => !got.has(String(r.id)) && !got.has(glStr(r.student).split(' ')[0].toLowerCase()))", name=n)
+    s = sub(s, "'Show the poll on screen and students signed in to the Student app can answer on their device.'",
+            "'Show the poll on screen. Students who joined with the class code answer on their device.'", name=n)
     return comments_only(s)
 
 
 def build_cgame(s):
-    s = sub(s, ",'Design & Innovation','quizlet',", ",'Class decks','quizlet',", name='cgame.js')
+    n = 'cgame.js'
+    s = sub(s, ",'Design & Innovation','quizlet',", ",'Class decks','quizlet',", name=n)
+    # students play on this Helm's own student page (student.html), with the game code and a first name
+    s = sub(s, "const JOIN='helm-class-games.netlify.app/?play';", "const JOIN=location.host+location.pathname.replace(/[^/]*$/,'')+'student.html';", name=n)
+    s = sub(s, "[['1','Open the Student app, or '+ju],['2','Sign in with your PFLX brand name and PIN'],['3','The game opens by itself']]",
+            "[['1','Open '+ju],['2','Type the game code and your first name'],['3','The game opens by itself']]", name=n)
+    s = sub(s, "const q=qrPath('https://'+ju);", "const q=qrPath('https://'+ju+(V.jc?'#g='+V.jc:''));", name=n)
+    s = sub(s, "students: Student app or ${JOIN}", "students: ${JOIN}", name=n)
+    s = sub(s, "helm.game_new('${cls.replace(/[^A-Za-z0-9._-]/g,'')}'", "helm.game_new('${HELM_CK(cls)}'", name=n)
+    s = sub(s, "const cls=typeof SCR!=='undefined'?SCR.cls:'';", "const cls=typeof SCR!=='undefined'?HELM_CK(SCR.cls):'';", count=3, name=n)
+    s = sub(s, "d=paced(),cls=typeof SCR!=='undefined'?SCR.cls:'';", "d=paced(),cls=typeof SCR!=='undefined'?HELM_CK(SCR.cls):'';", name=n)
+    s = sub(s, "'Could not start the game. Check the Supabase connector, then press Restart.'",
+            "(e&&e.code==='signin'?'Sign in with your Prototype Suite account, then press Restart.':'Could not start the game. Press Restart to try again.')", name=n)
+    s = sub(s, "'Connectors are not available in this view.'", "'Class games need a Prototype Suite sign-in.'", count=2, name=n)
     return comments_only(s)
 
 
@@ -141,7 +171,8 @@ def comments_only(s):
 
 
 BAD = re.compile(r"ASBGV|asbgv|Bangkok|Green Valley|asb\.ac|asb-school|PlusPortals|classroom\.google\.com|script\.google\.com|"
-                 r"docs\.google\.com/presentation/d/e/|13FQzhBZTc4sV69ylsrlhRXAw07VVUk4x0hcrSwa|trig_01XM4L|Ennis|ejohnson|RM Design|Design & Innovation|Design &amp; Innovation")
+                 r"docs\.google\.com/presentation/d/e/|13FQzhBZTc4sV69ylsrlhRXAw07VVUk4x0hcrSwa|trig_01XM4L|Ennis|ejohnson|RM Design|Design & Innovation|Design &amp; Innovation|"
+                 r"MwNg4k5|3df7frtCzHD7zVawYHQZSV|helm-class-games")
 
 
 def main():

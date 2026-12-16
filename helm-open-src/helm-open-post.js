@@ -1,6 +1,7 @@
 /* Helm Open (16 Dec 2026), loaded after app.js and the other Helm scripts.
  * - First-run setup: school name, logo, colours, classes, time zone. Saved in db docs ops/school and ops/classes.
  * - Host desk card "Classes and students": class names and class lists (db doc ops/roster). Names stay in this school's Helm.
+ * - Host desk card "Student devices and phone remote": join codes for student.html and a QR that pairs a phone as the remote.
  * - Branding passes through from Trellis: a Prototype Suite sign-in carries the school name (and logo and colours once
  *   Trellis sends them); Host settings saved in Helm win over it.
  */
@@ -215,6 +216,86 @@
     canEdit().then(function (ok) { if (!ok) sec.hidden = true; });
   };
 
+  /* ---------- Host desk card: student devices and the phone remote ----------
+   * Join code: students open student.html, type the code and a first name (no account). One code per class, 12 hours.
+   * Phone remote: a one-time code (10 minutes) in a QR; the phone opens Helm at #remote and is signed in as this teacher. */
+  var devicesCard = function () {
+    var anchor = $('ho-roster') || $('gl-school'); if (!anchor || $('ho-devices')) return;
+    var sec = mk('section', 'gl-card'); sec.id = 'ho-devices'; sec.setAttribute('aria-labelledby', 'ho-devices-h');
+    var h = mk('h2', '', 'Student devices and phone remote'); h.id = 'ho-devices-h';
+    sec.append(h);
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+    var qr = function (url) { var q = window.__helmQr ? window.__helmQr(url) : null; if (q) q.setAttribute('class', 'ho-qr'); return q; };
+    if (!H.signedIn()) {
+      sec.append(mk('p', 'gl-muted', 'Sign in with your Prototype Suite account to let students join on their own devices and to run Helm from your phone. Until then, the remote works in a second window of this browser: add #remote to the end of this page’s address.'));
+      anchor.parentNode.insertBefore(sec, anchor); return;
+    }
+    // students
+    var s1 = mk('div', 'ho-dv');
+    s1.append(mk('h3', '', 'Students join'), mk('p', 'gl-muted', 'Students open the join page, type the code and their first name. They see what you send to their devices, answer polls and play class games. No accounts. First names stay only for the lesson.'));
+    var tabs = mk('div', 'gl-rm-row'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Class');
+    var out = mk('div', 'ho-dv-out'), note = mk('p', 'ho-msg'); note.setAttribute('role', 'status');
+    var cur = (typeof SCR !== 'undefined' && SCR.cls) || window.HELM_CLS()[0];
+    var drawTabs = function () {
+      tabs.replaceChildren();
+      window.HELM_CLS().forEach(function (c) { var b = mk('button', 'gl-chip' + (c === cur ? ' on' : ''), c); b.type = 'button'; b.setAttribute('aria-pressed', c === cur ? 'true' : 'false'); b.addEventListener('click', function () { cur = c; drawTabs(); out.replaceChildren(); note.textContent = ''; }); tabs.append(b); });
+    };
+    var make = function (fresh) {
+      var ck = window.HELM_CK(cur); if (!ck) { note.textContent = 'Give this class a name with letters or numbers first.'; return; }
+      note.textContent = 'Making a code'; go.disabled = true;
+      H.api('/v1/live/code', {ck: ck, fresh: !!fresh}).then(function (j) {
+        go.disabled = false; note.textContent = '';
+        var url = base + 'student.html#c=' + j.code;
+        out.replaceChildren();
+        var big = mk('div', 'ho-code', j.code.slice(0, 3) + ' ' + j.code.slice(3)); big.setAttribute('aria-label', 'Join code ' + j.code.split('').join(' '));
+        var info = mk('div', 'ho-col');
+        var link = mk('code', 'ho-link', url.replace(/^https?:\/\//, ''));
+        var cp = mk('button', 'gl-chip', 'Copy link'); cp.type = 'button';
+        cp.addEventListener('click', function () { try { navigator.clipboard.writeText(url).then(function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy link'; }, 1600); }); } catch (e) { /* select by hand */ } });
+        var show = mk('button', 'gl-btn', 'Show on the class screen'); show.type = 'button';
+        show.addEventListener('click', function () {
+          if (!window.__helmOvSend || !/^https:\/\//.test(url)) { note.textContent = 'The class screen shows links that start with https only.'; return; }
+          window.__helmOvSend({k: 'link', url: url, label: 'Join ' + cur + ' · code ' + j.code}); note.textContent = 'On the class screen.';
+        });
+        var nw = mk('button', 'gl-chip', 'New code'); nw.type = 'button'; nw.addEventListener('click', function () { make(true); });
+        var row = mk('div', 'ho-row'); row.append(cp, show, nw);
+        info.append(mk('span', 'gl-muted', 'For ' + cur + ' · works for 12 hours'), link, row);
+        var q = qr(url); if (q) out.append(q);
+        out.append(big, info);
+      }).catch(function (e) { go.disabled = false; note.textContent = e.code === 'signin' ? 'Sign in again, then try once more.' : 'Could not make a code. Try again.'; });
+    };
+    var go = mk('button', 'gl-btn', 'Show the join code'); go.type = 'button'; go.addEventListener('click', function () { make(false); });
+    var bar = mk('div', 'ho-sh-bar'); bar.append(note, go);
+    s1.append(tabs, bar, out);
+    drawTabs();
+    // phone remote
+    var s2 = mk('div', 'ho-dv');
+    s2.append(mk('h3', '', 'Phone remote'), mk('p', 'gl-muted', 'Scan with your phone to run this class screen from it. The code works once and lasts 10 minutes. Your phone stays signed in as you.'));
+    var pout = mk('div', 'ho-dv-out'), pnote = mk('p', 'ho-msg'); pnote.setAttribute('role', 'status');
+    var pt = 0;
+    var pair = mk('button', 'gl-btn', 'Pair a phone'); pair.type = 'button';
+    pair.addEventListener('click', function () {
+      pair.disabled = true; pnote.textContent = 'Making a code';
+      H.api('/v1/pair', {}).then(function (j) {
+        pair.disabled = false; pnote.textContent = '';
+        var url = base + 'index.html#remote&pair=' + j.code;
+        pout.replaceChildren();
+        var q = qr(url); if (q) pout.append(q);
+        var left = mk('span', 'gl-muted');
+        var info = mk('div', 'ho-col'); info.append(mk('div', 'ho-code', j.code.slice(0, 3) + ' ' + j.code.slice(3)), left);
+        pout.append(info);
+        clearInterval(pt);
+        var tick = function () { var s = Math.max(0, Math.round((j.exp - Date.now()) / 1000)); left.textContent = s ? 'Scan within ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : 'This code ran out. Make a new one.'; if (!s) { clearInterval(pt); if (q) q.remove(); } };
+        tick(); pt = setInterval(tick, 1000);
+      }).catch(function (e) { pair.disabled = false; pnote.textContent = e.code === 'signin' ? 'Sign in again, then try once more.' : 'Could not make a code. Try again.'; });
+    });
+    var pbar = mk('div', 'ho-sh-bar'); pbar.append(pnote, pair);
+    s2.append(pbar, pout);
+    sec.append(s1, s2);
+    anchor.parentNode.insertBefore(sec, anchor);
+    canEdit().then(function (ok) { if (!ok) sec.hidden = true; });
+  };
+
   /* ---------- app shell: the page in view is named on <body>, so the Class session card shows on Home only ---------- */
   var pageMark = function () {
     var on = Array.prototype.find.call(document.querySelectorAll('.gl-pages > .gl-page'), function (x) { return !x.hidden; });
@@ -229,6 +310,7 @@
   /* ---------- start ---------- */
   var start = function () {
     rosterCard();
+    devicesCard();
     watchPages();
     var lead = document.querySelector('.gl-hero .gl-lead'); if (lead) lead.textContent = '';
     canEdit().then(function (ok) {

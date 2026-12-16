@@ -33,3 +33,11 @@ Helm Open with their school's setup from Trellis. The cookie only picks the buil
 learners have PFLX players; `POST /v1/pflx/sync` (admins) copies the school's Trellis name, short name and colours into the org,
 adds a logo only if the org has none, and keeps tier, cohorts and features. Links are set by the operator (see `api/migrations/`).
 
+
+### Student devices, phone remote and class games (16 Dec 2026)
+Helm Open's Host desk has a "Student devices and phone remote" card (needs a Prototype Suite sign-in). `trellis-school` v3 adds:
+1. Join codes: a 6-digit code per class (12 hours). Students open `student.html`, type the code (or a game code) and a first name. No account; they get a signed pass for 6 hours that holds only the school, class, a random id and the name.
+2. The live screen on devices: what Helm beams (eyes up, slide, poll, game) shows on `student.html`; poll answers come back to Helm's poll panel. Guest answers are removed after a day.
+3. Class games: all ten games run on the same engine as the `helm-games` function (`api/trellis-school/engine.js` is a copy; keep the two the same). Game rows are ticked by `helm-games` and played through `trellis-school`. Students play on `student.html`.
+4. Phone remote: "Pair a phone" shows a QR with a one-time code (10 minutes). The phone opens Helm at `#remote` and is signed in as that teacher.
+Helm's own live calls (games, beaming, poll tallies) go to `POST /v1/rpc`, never raw SQL. Classes are stored on the shared Helm tables as a per-school hash, so schools never share a class.

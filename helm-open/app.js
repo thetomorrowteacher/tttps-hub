@@ -2125,7 +2125,7 @@ dash.draw('indicators', (box) => {
 });
 
 // ----- class report for the chosen checkpoint -----
-const REPORT_DOC = 'https://claude.ai/artifact/3df7frtCzHD7zVawYHQZSV';
+const REPORT_DOC = '';
 const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 dash.draw('glreport', (box) => {
   const rows = entRows();
@@ -2364,7 +2364,7 @@ const pjClear = () => { if (PJ_T) { clearInterval(PJ_T); PJ_T = null; } };
 const PJ_SCR_MAX = 6;
 const PJ_PER = ['overview', 'glrun', 'today', 'pace', 'sessions', 'grades', 'board', 'shout', 'countdown', 'timer', 'breathe', 'message'];
 const PJ_PER_LBL = {overview: 'Class overview', glrun: 'Growth Log run', today: 'Today, live', pace: 'Pace', sessions: 'Sessions', grades: 'Class grade', board: 'Leaderboard', shout: 'Shout-outs', countdown: 'Due countdown', timer: 'Timer', breathe: 'Breathe', message: 'Message'};
-const PJ_SELF = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs';
+const PJ_SELF = location.href.split('#')[0];
 const pjPick = (b) => {
   const me = SCR.me;
   if (!b || b.scene === 'wait' || b.scene === 'work' || !me || b.mode !== 'each' || !b.per || !b.per[me]) return b;
@@ -6557,7 +6557,7 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
     // the page frame often blocks pop-up windows, so open the remote on its own link in a new tab instead
     try {
       const a = document.createElement('a');
-      a.href = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs#remote'; a.target = '_blank'; a.rel = 'noopener';
+      a.href = location.href.split('#')[0] + '#remote'; a.target = '_blank'; a.rel = 'noopener';
       a.style.display = 'none'; document.body.append(a); a.click(); a.remove();
       rmMode = 'dock'; rmLayout();
       note('The remote opened in a new tab. Drag that tab out to make its own window. It runs the class screen from there.');
@@ -6572,7 +6572,7 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
 
 // ---- v39: live ink, laser, camera, voice, one hand, phone extras, class tools, Guide hook ----
 (() => {
-  const HELM_URL = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs';
+  const HELM_URL = location.href.split('#')[0];
   const LV = {tool: 'pen', col: '#FFFFFF', w: 2, strokes: [], cur: null, buf: [], sendT: 0, saveT: 0, inkAt: 0, photo: '', photoAt: 0, laser: null, laserT: 0, penSeen: false, dict: null, sr: null, micOn: false, heard: '', vmsg: '', wake: null, buzz: true, buzzed: 0, autoClear: true, st: '', ov: null, ovAt: 0};
   const $ = (id) => document.getElementById(id) || (window.__helmPopDoc && window.__helmPopDoc.getElementById(id));
   const room = () => claude.use('room').catch(() => null);
@@ -6858,7 +6858,7 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
     if (CT.show) ovSend({k: 'pick', name: CT.pick, pool: shuffle(list).slice(0, 24), cls: SCR.cls});
     dash.draw('rmclass');
   };
-  window.__helmPick = pick;
+  window.__helmPick = pick; window.__helmOvSend = ovSend;
   const makeGroups = () => {
     const list = shuffle(here()); if (!list.length) { CT.groups = []; dash.draw('rmclass'); return; }
     const k = CT.gmode === 'size' ? Math.max(1, Math.round(list.length / CT.gn)) : Math.min(list.length, CT.gn);
@@ -7025,9 +7025,9 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
 {
   const open = document.getElementById('gl-stuapp-open');
   if (open && !document.getElementById('gl-stuapp-link')) {
-    const LINK = 'https://claude.ai/artifact/MwNg4k5PXhzjderpaihsHs#student';
+    const LINK = new URL('student.html', location.href).href;
     const row = el('p', 'gl-muted'); row.id = 'gl-stuapp-link';
-    row.append('Student sign in link (each student types their own PIN): ');
+    row.append('Student join page (students type the join code and their first name): ');
     const code = el('code', '', LINK); row.append(code, ' ');
     const cp = el('button', 'gl-btn', 'Copy link'); cp.type = 'button';
     cp.addEventListener('click', () => {
@@ -7035,7 +7035,7 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
       try { navigator.clipboard.writeText(LINK).then(done, () => { const r = document.createRange(); r.selectNodeContents(code); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }); } catch (e) { const r = document.createRange(); r.selectNodeContents(code); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }
     });
     row.append(cp);
-    const note = el('p', 'gl-muted', 'Until the school portal is connected, that link shows a "not switched on yet" message. No demo student ever opens from it.');
+    const note = el('p', 'gl-muted', 'Make a join code for a class in Student devices and phone remote.');
     if (open.parentElement && open.parentElement.parentNode) { open.parentElement.after(row, note); }
   }
 }
@@ -7343,10 +7343,10 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
   };
   let sig = '', busy = false;
   const tick = async () => {
-    if (busy || typeof SCR === 'undefined' || !SCR.live || SCR.off || SCR.scene !== 'poll' || !P.id || !okCls(SCR.cls)) return;
+    if (busy || typeof SCR === 'undefined' || !SCR.live || SCR.off || SCR.scene !== 'poll' || !P.id || !okCls(HELM_CK(SCR.cls))) return;
     busy = true;
     try {
-      const r = await sql('select helm.poll_tally(' + lit(P.id) + ',' + lit(SCR.cls) + ') as r');
+      const r = await sql('select helm.poll_tally(' + lit(P.id) + ',' + lit(HELM_CK(SCR.cls)) + ') as r');
       const t = (r && r[0] && r[0].r) || {n: 0, answers: []};
       const ans = (t.answers || []).filter((x) => Number.isInteger(x.a) && x.a >= 0 && x.a < P.o.length);
       const s2 = P.id + '|' + JSON.stringify(ans);
@@ -7362,14 +7362,14 @@ setInterval(() => { const r = document.getElementById('gl-remote') || (window.__
   window.__pollTick = tick;
   window.__pollPanel = (f, P2) => {
     const box = el('div', 'rx-live');
-    const ros = roster(), got = new Set((P2.ans || []).map((x) => String(x.sid)));
+    const ros = roster(), got = new Set((P2.ans || []).flatMap((x) => [String(x.sid), String(x.n || '').toLowerCase()]));
     const onPh = (P2.o || []).reduce((a, o) => a + (o.p || 0), 0);
     box.append(el('p', 'gl-rm-l', 'On phones'));
-    if (!P2.id || SCR.scene !== 'poll') box.append(el('p', 'gl-muted', 'Show the poll on screen and students signed in to the Student app can answer on their device.'));
+    if (!P2.id || SCR.scene !== 'poll') box.append(el('p', 'gl-muted', 'Show the poll on screen. Students who joined with the class code answer on their device.'));
     else {
       const right = P2.correct >= 0 ? (P2.ans || []).filter((x) => x.a === P2.correct).length : -1;
       box.append(el('p', 'rx-live-n', onPh + ' answered' + (ros.length ? ' of ' + ros.length : '') + (right >= 0 && onPh ? ' · ' + Math.round(100 * right / onPh) + '% correct' : '')));
-      const not = ros.filter((r) => !got.has(String(r.id))).map((r) => glStr(r.student).split(' ')[0]);
+      const not = ros.filter((r) => !got.has(String(r.id)) && !got.has(glStr(r.student).split(' ')[0].toLowerCase())).map((r) => glStr(r.student).split(' ')[0]);
       if (ros.length) box.append(el('p', 'gl-muted rx-live-not', not.length ? 'Not yet: ' + not.slice(0, 30).join(', ') + (not.length > 30 ? ' and ' + (not.length - 30) + ' more' : '') : 'Everyone has answered.'));
     }
     const std = rxIn(P2.std || '', 'Standard or objective code (optional)', 40, (v) => { P2.std = v; }, 'Standard or objective code');

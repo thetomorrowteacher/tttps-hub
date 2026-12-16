@@ -110,3 +110,16 @@ body.ho-app.gl-rmonly .gl{margin-left:0}
 .ho-msg{margin:0 auto 0 0;font-size:13px;color:#B6C7D6;min-height:1em}
 #ho-roster .ho-ta{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.ho-sheet{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* --- Host desk: student devices and phone remote --- */
+#ho-devices .ho-dv{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+#ho-devices .ho-dv:first-of-type{border-top:0;padding-top:4px}
+#ho-devices h3{margin:0;font-size:16px}
+.ho-dv-out{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ho-dv-out:empty{display:none}
+.ho-qr{width:150px;height:150px;border-radius:12px;flex:none}
+.ho-code{font-size:40px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--gl-beam,#FFB21E);line-height:1}
+.ho-link{font-size:13px;word-break:break-all;color:var(--gl-ink,#F4F8FC);opacity:.85}
+.ho-dv-out .ho-row{align-items:center}
+.ho-pair-note{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483001;margin:0;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;
+  background:rgba(16,24,38,.96);border:1px solid rgba(255,255,255,.16);color:#F4F8FC;font:15px/1.4 var(--gl-sans,'IBM Plex Sans',system-ui,sans-serif);box-shadow:0 12px 40px rgba(0,0,0,.5)}

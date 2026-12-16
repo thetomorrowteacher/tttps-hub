@@ -7,6 +7,22 @@
  */
 (function () {
   'use strict';
+  /* ---------- phone remote pairing: index.html#remote&pair=<6 digits> (QR from Host desk, "Phone remote") ----------
+   * The code is one-time and lasts 10 minutes. trellis-school swaps it for this phone's own Prototype Suite session. */
+  (function () {
+    var m = /[#&]pair=(\d{6})\b/.exec(location.hash); if (!m) return;
+    var clean = function () { try { history.replaceState(null, '', location.pathname + location.search + '#remote'); } catch (e) { location.hash = '#remote'; } };
+    var note = function (t) { var show = function () { var n = document.createElement('p'); n.className = 'ho-pair-note'; n.setAttribute('role', 'status'); n.textContent = t; document.body.append(n); setTimeout(function () { n.remove(); }, 9000); }; if (document.body) show(); else document.addEventListener('DOMContentLoaded', show); };
+    fetch('https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/trellis-school/v1/pair/claim', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code: m[1]})})
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        clean();
+        if (!j || !j.ok || !/^[0-9a-f]{64}$/.test(j.token || '')) { note((j && j.msg) || 'That code didn\u2019t work. Make a new one on the laptop.'); return; }
+        try { localStorage.setItem('ttt.session', JSON.stringify({token: j.token, me: j.me})); } catch (e) { note('This browser would not keep the sign-in. Turn off private browsing and scan again.'); return; }
+        location.reload();
+      })
+      .catch(function () { clean(); note('Can\u2019t reach Helm. Check the phone\u2019s connection and scan again.'); });
+  })();
   var CK = 'helmOpen.cfg';
   var C = {};
   try { C = JSON.parse(localStorage.getItem(CK) || 'null') || {}; } catch (e) { C = {}; }
@@ -36,11 +52,14 @@
   var okTz = function (z) { try { new Date().toLocaleString('en-GB', {timeZone: z}); return true; } catch (e) { return false; } };
   var here = 'UTC'; try { here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* old browser */ }
   window.HELM_CLS = function () { return LIST.slice(); };
+  // a class name as a key on the shared Helm tables (games, beamed screens, join codes): letters, digits, . _ - only
+  window.HELM_CK = function (c) { return String(c || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 16); };
   window.HELM_TZ = function () { return TZ0 && okTz(TZ0) ? TZ0 : here; };
   window.HELM_OPEN = {
     cfg: function () { var o = JSON.parse(JSON.stringify(C)); if (useSchool) { o.classes = LIST.slice(); o.tz = TZ0 || ''; } return o; },
     school: function () { return SD ? {name: (SD.brand && SD.brand.name) || (me && me.schoolName) || '', at: S.at} : null; },
     clean: clean, okTz: okTz, localTz: here, defClasses: DEF_CLS.slice(),
+    signedIn: function () { return !!me && /^[0-9a-f]{64}$/.test(tok); },
     // keep the settings this device starts with; returns true when the class list changed (the page then reloads)
     keep: function (o) {
       var before = JSON.stringify(LIST);
@@ -110,7 +129,7 @@
     /* Across devices: a teacher signed in to a school that has a Helm setup keeps the school's Helm docs in Trellis
      * (trellis-school /v1/helm/*). Writes go up as they happen; every 2 seconds this device asks what changed since. */
     var TS = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/trellis-school';
-    var cloud = !!(SD && me && /^[0-9a-f]{64}$/.test(tok));
+    var cloud = !!(me && /^[0-9a-f]{64}$/.test(tok));
     var rf = window.fetch.bind(window);
     var hdr = {authorization: 'Bearer ' + tok, 'content-type': 'application/json'};
     var okP = function (p) { return /^[A-Za-z0-9_\-.~:@+]{1,120}(\/[A-Za-z0-9_\-.~:@+]{1,120}){0,9}$/.test(p); };
@@ -176,9 +195,42 @@
       onPeers: function (cb) { try { cb([]); } catch (e) { /* ignore */ } return function () {}; }
     };
     var no = function (code, msg) { var e = new Error(msg); e.code = code; return e; };
+    /* Class games and beaming to student devices: Helm sends the same SQL as on claude.ai; only Helm's own calls are
+     * passed on, as typed calls to trellis-school /v1/rpc for this teacher's school (needs a Prototype Suite sign-in). */
+    var rpc = function (fn, args) {
+      if (!/^[0-9a-f]{64}$/.test(tok)) return Promise.reject(no('signin', 'Sign in with your Prototype Suite account to use class games and student devices.'));
+      return rf(TS + '/v1/rpc', {method: 'POST', headers: hdr, body: JSON.stringify({fn: fn, args: args})})
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw no(r.status === 401 ? 'signin' : 'tool_error', j.error || ('HTTP ' + r.status)); return j.r; }); });
+    };
+    var between = function (q, t) { var a = q.indexOf(t), b = q.indexOf(t, a + t.length); return a < 0 || b < 0 ? null : q.slice(a + t.length, b); };
+    var route = function (q) {
+      var m, one = function (fn, a) { return rpc(fn, a).then(function (r) { return [{r: r}]; }); };
+      if (/jsonb_array_length\(d->'cards'\)/.test(q) || /dk->>'id'=/.test(q) || /pflx_school_links/.test(q)) return Promise.resolve([]);
+      if (/helm\.(ba_deck_put|xlive_fx|bridge_send|bridge_result|markup_|evidence_)/.test(q)) return Promise.reject(no('not_here', 'Not part of Helm Open.'));
+      if ((m = /helm\.game_poll\('(\d{6})'\)/.exec(q))) return one('game_poll', [m[1]]);
+      if ((m = /helm\.game_new\('([^']*)'/.exec(q))) return one('game_new', [m[1], JSON.parse(between(q, '$cg$'))]);
+      if ((m = /helm\.game_cmd\('(\d{6})'/.exec(q))) return one('game_cmd', [m[1], JSON.parse(between(q, '$cg$'))]);
+      if ((m = /helm\.game_current\('([^']*)'\)/.exec(q))) return one('game_current', [m[1]]);
+      if ((m = /helm\.scene_clear_to\('([^']*)'\)/.exec(q))) return one('scene_clear_to', [m[1]]);
+      if ((m = /helm\.scene_to\('([^']*)'/.exec(q))) return one('scene_to', [m[1]]);
+      if ((m = /helm\.scene_set\('([^']*)',\s*(?:\$sc\$|')/.exec(q))) { var j = between(q, '$sc$'); if (j == null) { var k = /'(\{[^']*\})'::jsonb/.exec(q); j = k ? k[1] : '{}'; } return one('scene_set', [m[1], JSON.parse(j)]); }
+      if ((m = /helm\.poll_tally\('((?:[^']|'')*)','((?:[^']|'')*)'\)/.exec(q))) return one('poll_tally', [m[1].replace(/''/g, "'"), m[2].replace(/''/g, "'")]);
+      return Promise.reject(no('not_here', 'Not part of Helm Open.'));
+    };
     var mcp = {
-      listTools: function () { return Promise.resolve({servers: []}); },
-      callTool: function () { return Promise.reject(no('server_not_connected', 'Class games and live student devices need a Helm school account.')); }
+      listTools: function () { return Promise.resolve({servers: [{server: 'Supabase', tools: [{name: 'execute_sql'}]}]}); },
+      callTool: function (server, tool, args) {
+        if (!/supabase/i.test(String(server)) || tool !== 'execute_sql') return Promise.reject(no('server_not_connected', 'Not part of Helm Open.'));
+        return route(String(args && args.query || '')).then(function (rows) {
+          return {content: [{type: 'text', text: '<untrusted-data-ho>' + JSON.stringify(rows == null ? [] : rows) + '</untrusted-data-ho>'}]};
+        });
+      }
+    };
+    // Helm Open's own calls to trellis-school (join codes, phone pairing)
+    window.HELM_OPEN.api = function (path, body) {
+      if (!/^[0-9a-f]{64}$/.test(tok)) return Promise.reject(no('signin', 'Sign in first.'));
+      return rf(TS + path, {method: 'POST', headers: hdr, body: JSON.stringify(body || {})})
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw no(r.status === 401 ? 'signin' : 'tool_error', j.error || ('HTTP ' + r.status)); return j; }); });
     };
     var user = {canEdit: function () { return Promise.resolve(true); }, me: function () { return Promise.resolve({name: 'Teacher'}); }};
     window.claude = window.claude || {};
