@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X-Bot Remote | Prototype Suite</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070B14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="X-Bot Remote">
+<link rel="manifest" href="remote.webmanifest">
+<link rel="icon" href="icons/icon32.png">
+<link rel="apple-touch-icon" href="icons/icon128.png">
+<style>
+:root{--bg:#070B14;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.10);--line:rgba(160,190,230,.18);--ink:#EEF3F8;--mute:#93A3AE;--cyan:#38BDF8;--violet:#8B5CF6;--ok:#4ADE80;--bad:#FF8A8A;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  background-image:radial-gradient(90% 50% at 100% 0%,rgba(56,189,248,.16),transparent 60%),radial-gradient(70% 45% at 0% 100%,rgba(139,92,246,.14),transparent 60%);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:44px;flex:none}
+.brand h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
+.brand p{margin:0;color:var(--mute);font-size:13px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.card h2{margin:0;font-size:17px;font-weight:600}
+.mute{color:var(--mute);margin:0;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;min-width:0}
+input.code{width:11ch;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+button{font:inherit;cursor:pointer;border-radius:999px;min-height:44px;padding:8px 18px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button.main{border:0;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#071018;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button svg{width:18px;height:18px;flex:none}
+.msg{margin:0;font-size:14px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+ul.dev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.dev li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ul.dev b{font-weight:600}
+.screens{display:flex;flex-direction:column;gap:12px}
+.scr{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)}
+.scr.on{border-color:rgba(56,189,248,.6)}
+.scr-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.scr-hd b{font-size:16px}
+.live{font-size:13px;color:var(--cyan)}
+.now{font-size:20px;font-weight:700;margin:0}
+.timer{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:0}
+.big{display:grid;grid-template-columns:64px 1fr;gap:10px}
+.big button{min-height:64px;font-size:18px;font-weight:700;border-radius:18px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp h3{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:6px 14px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button[aria-pressed="true"]{border-color:var(--cyan);background:rgba(56,189,248,.16)}
+.empty{display:flex;align-items:center;gap:12px;color:var(--mute)}
+.empty svg{width:28px;height:28px;flex:none;opacity:.8}
+.foot{color:var(--mute);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="xg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+      <rect x="6" y="12" width="36" height="28" rx="10" fill="url(#xg)"/><rect x="11" y="18" width="26" height="14" rx="7" fill="#070B14"/>
+      <circle cx="18" cy="25" r="3" fill="#38BDF8"/><circle cx="30" cy="25" r="3" fill="#8B5CF6"/><path d="M24 12V6" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#8B5CF6"/></svg>
+    <div><h1>X-Bot Remote</h1><p>Control your open Prototype Suite screens from your phone or iPad.</p></div>
+  </header>
+
+  <section class="card" id="remote" aria-labelledby="remote-h">
+    <h2 id="remote-h">Your screens</h2>
+    <div id="remote-body"><p class="mute">Loading…</p></div>
+  </section>
+
+  <section class="card" id="pair" aria-labelledby="pair-h">
+    <h2 id="pair-h">Pair a phone or widget</h2>
+    <p class="mute">On your iPhone or iPad, add the X-Bot Remote widget from the Claude app. It shows a 6-character code. Type it here.</p>
+    <div class="row">
+      <input class="code" id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7Q2M9" aria-label="Pair code">
+      <input id="label" maxlength="40" autocomplete="off" placeholder="My iPhone" aria-label="Name for this phone (optional)">
+      <button class="main" id="pair-go" type="button">Pair</button>
+    </div>
+    <p class="msg" id="pair-msg" role="status"></p>
+    <ul class="dev" id="devs"></ul>
+  </section>
+  <p class="foot">Keep the app you want to control open and signed in on the other screen. X-Bot Remote never shows student names.</p>
+</div>
+<script src="sso.js"></script>
+<script src="tttps-signin.js"></script>
+<script src="remote.js"></script>
+</body>
+</html>
