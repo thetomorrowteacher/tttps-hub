@@ -278,9 +278,27 @@
     return !!(ua && ua.isActive);
   }
 
+  // Inside PFLX (Universal Command), PFLX shows its own loading screen first. Ennis (16 Dec): the app's
+  // opening scene should still play once that loading is done, so hold it until PFLX sends
+  // {type:'pflx_os_reveal'} from the parent window (PFLX origins only), or 9 s at most.
+  var PFLX_ORIGINS = ['https://www.prototypeflx.com', 'https://prototypeflx.com', 'https://pflx.thetomorrowteacher.org'];
+  function pflxParent() {
+    if (window.parent === window) return null;
+    var o = ''; try { o = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) { /* no referrer */ }
+    return PFLX_ORIGINS.indexOf(o) >= 0 ? o : null;
+  }
+  var revealed = !pflxParent(), waiting = [];
+  if (!revealed) {
+    var release = function () { if (revealed) return; revealed = true; window.removeEventListener('message', onMsg); var w = waiting; waiting = []; w.forEach(function (f) { f(); }); };
+    var onMsg = function (ev) { var d = ev.data; if (ev.source === window.parent && PFLX_ORIGINS.indexOf(ev.origin) >= 0 && d && d.type === 'pflx_os_reveal') release(); };
+    window.addEventListener('message', onMsg);
+    setTimeout(release, 9000);
+  }
+
   function play(opts) {
     opts = opts || {};
     if (cur) return cur;
+    if (!revealed && !opts.force) { waiting.push(function () { play(opts); }); return null; }
     if (!opts.force) {
       try { if (localStorage.getItem('helmIntro') === 'off' || sessionStorage.getItem('helmIntroSeen') === '1') return null; } catch (e) { /* storage blocked: still play */ }
     }
