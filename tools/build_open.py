@@ -62,7 +62,7 @@ DROP_TABS = ('flags', 'leader', 'charts', 'classes', 'students', 'grades')
 
 def build_index(s):
     n = 'index.html'
-    s = sub(s, '<title>Helm | Learning Console · ASBGV Growth</title>', '<title>Helm | Learning Console</title>', name=n)
+    s = sub(s, '<title>Helm | Learning Console · ASBGV Growth</title>', '<title>Helm | Learning Console</title>\n<meta name="claude:search" content="Helm is a live teaching console for any school. A teacher sets up their school name, logo, colours and classes, then runs class sessions on a projector screen with a remote, an agenda, timers, seating and an activity guide. Dark app layout with a side rail of icons, like a classroom control panel.">', name=n)
     s = resub(s, r'<img class="gl-crest" src="asbgv-crest\.png" alt="[^"]*"', '<img class="gl-crest" src="helm-mark-white.png" alt="School logo"', name=n)
     s = resub(s, r'<span class="gl-eyebrow">[^<]*</span><span class="gl-eyebrow2">[^<]*</span>',
               '<span class="gl-eyebrow"></span><span class="gl-eyebrow2" hidden></span>', name=n)
@@ -104,12 +104,12 @@ def build_app(s):
     s = sub(s, "hour12: false}) + ' Bangkok';", "hour12: false});", name=n)
     s = sub(s, "minute: '2-digit'}) + ' Bangkok time';", "minute: '2-digit'});", name=n)
     s = sub(s, ". Times are Bangkok time.'", ".'", name=n)
-    # school links and accounts
-    s = resub(s, r"const GL_PORTAL = '[^']*';", "const GL_PORTAL = '';", name=n)
+    # school links and accounts: none in the build; a school's own setup (Trellis school/setup/helm) fills them in
+    s = resub(s, r"const GL_PORTAL = '[^']*';", "const GL_PORTAL = HELM_SET('growthLog.portal');", name=n)
     s = resub(s, r" \(ejohnson@asb\.ac\.th, alias asb-school\)", "", name=n)
-    s = resub(s, r"const GL_SCHOOL_ID = '[^']*', GL_CX_ACCOUNT = 'asb-school';", "const GL_SCHOOL_ID = '', GL_CX_ACCOUNT = '';", name=n)
+    s = resub(s, r"const GL_SCHOOL_ID = '[^']*', GL_CX_ACCOUNT = 'asb-school';", "const GL_SCHOOL_ID = HELM_SET('growthLog.sheet'), GL_CX_ACCOUNT = HELM_SET('growthLog.connector');", name=n)
     s = sub(s, "the school account (asb-school)", "the school account", name=n)
-    s = resub(s, r"const REFRESH_TRIGGER = '[^']*';", "const REFRESH_TRIGGER = '';", name=n)
+    s = resub(s, r"const REFRESH_TRIGGER = '[^']*';", "const REFRESH_TRIGGER = HELM_SET('growthLog.refreshTrigger');", name=n)
     s = sub(s, "PlusPortals", 'gradebook', count=None, name=n)
     s = sub(s, "' · ASBGV Growth'", "''", name=n)
     # branding: Trellis passes the school's own branding through (helm-open.js), else Helm's

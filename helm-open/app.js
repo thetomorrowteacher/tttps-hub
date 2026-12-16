@@ -1491,7 +1491,7 @@ document.querySelectorAll('[data-pclass]').forEach((b) => {
 });
 
 // ===== Growth Log feed: entries, flags, preview, today, refresh (v15) =====
-const REFRESH_TRIGGER = '';
+const REFRESH_TRIGGER = HELM_SET('growthLog.refreshTrigger');
 const REFRESH_TEXT = 'Mode: refresh. Run the full refresh now (runbook steps 1 to 6), skip the Tuesday checkpoint draft step, and send a one line notification when done.';
 const FLAG_NOTE = {
   repeat: 'The words are close to earlier writing in this deck or another checkpoint. Open the slides and ask what changed in the work.',
@@ -3502,7 +3502,7 @@ dash.draw('rmstatus', (p) => {
 // Runs: one row per class, the clock the students follow. This page reads Live and Runs, and writes only the Runs row.
 // v34: Helm reads and writes the SCHOOL Sheet itself through the teacher's Composio Google Sheets connection.
 // The Google Sheets connector plus a pasted feed link is the fallback when Composio is not connected in the viewing app.
-const GL_SCHOOL_ID = '', GL_CX_ACCOUNT = '';
+const GL_SCHOOL_ID = HELM_SET('growthLog.sheet'), GL_CX_ACCOUNT = HELM_SET('growthLog.connector');
 const GS = {via: '', feedId: '', url: '', id: GL_SCHOOL_ID, srv: '', link: '', msg: '', names: [], busy: false, stopped: false, runs: {}, lastSig: '', lastPush: 0, at: 0, arm: '', armT: 0, tick: 0, heard: false};
 const GS_ORDER = ['start', 'build1', 'mid', 'build2', 'end'];
 // v42 (8 Dec): the Growth Log run takes the class screen when its stage changes, and moves on by itself when a stage's time is up.
@@ -4831,7 +4831,7 @@ const BRAND = {name: 'Helm', desc: 'Learning Console', tagline: 'Take the helm o
 // Reads the portal's Sheet (the one saved under Class run) with the same Google Sheets access: Config, Roster (columns A to F only,
 // never the PIN columns), Sessions, MCStudents and MCFeed. Everything here is read only. The slide review, posted grades and every
 // screen that used them keep working as before; the portal data is added beside them, and a setting picks which one leads.
-const GL_PORTAL = '';
+const GL_PORTAL = HELM_SET('growthLog.portal');
 const GL = {state: 'off', msg: '', at: 0, busy: false, cfg: {}, roster: [], sessions: [], mcs: [], feed: [], byKey: {}, unmatched: [], classes: [], src: 'auto', timer: 0, heard: false, open: ''};
 const glStr = (v) => (v === undefined || v === null ? '' : String(v));
 const glClassOf = (courseName) => { const m = /(\d+\.\d+)/.exec(glStr(courseName)); return m ? m[1] : glStr(courseName).trim(); };
