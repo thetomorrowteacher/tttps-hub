@@ -10,3 +10,5 @@ Sign in once (Trellis school email + 4-digit PIN) and open Trellis, Prototype FL
 - `suite-auth.js`, `ui.js`, `popup.css` – sign-in and tray UI shared with the extension.
 
 - `helm/` – Helm's teacher console, hosted here for now (Cloudflare later). Built by `helm-cloudflare/tools/build_cf.py` (no student names or slide pictures). Teachers sign in with the suite sign-in (school email + PIN) or PFLX; it talks to the `helm-api` function in the same Supabase project. Don't edit by hand: rebuild and copy.
+
+- `helm-open/` – Helm Open, the school-free Helm (16 Dec 2026), the main Helm from now on. Any school or teacher sets their own name, logo, colours, classes and class lists on first run; a Prototype Suite (Trellis) sign-in passes the school's branding through. Built from the live Helm files by `python3 tools/build_open.py <helm source folder>`, which leaves out every ASBGV name, id, link, student picture and data file and fails if any is left. Its own files are in `helm-open-src/`. Don't edit `helm-open/` by hand: change `helm-open-src/` or the build, then rebuild.

@@ -1,0 +1,692 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="ho-app">
+<title>Helm | Learning Console</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="helm-open.css">
+<link rel="stylesheet" href="seating.css">
+
+<div class="gl-bg" data-draw="bgfx" aria-hidden="true">—</div>
+<div class="gl-top" data-draw="topbar" role="status" aria-live="polite"></div>
+
+<div class="gl">
+  <header class="gl-hero">
+
+    <svg class="gl-hero-art" viewBox="0 0 320 170" aria-hidden="true" focusable="false">
+      <g class="ln"><path d="M6 128 L66 128 L98 96 L168 96 L200 56 L314 56"/><path d="M18 38 L84 38 L116 70 L158 70"/><path d="M146 152 L212 152 L244 120 L314 120"/><path d="M200 56 L200 20 L262 20"/></g>
+      <g class="nd"><circle cx="66" cy="128" r="4"/><circle cx="98" cy="96" r="3.2"/><circle cx="168" cy="96" r="4"/><circle cx="200" cy="56" r="5"/><circle cx="116" cy="70" r="3.2"/><circle cx="212" cy="152" r="3.6"/><circle cx="244" cy="120" r="4"/><circle cx="262" cy="20" r="3.4"/></g>
+    </svg>
+    <h1 id="gl-title" class="gl-logo-h"><img class="gl-logo" src="helm-lockup-white.png" alt="Helm Learning Console" width="616" height="271"></h1>
+    <p class="gl-desc" id="gl-desc" hidden>Learning Console</p>
+    <p class="gl-tagline" id="gl-tagline">Take the helm of learning.</p>
+    <div class="gl-brand">
+      <img class="gl-crest" src="helm-mark-white.png" alt="School logo" width="56" height="56">
+      <style>.gl-hero .gl-crest{width:clamp(100px,14vw,140px);height:auto;aspect-ratio:1}.gl-hero .gl-brand{gap:20px}</style><div class="gl-brand-t"><span class="gl-eyebrow"></span><span class="gl-eyebrow2" hidden></span></div>
+    </div>
+    <p class="gl-lead"></p>
+    <div class="gl-x-bar" data-draw="refreshbar"></div>
+  </header>
+
+  <nav class="gl-tabs" role="tablist" aria-label="Pages">
+    <a class="gl-tb-logo" href="#pg-home" aria-label="Helm home"><img src="helm-mark-white.png" alt="" width="218" height="247"></a>
+    <button class="gl-tab on" role="tab" type="button" data-page="home" aria-selected="true"><svg class="ho-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span class="ho-tl">Home</span><span class="ho-ts" aria-hidden="true">Home</span></button>
+    <button class="gl-tab" role="tab" type="button" data-page="today" aria-selected="false" tabindex="-1"><svg class="ho-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><path d="m12 12 3-3"/></svg><span class="ho-tl">Host desk</span><span class="ho-ts" aria-hidden="true">Host</span></button>
+    <button class="gl-tab" role="tab" type="button" data-page="screen" aria-selected="false" tabindex="-1"><svg class="ho-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span class="ho-tl">Class screen</span><span class="ho-ts" aria-hidden="true">Screen</span></button>
+    <button class="gl-tab" role="tab" type="button" data-page="guide" aria-selected="false" tabindex="-1"><svg class="ho-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="m12 8 2 4-2 4-2-4z"/></svg><span class="ho-tl">Guide</span><span class="ho-ts" aria-hidden="true">Guide</span></button>
+    <button class="gl-tab" role="tab" type="button" data-page="seating" aria-selected="false" tabindex="-1"><svg class="ho-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span class="ho-tl">Seating</span><span class="ho-ts" aria-hidden="true">Seating</span></button>
+    <button class="gl-tab" role="tab" type="button" data-page="agenda" aria-selected="false" tabindex="-1"><svg class="ho-ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="ho-tl">Agenda</span><span class="ho-ts" aria-hidden="true">Agenda</span></button>
+    <button class="gl-fs" id="gl-fs" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen (F)" hidden><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path class="fs-in" d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/><path class="fs-out" d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/></svg><span class="fs-t">Full screen</span></button>
+    <button class="ho-gear" id="ho-setup-btn" type="button" aria-label="School, classes and colours" title="School, classes and colours"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <span class="gl-tb-air" data-draw="tbair" role="status" hidden></span>
+    <button class="gl-tb-sfx" id="gl-tb-sfx" type="button" aria-pressed="true" title="Button sounds on this device" aria-label="Button sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  </nav>
+
+  <section class="gl-card gl-launch" id="gl-launch" aria-labelledby="gl-launch-h">
+    <h2 id="gl-launch-h">Class session</h2>
+    <div class="gl-hm-status" data-draw="hmstatus" role="status">—</div>
+    <div class="gl-rm-row" role="group" aria-label="Class"><span class="gl-rm-l">Class</span>
+      <button class="gl-chip on" type="button" data-hm-class="6.1">6.1</button>
+      <button class="gl-chip" type="button" data-hm-class="6.2">6.2</button>
+      <button class="gl-chip" type="button" data-hm-class="7.1">7.1</button>
+      <button class="gl-chip" type="button" data-hm-class="7.2">7.2</button>
+      <button class="gl-chip" type="button" data-hm-class="8.1">8.1</button>
+      <button class="gl-chip" type="button" data-hm-class="8.2">8.2</button>
+    </div>
+    <p class="gl-muted" data-draw="hmplan">—</p>
+    <div class="gl-hm-go">
+      <button class="gl-btn gl-hm-big" type="button" id="gl-hm-here">Project here</button>
+      <button class="gl-btn q gl-hm-big" type="button" id="gl-hm-start">Start session</button>
+      <button class="gl-btn q" type="button" id="gl-hm-remote">Open remote</button>
+      <button class="gl-btn q" type="button" id="gl-hm-end">End session</button>
+    </div>
+    <p class="gl-muted gl-launch-hint">Project here makes this screen the class screen, starts the first step and the music. Then run the class from your phone or iPad with the remote. Students see the class as a whole, with no names. To show one student's work, press Project to class under a slide in a profile: the name stays hidden.</p>
+  </section>
+
+  <section class="gl-card gl-remote rm-m" id="gl-remote" hidden aria-labelledby="gl-remote-h">
+    <div class="gl-rm-bar" id="gl-rm-bar">
+      <img class="gl-rm-mark" src="helm-mark-white.png" alt="" width="218" height="247">
+      <h2 id="gl-remote-h">Remote</h2>
+      <span class="gl-rm-air" data-draw="rmair" role="status"></span>
+      <div class="gl-rm-tools">
+        <span class="gl-rm-lay" role="group" aria-label="Layout"><button class="gl-chip on" type="button" data-rm-lay="remote" aria-pressed="true">Remote</button><button class="gl-chip" type="button" data-rm-lay="console" aria-pressed="false">Console</button><button class="gl-chip" type="button" data-rm-lay="hand" aria-pressed="false">One hand</button></span>
+        <span class="gl-rm-seg" role="group" aria-label="Remote size">
+          <button class="gl-chip" type="button" data-rm-size="s" aria-pressed="false" aria-label="Small remote">S</button>
+          <button class="gl-chip on" type="button" data-rm-size="m" aria-pressed="true" aria-label="Medium remote">M</button>
+          <button class="gl-chip" type="button" data-rm-size="l" aria-pressed="false" aria-label="Large remote">L</button>
+        </span>
+        <button class="gl-btn q" type="button" id="gl-rm-adv" aria-pressed="false" hidden><span class="rm-a">Advanced</span><span class="rm-b" hidden>Simple</span></button>
+        <button class="gl-rm-ic" type="button" id="gl-rm-sfx" aria-pressed="true" title="Button sounds on this device" aria-label="Button sounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        <button class="gl-btn q" type="button" id="gl-rm-pop" aria-pressed="false"><span class="rm-a">Float</span><span class="rm-b" hidden>Dock</span></button>
+        <button class="gl-rm-ic" type="button" id="gl-rm-win" title="Pop out into its own window" aria-label="Pop out into its own window"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+      </div>
+    </div>
+    <p class="gl-muted">Run the class from here. Only the dashboard owner can send. The screen shows the class as a whole: no flags and no names. Student work appears only when you send it with Project to class, with the name hidden. On the room computer, open this page and press Project here.</p>
+    <div class="gl-rm">
+      <div class="gl-rm-now" data-draw="rmnow" role="status">—</div>
+      <div class="gl-rm-row" role="group" aria-label="Class"><span class="gl-rm-l">Class</span>
+        <button class="gl-chip on" type="button" data-rm-class="6.1">6.1</button>
+        <button class="gl-chip" type="button" data-rm-class="6.2">6.2</button>
+        <button class="gl-chip" type="button" data-rm-class="7.1">7.1</button>
+        <button class="gl-chip" type="button" data-rm-class="7.2">7.2</button>
+        <button class="gl-chip" type="button" data-rm-class="8.1">8.1</button>
+        <button class="gl-chip" type="button" data-rm-class="8.2">8.2</button>
+      </div>
+      <div class="gl-rm-1h" aria-label="One-hand remote">
+        <div class="gl-rm-1h-top"><button type="button" class="gl-rm-1h-s" data-rm-proxy="gl-rm-prev">Back</button><button type="button" class="gl-rm-1h-s" data-rm-proxy="gl-rm-eyes">Eyes up</button><button type="button" class="gl-rm-1h-s" data-rm-proxy="gl-rm-dplus">+1 min</button></div>
+        <div class="gl-rm-1h-now" data-draw="rm1h"></div>
+        <button type="button" class="gl-rm-1h-next" data-rm-proxy="gl-rm-next">Next<small>swipe up anywhere here too</small></button>
+        <button type="button" class="gl-rm-1h-beam" data-rm-proxy="gl-rm-send"><b>Beam</b><small>to the screen</small></button>
+      </div>
+      <div class="gl-rm-stage">
+      <div class="gl-rm-center">
+        <div class="gl-rm-mons" data-draw="rmmon" aria-label="On screen now and up next">—</div>
+        <div class="gl-rm-dialw">
+          <div class="gl-rm-dial" id="gl-rm-dial" role="group" aria-label="Beam dial: swipe the ring to move a step">
+            <svg class="gl-rm-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="48" class="t"/><circle cx="50" cy="50" r="48" class="p" data-draw="rmarc"/></svg>
+            <button class="gl-rm-dseg n" type="button" data-rm-scene="pause" id="gl-rm-eyes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Eyes up</button>
+            <button class="gl-rm-dseg w" type="button" id="gl-rm-prev" aria-label="Back one step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Back</button>
+            <button class="gl-rm-dseg e" type="button" id="gl-rm-next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>Next</button>
+            <button class="gl-rm-dseg s" type="button" id="gl-rm-dplus" title="Add one minute to the timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M10 3h4"/></svg>+1 min</button>
+            <button class="gl-rm-send" type="button" id="gl-rm-send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18.4 5.6l-2.1 2.1M21 12h-3"/><circle cx="12" cy="14" r="4"/><path d="M8 21h8"/></svg><b>Beam</b><small>to the screen</small></button>
+          </div>
+          <p class="gl-rm-hint" data-draw="rmhint">Swipe the ring or use the arrow keys to move</p>
+        </div>
+        <label class="gl-rm-live"><input type="checkbox" id="gl-rm-live">Beam each change straight away</label>
+      </div>
+      <div class="gl-rm-keys">
+      <div class="gl-rm-tabs" role="tablist" aria-label="Remote sections">
+        <button class="gl-rm-tab on" type="button" role="tab" aria-selected="true" data-rm-tab="run"><i aria-hidden="true">▶</i>Run</button>
+        <button class="gl-rm-tab" type="button" role="tab" aria-selected="false" data-rm-tab="screen"><i aria-hidden="true">▣</i>Screen</button>
+        <button class="gl-rm-tab" type="button" role="tab" aria-selected="false" data-rm-tab="tools"><i aria-hidden="true">✎</i>Tools</button>
+        <button class="gl-rm-tab" type="button" role="tab" aria-selected="false" data-rm-tab="rewards"><i aria-hidden="true">★</i>Rewards</button>
+        <button class="gl-rm-tab" type="button" role="tab" aria-selected="false" data-rm-tab="live"><i aria-hidden="true">✍</i>Live</button>
+        <button class="gl-rm-tab" type="button" role="tab" aria-selected="false" data-rm-tab="class"><i aria-hidden="true">⚄</i>Class</button>
+      </div>
+      <div class="gl-rm-pane" role="tabpanel" data-rm-pane="run">
+        <div class="gl-rm-run" data-draw="rmrun" role="group" aria-label="Class run">—</div>
+        <div class="gl-rm-row" role="group" aria-label="Start a timer"><span class="gl-rm-l">Timer</span>
+          <button class="gl-chip" type="button" data-rm-min="1">1 min</button>
+          <button class="gl-chip" type="button" data-rm-min="3">3 min</button>
+          <button class="gl-chip" type="button" data-rm-min="5">5 min</button>
+          <button class="gl-chip" type="button" data-rm-min="7">7 min</button>
+          <button class="gl-chip on" type="button" data-rm-min="10">10 min</button>
+          <button class="gl-chip" type="button" data-rm-min="15">15 min</button>
+          <button class="gl-chip" type="button" id="gl-rm-plus1" title="Add one minute to the running timer (key +)">+1 min</button>
+          <button class="gl-chip" type="button" id="gl-rm-minus1" title="Cut one minute from the running timer (key -)">&minus;1 min</button>
+        </div>
+        <div class="gl-rm-row" role="group" aria-label="Pacing"><span class="gl-rm-l">Pacing</span><span class="gl-rm-chips" data-draw="rmpace">—</span></div>
+        <div class="gl-rm-push" data-draw="rmpush" role="group" aria-label="Push out to a group or one student">—</div>
+        <div class="gl-rm-row" role="group" aria-label="Quick screens"><span class="gl-rm-l">Quick</span>
+          <button class="gl-chip" type="button" data-rm-scene="timer">Timer</button>
+          <button class="gl-chip" type="button" data-rm-scene="breathe">Breathe</button>
+          <button class="gl-chip" type="button" data-rm-scene="pause">Eyes up</button>
+          <button class="gl-chip" type="button" data-rm-scene="glrun">Growth Log run</button>
+          <button class="gl-chip" type="button" data-rm-scene="message">Message</button>
+          <button class="gl-chip" type="button" data-rm-guide="" aria-pressed="false">Guide</button>
+        </div>
+        <div class="gl-rm-row gd-rm-pick" data-gd-pick="run" role="group" aria-label="Guide checkpoint to show" hidden></div>
+        <div class="gl-rm-adv" data-rm-lvl="adv">
+          <div class="gl-rm-row"><span class="gl-rm-l">Setup</span>
+            <span class="gl-muted" data-draw="rmag">—</span>
+            <button class="gl-chip" type="button" id="gl-rm-today">Load today's setup</button>
+            <label class="gl-rm-live"><input type="checkbox" id="gl-rm-rail" checked>Agenda rail on screen</label>
+          </div>
+          <div class="gl-rm-row"><span class="gl-rm-l">Saved</span><span class="gl-rm-chips" data-draw="rmtpl">—</span></div>
+          <div class="gl-rm-row"><span class="gl-rm-l">Steps</span><span class="gl-muted" data-draw="rmflow">—</span></div>
+          <div class="gl-rm-row"><span class="gl-rm-l">This device</span>
+            <button class="gl-chip" type="button" id="gl-rm-snd" data-snd aria-pressed="false"><span class="snd-off">Sound off here</span><span class="snd-on" hidden>Sound on here</span></button>
+            <button class="gl-chip" type="button" id="gl-rm-test">Test the alarm</button>
+            <button class="gl-btn q" type="button" id="gl-rm-present">Preview full screen here</button>
+            <button class="gl-btn q" type="button" id="gl-rm-follow">Be the class screen</button>
+          </div>
+          <p class="gl-muted">Keys: right arrow or Page Down for the next step, left arrow or Page Up to go back, + or - to add or cut a minute.</p>
+        </div>
+      </div>
+      <div class="gl-rm-pane" role="tabpanel" data-rm-pane="screen" hidden>
+        <div class="gl-rm-tiles" role="group" aria-label="Screen">
+          <button class="gl-rm-tile" type="button" data-rm-scene="overview"><i aria-hidden="true">◎</i><span>Class overview</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="today"><i aria-hidden="true">◔</i><span>Today, live</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="goal"><i aria-hidden="true">◇</i><span>Goal step</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="board"><i aria-hidden="true">☰</i><span>Leaderboard</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="pace"><i aria-hidden="true">➚</i><span>Pace</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="sessions"><i aria-hidden="true">▤</i><span>Sessions</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="grades"><i aria-hidden="true">▥</i><span>Class grade</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="shout"><i aria-hidden="true">✦</i><span>Shout-outs</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="countdown"><i aria-hidden="true">⏳</i><span>Due countdown</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="timer"><i aria-hidden="true">⏱</i><span>Timer</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="breathe"><i aria-hidden="true">○</i><span>Breathe</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="pause"><i aria-hidden="true">◉</i><span>Eyes up</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="message"><i aria-hidden="true">✎</i><span>Message</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-scene="glrun"><i aria-hidden="true">⏲</i><span>Growth Log run</span></button>
+          <button class="gl-rm-tile" type="button" data-rm-guide="" aria-pressed="false"><i aria-hidden="true">🧭</i><span>Guide</span></button>
+        </div>
+        <div class="gl-rm-row gd-rm-pick" data-gd-pick="screen" role="group" aria-label="Guide checkpoint to show"></div>
+        <div class="gl-rm-row"><label class="gl-rm-l" for="gl-rm-msg">Message</label>
+            <input class="gl-rm-in" id="gl-rm-msg" type="text" maxlength="140" placeholder="Words for the screen, like: Open your Growth Log" autocomplete="off">
+          </div>
+        <div class="gl-rm-row gl-rm-vrow"><span class="gl-rm-l">Room sound</span>
+          <button class="gl-chip" type="button" id="gl-rm-music" data-mus aria-pressed="true"><span class="mus-on">Music on</span><span class="mus-off" hidden>Music off</span></button>
+          <input type="range" id="gl-rm-vol" min="0" max="100" value="50" aria-label="Room volume">
+        </div>
+        <div class="gl-rm-adv" data-rm-lvl="adv">
+          <div class="gl-rm-row gl-rm-scrs"><span class="gl-rm-l">Displays</span>
+            <div class="gl-rm-scrbox" data-draw="rmscreens">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="gl-rm-pane" role="tabpanel" data-rm-pane="tools" hidden>
+        <div class="gl-rm-sub" role="group" aria-label="Tool">
+          <button class="gl-chip on" type="button" data-rm-tool="wb">Whiteboard</button>
+          <button class="gl-chip" type="button" data-rm-tool="poll">Poll</button>
+          <button class="gl-chip" type="button" data-rm-tool="match">Game Match</button>
+          <button class="gl-chip" type="button" data-rm-tool="goal">Goal step</button>
+        </div>
+        <div class="gl-rm-tool" data-draw="rmtools">—</div>
+      </div>
+      <div class="gl-rm-pane" role="tabpanel" data-rm-pane="rewards" hidden>
+        <div class="gl-rm-tool" data-draw="rmrewards">—</div>
+      </div>
+      <div class="gl-rm-pane" role="tabpanel" data-rm-pane="live" hidden>
+        <div class="lv">
+          <div class="lv-bar" role="toolbar" aria-label="Drawing tools">
+            <span class="lv-grp" role="group" aria-label="Tool"><button class="gl-chip on" type="button" data-lv-tool="pen" aria-pressed="true">Pen</button><button class="gl-chip" type="button" data-lv-tool="hi" aria-pressed="false">Highlight</button><button class="gl-chip" type="button" data-lv-tool="laser" aria-pressed="false">Laser</button></span>
+            <span class="lv-grp lv-cols" role="group" aria-label="Colour"><button type="button" class="lv-col on" data-lv-col="#FFFFFF" aria-label="White" style="--c:#FFFFFF"></button><button type="button" class="lv-col" data-lv-col="beam" aria-label="Beam amber" style="--c:var(--gl-beam,#FFB020)"></button><button type="button" class="lv-col" data-lv-col="#FF4D5E" aria-label="Red" style="--c:#FF4D5E"></button><button type="button" class="lv-col" data-lv-col="#5BC0FF" aria-label="Blue" style="--c:#5BC0FF"></button><button type="button" class="lv-col" data-lv-col="#4ADE80" aria-label="Green" style="--c:#4ADE80"></button></span>
+            <span class="lv-grp" role="group" aria-label="Size"><button class="gl-chip" type="button" data-lv-w="1" aria-pressed="false">Thin</button><button class="gl-chip on" type="button" data-lv-w="2" aria-pressed="true">Medium</button><button class="gl-chip" type="button" data-lv-w="4" aria-pressed="false">Thick</button></span>
+          </div>
+          <div class="lv-padw"><canvas class="lv-pad" id="lv-pad" aria-label="Drawing pad. What you draw here shows on the class screen."></canvas><span class="lv-tip" id="lv-tip">Draw or point here. It shows on the class screen.</span></div>
+          <div class="lv-row"><button class="gl-btn q" type="button" id="lv-undo">Undo</button><button class="gl-btn q" type="button" id="lv-clear">Clear the screen ink</button><span class="lv-st" data-draw="lvst" role="status"></span></div>
+          <h3 class="gl-rm-ph">Camera to screen</h3>
+          <div class="lv-row"><label class="gl-btn lv-cam">Take a photo<input type="file" accept="image/*" capture="environment" id="lv-cam" hidden></label><label class="gl-btn q">From photos<input type="file" accept="image/*" id="lv-pic" hidden></label><button class="gl-btn q" type="button" id="lv-photo-off">Take the photo off</button></div>
+          <p class="gl-muted lv-note">The photo fills the class screen and you can draw on top of it. Point the camera at work on a desk, a page or the whiteboard. Check there are no names in the shot.</p>
+          <h3 class="gl-rm-ph">Voice</h3>
+          <div class="lv-row"><button class="gl-btn q lv-mic" type="button" id="lv-mic" aria-pressed="false"><span class="rm-a">Start listening</span><span class="rm-b" hidden>Stop listening</span></button><span class="lv-st" data-draw="lvvoice" role="status"></span></div>
+          <p class="gl-muted lv-note">Say: next, back, beam, eyes up, breathe, timer five minutes, add a minute, pick a student, clear the ink, photo off.</p>
+          <h3 class="gl-rm-ph">This phone or iPad</h3>
+          <div class="lv-row"><label class="gl-rm-live"><input type="checkbox" id="lv-wake">Keep the screen awake</label><label class="gl-rm-live"><input type="checkbox" id="lv-buzz" checked>Buzz when the timer ends</label></div>
+          <details class="lv-inst"><summary>Put Helm on your Home Screen</summary>
+            <ol><li>Open Helm in Safari (iPhone or iPad) or Chrome (Android).</li><li>iPhone or iPad: tap Share, then Add to Home Screen. Android: tap the menu, then Add to Home screen or Install app.</li><li>Open it from the new icon. It starts full screen, with no browser bars.</li></ol>
+            <div class="lv-row"><button class="gl-btn q" type="button" id="lv-copy">Copy the Helm link</button><span class="lv-st" id="lv-copy-st" role="status"></span></div>
+          </details>
+          <details class="lv-inst"><summary>Keep the remote on top of other windows (Chrome on a computer)</summary>
+            <ol><li>Open Helm in its own Chrome tab, not inside another page.</li><li>Press the pop out button at the top of the remote.</li><li>The remote opens as a small window that stays on top of your slides and other apps. Close it to put the remote back.</li></ol>
+            <p class="gl-muted">Inside Claude, Chrome does not allow this, so the button opens the remote in a new tab instead. Drag that tab out to make it its own window.</p>
+          </details>
+        </div>
+      </div>
+      <div class="gl-rm-pane" role="tabpanel" data-rm-pane="class" hidden>
+        <div class="gl-rm-tool" data-draw="rmclass">—</div>
+      </div>
+      </div>
+      <div class="gl-rm-pad">
+        <h3 class="gl-rm-ph">Timer</h3>
+        <div class="gl-rm-tdisp" data-draw="rmtdisp">—</div>
+        <div class="gl-rm-num" role="group" aria-label="Timer number pad">
+          <button type="button" data-rm-num="7">7</button><button type="button" data-rm-num="8">8</button><button type="button" data-rm-num="9">9</button><button type="button" class="op" data-rm-num="+">+1<small>min</small></button>
+          <button type="button" data-rm-num="4">4</button><button type="button" data-rm-num="5">5</button><button type="button" data-rm-num="6">6</button><button type="button" class="op" data-rm-num="-">&minus;1<small>min</small></button>
+          <button type="button" data-rm-num="1">1</button><button type="button" data-rm-num="2">2</button><button type="button" data-rm-num="3">3</button><button type="button" class="go" data-rm-num="go">Start<br>timer</button>
+          <button type="button" class="w2" data-rm-num="0">0</button><button type="button" class="op" data-rm-num="c">Clear</button>
+        </div>
+      </div>
+      </div>
+      <p class="gl-muted gl-rm-status" role="status" data-draw="rmstatus">—</p>
+    </div>
+  </section>
+  <button class="gl-fab" type="button" id="gl-rm-fab" aria-label="Open the projector remote"><i aria-hidden="true"></i>Remote</button>
+
+  <div class="gl-pages">
+  <section class="gl-page" id="pg-home">
+  <section class="gl-card" id="gl-hm-glance" aria-labelledby="gl-hm-glance-h">
+    <h2 id="gl-hm-glance-h">At a glance</h2>
+    <p class="gl-muted">Totals across all classes. No names here.</p>
+    <div data-draw="hmstats">—</div>
+  </section>
+  <section class="gl-card" id="gl-pflx-home" aria-labelledby="gl-pflx-home-h">
+    <h2 id="gl-pflx-home-h">PFLX by class</h2>
+    <p class="gl-muted">XC each class has earned in PFLX, from the latest snapshot. Class totals only, no names. Evidence only: XC never changes a posted grade.</p>
+    <div data-draw="pflxhome">—</div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-today" hidden>
+  <section class="gl-card" id="gl-attn" aria-labelledby="gl-attn-h">
+    <h2 id="gl-attn-h">Where to look first</h2>
+    <p class="gl-muted">Private to you. Tap a number to list those students.</p>
+    <div class="gl-attn" data-draw="attention">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-glcon" aria-labelledby="gl-glcon-h">
+    <h2 id="gl-glcon-h">Growth Log console</h2>
+    <p class="gl-muted">Private to you. Runs on the school Sheet through your school account: live class, entries to check and review, and launch settings. The class screen never shows names from here.</p>
+    <div data-draw="glconsole">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-glhost" aria-labelledby="gl-glhost-h">
+    <h2 id="gl-glhost-h">Daily Growth Log portal</h2>
+    <p class="gl-muted">Private: from the school Sheet. Class totals, the student link for each class, and the entries to look at. Tap a name for the profile.</p>
+    <div data-draw="glhost">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-today" aria-labelledby="gl-today-h">
+    <h2 id="gl-today-h">Today: who to look at</h2>
+    <p class="gl-muted">Private: names are shown here, so keep this page off the projector. Written by the morning and evening runs. Flags are a reason to look, never a grade. Nothing here is sent to a student.</p>
+    <div data-draw="today">—</div>
+  </section>
+
+
+  <section class="gl-card" id="gl-stuapp" aria-labelledby="gl-stuapp-h">
+    <h2 id="gl-stuapp-h">Student app</h2>
+    <p class="gl-muted">The Helm student dashboard as students will see it: Guide, live session takeover, their work and stats. This copy runs on made-up demo students and no school data. It uses this page's school name, logo and colours. It never goes on the class screen.</p>
+    <p><button class="gl-btn" type="button" id="gl-stuapp-open">Open the student app</button></p>
+  </section>
+
+  <section class="gl-card" id="gl-school" aria-labelledby="gl-school-h">
+    <h2 id="gl-school-h">Host settings: school and colours</h2>
+    <p class="gl-muted">Change the school name, logo and colours for every screen that opens Helm, the class screen included. Only the Helm owner can save. Class lists are in Classes and students. With a Trellis account, your school name and colours come from Trellis until you save here.</p>
+    <div data-draw="school">—</div>
+  </section>
+  <section class="gl-card" id="gl-glreport" aria-labelledby="gl-glreport-h">
+    <h2 id="gl-glreport-h">Growth Log report</h2>
+    <p class="gl-muted">How each class is logging this checkpoint. Log completion is not a grade.</p>
+    <div data-draw="glreport">—</div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-flags" hidden>
+  <section class="gl-card" id="gl-flags" aria-labelledby="gl-flags-h">
+    <h2 id="gl-flags-h">Flags and preview</h2>
+    <p class="gl-muted">Pick a student to read their slides with a note on each flag. A flag points at something to check. It does not say the entry is false.</p>
+    <div data-draw="flagfilters">—</div>
+    <div class="gl-tbl-wrap" data-draw="flaglist"></div>
+    <div id="gl-prev" data-draw="preview"></div>
+  </section>
+
+  <section class="gl-card" id="gl-indic" aria-labelledby="gl-indic-h">
+    <h2 id="gl-indic-h">Indicators</h2>
+    <p class="gl-muted">Deck indicators run now. Session indicators need the Growth Log Sheet and switch on when its link is saved.</p>
+    <div data-draw="indicators">—</div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-screen" hidden>
+
+  <section class="gl-card gl-stage" id="gl-proj" aria-label="Class screen">
+    <button class="gl-btn q gl-pj-exit" id="gl-pj-exit" type="button" hidden>Leave screen mode</button>
+    <button class="gl-btn gl-pj-full" id="gl-pj-full" type="button" hidden>Tap for full screen</button>
+    <button class="gl-btn q gl-pj-snd" id="gl-pj-snd" data-snd type="button" aria-pressed="false" hidden><span class="snd-off">Sound off</span><span class="snd-on" hidden>Sound on</span></button>
+    <div class="gl-pj-id" id="gl-pj-id" hidden></div>
+    <div data-draw="projection"></div>
+    <div class="gl-lv-layer" aria-hidden="true"><div class="gl-lv-frame" id="gl-lv-frame"><div class="gl-lv-photo" id="gl-lv-photo" hidden><img alt=""></div><canvas class="gl-lv-ink" id="gl-lv-ink"></canvas><div class="gl-lv-laser" id="gl-lv-laser" hidden></div></div></div>
+    <div class="gl-sov" id="gl-sov" data-draw="screenov" hidden></div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-seating" hidden aria-label="Seating"></section>
+  <section class="gl-page" id="pg-guide" hidden>
+    <div class="gd" id="gd-root" aria-label="Guide"><p class="gl-muted">Loading the Guide…</p></div>
+  </section>
+
+  <section class="gl-page" id="pg-leader" hidden>
+  <section class="gl-card" id="gl-leader" aria-labelledby="gl-leader-h">
+    <h2 id="gl-leader-h">Class leaderboard</h2>
+    <p class="gl-muted">The six sections ranked on a blend of marks and logging. Class totals only, with no student names, so it is safe to project. To put it on the class screen, open the remote and pick Leaderboard.</p>
+    <div data-draw="lbpage">—</div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-agenda" hidden>
+  <section class="gl-card" id="gl-agenda" aria-labelledby="gl-ag-h">
+    <h2 id="gl-ag-h">Agenda for the class screen</h2>
+    <p class="gl-muted">Build the slides in the order of your Daily Learning Guide, step through them from the remote, and save the setup as a template. Edit a slide while it is on screen and the screen follows.</p>
+    <p class="gl-muted" data-draw="agtoday">—</p>
+    <div class="gl-rm-row"><button class="gl-btn" type="button" id="ag-loadtoday">Load today's setup</button><button class="gl-btn q" type="button" id="ag-default">Use the default session</button><button class="gl-btn q" type="button" id="ag-new">Start empty</button></div>
+    <div class="gl-ag-cols">
+      <div class="gl-ag-form">
+        <h3>Slides in this setup: <span data-draw="agname">—</span></h3>
+        <ol class="gl-ag-list" data-draw="aglist"></ol>
+        <div class="gl-ag-f"><label for="ag-name">Setup name</label><input id="ag-name" type="text" maxlength="60" autocomplete="off" value="Default session"></div>
+        <div class="gl-rm-row"><button class="gl-btn" type="button" id="ag-save">Save as template</button></div>
+        <p class="gl-muted" role="status" data-draw="agstatus"></p>
+      </div>
+      <div class="gl-ag-form">
+        <h3>Slide</h3>
+        <div class="gl-ag-f"><label for="ag-kind">Type</label>
+          <select id="ag-kind">
+            <option value="mindful">Mindful moment (the first minute)</option>
+            <option value="agenda">Agenda (a list of what is coming)</option>
+            <option value="plan">Learning plan (goal and steps)</option>
+            <option value="talk">Turn and talk (prompt, optional timer)</option>
+            <option value="share">Share (what to share)</option>
+            <option value="open">Open the following items (Classroom, Activity Guide, Canva)</option>
+            <option value="sidequest">Sidequest</option>
+            <option value="classgame">Game match (Pit Crew, Mayday, Mutiny, Coordinates)</option>
+            <option value="game">Outside game (Kahoot, Blooket: site and join code)</option>
+            <option value="next">Next stage in (the title is the stage that is coming)</option>
+            <option value="exit">Exit ticket</option>
+            <option value="timer">Build and test timer (rings at zero)</option>
+            <option value="message">Message</option>
+            <option value="stations">Stations (room map with timed word pop-ups)</option>
+            <option value="scene">Class data scene (today, pace, shout-outs)</option>
+          </select></div>
+        <div class="gl-ag-f" data-agf="title"><label for="ag-title">Title</label><input id="ag-title" type="text" maxlength="80" autocomplete="off"></div>
+        <div class="gl-ag-f" data-agf="text"><label for="ag-text">Prompt or text</label><textarea id="ag-text" rows="2" maxlength="200"></textarea></div>
+        <div class="gl-ag-f" data-agf="lines"><label for="ag-lines">Items, one per line</label><textarea id="ag-lines" rows="4"></textarea></div>
+        <div class="gl-ag-f" data-agf="scene" hidden><label for="ag-scene">Scene</label>
+          <select id="ag-scene"><option value="today">Today, live</option><option value="overview">Class overview</option><option value="pace">Pace</option><option value="sessions">Sessions</option><option value="grades">Class grade</option><option value="board">Class leaderboard</option><option value="shout">Shout-outs</option><option value="countdown">Due countdown</option><option value="breathe">Breathe</option><option value="pause">Eyes up</option></select></div>
+        <div class="gl-ag-f" data-agf="site" hidden><label for="ag-site">Join at (site)</label><input id="ag-site" type="text" maxlength="60" autocomplete="off"></div>
+        <div class="gl-ag-f" data-agf="code" hidden><label for="ag-code">Join code</label><input id="ag-code" type="text" maxlength="24" autocomplete="off"></div>
+        <div class="gl-ag-f" data-agf="min" hidden><label for="ag-min">Minutes (0 for no timer)</label><input id="ag-min" type="number" min="0" max="120" step="1"></div>
+        <div class="gl-rm-row"><button class="gl-btn" type="button" id="ag-add">Add to the end</button><button class="gl-btn q" type="button" id="ag-upd">Save changes to the picked slide</button></div>
+      </div>
+    </div>
+    <h3>Saved templates</h3>
+    <ul class="gl-ag-list" data-draw="agtpls"></ul>
+    <h3>Set a template for a day, a week or a checkpoint</h3>
+    <p class="gl-muted">When more than one applies, the day wins, then the week, then the checkpoint.</p>
+    <div class="gl-rm-row">
+      <select id="ag-ptype" aria-label="Applies to"><option value="day">A day</option><option value="week">A week</option><option value="cp">A checkpoint</option></select>
+      <input id="ag-pday" type="date" data-agk="day" aria-label="Day">
+      <input id="ag-pweek" type="week" data-agk="week" aria-label="Week" hidden>
+      <select id="ag-pcp" data-agk="cp" aria-label="Checkpoint" hidden><option value="5">CP5</option><option value="6">CP6</option><option value="7">CP7</option><option value="8">CP8</option><option value="9">CP9</option><option value="10">CP10</option><option value="11">CP11</option><option value="12">CP12</option><option value="13">CP13</option><option value="14">CP14</option><option value="15">CP15</option><option value="16">CP16</option><option value="17">CP17</option><option value="18">CP18</option><option value="19">CP19</option><option value="20">CP20</option></select>
+      <select id="ag-ptpl" aria-label="Template" data-draw="agptpl"></select>
+      <button class="gl-btn" type="button" id="ag-pset">Set</button>
+    </div>
+    <ul class="gl-ag-list" data-draw="agplan"></ul>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-charts" hidden>
+  <section class="gl-card" id="gl-charts" aria-labelledby="gl-charts-h">
+    <h2 id="gl-charts-h">Class charts</h2>
+    <p class="gl-muted">Six views of the same class data. Pick a class for the two charts that follow one class. The rest compare all six.</p>
+    <div data-draw="chbar">—</div>
+    <div class="gl-ch-grid">
+      <div class="gl-ch"><h3>Average summative by class</h3><div class="gl-ch-box" data-draw="chavg">—</div></div>
+      <div class="gl-ch"><h3>How each class is spread across grade bands</h3><div class="gl-ch-box" data-draw="chdist">—</div></div>
+      <div class="gl-ch wide"><h3>Class average, checkpoint by checkpoint</h3><div class="gl-ch-box" data-draw="chtrend">—</div></div>
+      <div class="gl-ch"><h3>Who started a session, each checkpoint</h3><div class="gl-ch-box" data-draw="chpart">—</div></div>
+      <div class="gl-ch"><h3>Flags by class, open checkpoint</h3><div class="gl-ch-box" data-draw="chflags">—</div></div>
+      <div class="gl-ch wide"><h3>Sessions logged per student, every checkpoint</h3><div class="gl-ch-box" data-draw="chsess">—</div></div>
+    </div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-classes" hidden>
+  <section id="gl-overview" class="gl-card">
+    <h2 id="gl-overview-h">All classes at a glance</h2>
+    <div class="gl-grid gl-ov gl-head" aria-hidden="true">
+      <div>Class</div><div>Average posted grade</div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Students by band</div><div style="text-align:right">Avg sessions</div><div class="gl-hmark" style="text-align:right">Trend flags</div>
+    </div>
+    <div data-draw="overview">—</div>
+  </section>
+
+    <div class="gl-subtabs" role="group" aria-label="Class board">
+      <button class="gl-chip on" type="button" data-cls="c61">Class 6.1</button>
+      <button class="gl-chip" type="button" data-cls="c62">Class 6.2</button>
+      <button class="gl-chip" type="button" data-cls="c71">Class 7.1</button>
+      <button class="gl-chip" type="button" data-cls="c72">Class 7.2</button>
+      <button class="gl-chip" type="button" data-cls="c81">Class 8.1</button>
+      <button class="gl-chip" type="button" data-cls="c82">Class 8.2</button>
+      <button class="gl-chip" type="button" data-cls="all">All six</button>
+    </div>
+
+  <section id="c61" class="gl-card">
+    <div class="gl-class-head"><div class="gl-chtop"><h2 id="h61">Class 6.1</h2><button class="gl-chip" type="button" data-fold="c61"><span class="x-c">Collapse</span><span class="x-e">Expand</span></button></div><p class="gl-muted" data-draw="chead" data-class="6.1">—</p></div>
+    <div class="gl-body">
+    <div class="gl-crep">
+      <div class="gl-cbox" data-draw="cpchart" data-class="6.1">—</div>
+      <div class="gl-cbox" data-draw="notes" data-class="6.1">—</div>
+      <div class="gl-cbox" data-draw="classbar" data-class="6.1">—</div>
+    </div>
+    <div class="gl-grid gl-head" aria-hidden="true"><div>Student</div><div class="gl-axis"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:75%">75</span><span style="left:90%">90</span><span class="r" style="left:100%">100 bar</span></div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Band</div><div class="gl-strip"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="gl-htrend">Trend</div></div>
+    <div class="gl-board" data-draw="board" data-class="6.1">—</div>
+  </div>
+  </section>
+
+  <section id="c62" class="gl-card" hidden>
+    <div class="gl-class-head"><div class="gl-chtop"><h2 id="h62">Class 6.2</h2><button class="gl-chip" type="button" data-fold="c62"><span class="x-c">Collapse</span><span class="x-e">Expand</span></button></div><p class="gl-muted" data-draw="chead" data-class="6.2">—</p></div>
+    <div class="gl-body">
+    <div class="gl-crep">
+      <div class="gl-cbox" data-draw="cpchart" data-class="6.2">—</div>
+      <div class="gl-cbox" data-draw="notes" data-class="6.2">—</div>
+      <div class="gl-cbox" data-draw="classbar" data-class="6.2">—</div>
+    </div>
+    <div class="gl-grid gl-head" aria-hidden="true"><div>Student</div><div class="gl-axis"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:75%">75</span><span style="left:90%">90</span><span class="r" style="left:100%">100 bar</span></div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Band</div><div class="gl-strip"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="gl-htrend">Trend</div></div>
+    <div class="gl-board" data-draw="board" data-class="6.2">—</div>
+  </div>
+  </section>
+
+  <section id="c71" class="gl-card" hidden>
+    <div class="gl-class-head"><div class="gl-chtop"><h2 id="h71">Class 7.1</h2><button class="gl-chip" type="button" data-fold="c71"><span class="x-c">Collapse</span><span class="x-e">Expand</span></button></div><p class="gl-muted" data-draw="chead" data-class="7.1">—</p></div>
+    <div class="gl-body">
+    <div class="gl-crep">
+      <div class="gl-cbox" data-draw="cpchart" data-class="7.1">—</div>
+      <div class="gl-cbox" data-draw="notes" data-class="7.1">—</div>
+      <div class="gl-cbox" data-draw="classbar" data-class="7.1">—</div>
+    </div>
+    <div class="gl-grid gl-head" aria-hidden="true"><div>Student</div><div class="gl-axis"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:75%">75</span><span style="left:90%">90</span><span class="r" style="left:100%">100 bar</span></div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Band</div><div class="gl-strip"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="gl-htrend">Trend</div></div>
+    <div class="gl-board" data-draw="board" data-class="7.1">—</div>
+  </div>
+  </section>
+
+  <section id="c72" class="gl-card" hidden>
+    <div class="gl-class-head"><div class="gl-chtop"><h2 id="h72">Class 7.2</h2><button class="gl-chip" type="button" data-fold="c72"><span class="x-c">Collapse</span><span class="x-e">Expand</span></button></div><p class="gl-muted" data-draw="chead" data-class="7.2">—</p></div>
+    <div class="gl-body">
+    <div class="gl-crep">
+      <div class="gl-cbox" data-draw="cpchart" data-class="7.2">—</div>
+      <div class="gl-cbox" data-draw="notes" data-class="7.2">—</div>
+      <div class="gl-cbox" data-draw="classbar" data-class="7.2">—</div>
+    </div>
+    <div class="gl-grid gl-head" aria-hidden="true"><div>Student</div><div class="gl-axis"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:75%">75</span><span style="left:90%">90</span><span class="r" style="left:100%">100 bar</span></div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Band</div><div class="gl-strip"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="gl-htrend">Trend</div></div>
+    <div class="gl-board" data-draw="board" data-class="7.2">—</div>
+  </div>
+  </section>
+
+  <section id="c81" class="gl-card" hidden>
+    <div class="gl-class-head"><div class="gl-chtop"><h2 id="h81">Class 8.1</h2><button class="gl-chip" type="button" data-fold="c81"><span class="x-c">Collapse</span><span class="x-e">Expand</span></button></div><p class="gl-muted" data-draw="chead" data-class="8.1">—</p></div>
+    <div class="gl-body">
+    <div class="gl-crep">
+      <div class="gl-cbox" data-draw="cpchart" data-class="8.1">—</div>
+      <div class="gl-cbox" data-draw="notes" data-class="8.1">—</div>
+      <div class="gl-cbox" data-draw="classbar" data-class="8.1">—</div>
+    </div>
+    <div class="gl-grid gl-head" aria-hidden="true"><div>Student</div><div class="gl-axis"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:75%">75</span><span style="left:90%">90</span><span class="r" style="left:100%">100 bar</span></div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Band</div><div class="gl-strip"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="gl-htrend">Trend</div></div>
+    <div class="gl-board" data-draw="board" data-class="8.1">—</div>
+  </div>
+  </section>
+
+  <section id="c82" class="gl-card" hidden>
+    <div class="gl-class-head"><div class="gl-chtop"><h2 id="h82">Class 8.2</h2><button class="gl-chip" type="button" data-fold="c82"><span class="x-c">Collapse</span><span class="x-e">Expand</span></button></div><p class="gl-muted" data-draw="chead" data-class="8.2">—</p></div>
+    <div class="gl-body">
+    <div class="gl-crep">
+      <div class="gl-cbox" data-draw="cpchart" data-class="8.2">—</div>
+      <div class="gl-cbox" data-draw="notes" data-class="8.2">—</div>
+      <div class="gl-cbox" data-draw="classbar" data-class="8.2">—</div>
+    </div>
+    <div class="gl-grid gl-head" aria-hidden="true"><div>Student</div><div class="gl-axis"><span style="left:0">0</span><span style="left:60%">60</span><span style="left:75%">75</span><span style="left:90%">90</span><span class="r" style="left:100%">100 bar</span></div><div class="gl-hmark" style="text-align:right">Mark</div><div class="gl-hband">Band</div><div class="gl-strip"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="gl-htrend">Trend</div></div>
+    <div class="gl-board" data-draw="board" data-class="8.2">—</div>
+  </div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-students" hidden>
+  <section id="gl-report" class="gl-card" aria-labelledby="gl-report-h">
+    <div class="gl-rtop">
+      <h2 id="gl-report-h">Student report</h2>
+      <div class="gl-pick" data-draw="studentpick"></div>
+    </div>
+    <div class="gl-ctl">
+      <div class="gl-scope" role="radiogroup" aria-label="Graph view">
+        <span class="gl-muted">Graph</span>
+        <label><input type="radio" name="gl-view" value="bars" checked>Progress bars</label>
+        <label><input type="radio" name="gl-view" value="line">Growth line</label>
+        <label><input type="radio" name="gl-view" value="cum">Running total</label>
+        <label><input type="radio" name="gl-view" value="rate">Growth rate per step</label>
+      </div>
+      <div class="gl-scope"><label><input type="checkbox" id="gl-sv">Student view</label></div>
+    </div>
+    <div data-draw="report">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-glstu" aria-labelledby="gl-glstu-h">
+    <h2 id="gl-glstu-h">Daily Growth Log portal</h2>
+    <p class="gl-muted">This student's portal entries. The profile shows each entry in full.</p>
+    <div data-draw="glstudent">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-spv" aria-labelledby="gl-spv-h">
+    <h2 id="gl-spv-h">Submission preview</h2>
+    <p class="gl-muted">This student's checkpoint slides, with the flags marked on each slide. Numbered dots match the notes beside it. Private to you. Flags are a reason to look, never a grade.</p>
+    <div data-draw="spview">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-pflx" aria-labelledby="gl-pflx-h">
+    <h2 id="gl-pflx-h">PFLX</h2>
+    <p class="gl-muted">This student's PFLX record, linked by class roster and school email. Evidence only: XC never changes a posted grade.</p>
+    <div data-draw="pflxstudent">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-find" aria-labelledby="gl-find-h">
+    <h2 id="gl-find-h">Find students</h2>
+    <div data-draw="filters">—</div>
+    <div class="gl-scope">
+      <button class="gl-chip" type="button" data-foldall="1">Collapse all classes</button>
+      <button class="gl-chip" type="button" data-foldall="0">Expand all classes</button>
+    </div>
+    <div class="gl-tbl-wrap" data-draw="results"></div>
+  </section>
+  </section>
+
+  <section class="gl-page" id="pg-grades" hidden>
+  <section class="gl-card" id="gl-posted" aria-labelledby="gl-posted-h">
+    <h2 id="gl-posted-h">Official grades, every checkpoint</h2>
+    <p>Growth is the highest indicator. The grade is a running rate out of 100. Each complete log session rates its growth and lifts the rate by at least 10 points, and the first complete log lands at 70 or higher. A session with strong growth lifts it by up to 15 more. Each checkpoint with nothing logged lowers the rate, and it drops harder with every checkpoint in a row (10, 15, 20, 25 points) until a new entry posts. A student with no complete log stays at the zero mark of their class.</p>
+    <p class="gl-muted">These posted grades are the official scores shown across this page. Every new checkpoint is added automatically on each refresh and counts in the grade. The the gradebook summative, Growth Log Summative, is the latest checkpoint mark rounded to a whole number. A checkpoint that is still open counts the sessions logged so far and cannot lower a grade until its due date passes. CP10 closed Monday night, Nov 23. CP11 is due Nov 30.</p>
+    <div class="gl-pfacts" data-draw="postedbar">—</div>
+    <div class="gl-scope" id="gl-ptabs" role="group" aria-label="Show">
+      <button class="gl-chip on" type="button" data-pclass="all">All classes</button>
+      <button class="gl-chip" type="button" data-pclass="watch">Academic alert watch</button>
+      <button class="gl-chip" type="button" data-pclass="6.1">6.1</button>
+      <button class="gl-chip" type="button" data-pclass="6.2">6.2</button>
+      <button class="gl-chip" type="button" data-pclass="7.1">7.1</button>
+      <button class="gl-chip" type="button" data-pclass="7.2">7.2</button>
+      <button class="gl-chip" type="button" data-pclass="8.1">8.1</button>
+      <button class="gl-chip" type="button" data-pclass="8.2">8.2</button>
+    </div>
+    <div class="gl-tbl-wrap" data-draw="postedtable"></div>
+  </section>
+
+  <section class="gl-card" id="gl-glgr" aria-labelledby="gl-glgr-h">
+    <h2 id="gl-glgr-h">Growth Log portal and grades</h2>
+    <p class="gl-muted">The portal's entries and growth score beside each posted mark, and which source leads.</p>
+    <div class="gl-tbl-wrap" data-draw="glgrades">—</div>
+  </section>
+
+  <section class="gl-card" id="gl-alerts" aria-labelledby="gl-alerts-h">
+    <h2 id="gl-alerts-h">Academic alerts</h2>
+    <p class="gl-muted">Students of concern, written up in the format of the Academic Progress Tracking Form. Nothing is sent from here. Each alert is a draft built from the Growth Log only. Check it against the gradebook, then paste it into the form.</p>
+    <div data-draw="alertbar">—</div>
+    <div class="gl-alertgrid">
+      <div class="gl-alertlist" data-draw="alertlist"></div>
+      <div class="gl-alertform" data-draw="alertform"></div>
+    </div>
+  </section>
+
+  <section class="gl-card" id="gl-how">
+    <h2 id="gl-how-h">How the official grade is built</h2>
+    <p>The official grade is the posted grade, the same number that sits in Google Classroom for each checkpoint and, as a whole-number summative, in the gradebook. Growth is the highest indicator. It is a running rate out of 100. Each complete log session lifts the rate by at least 10 and by up to 25 when the growth in that session is strong. Each checkpoint with nothing logged lowers it, harder with every checkpoint in a row, until a new entry posts. The documentation index stays below as supporting evidence for trends and alerts.</p>
+    <div class="gl-weight" hidden>
+      <label for="gl-w">Weight on documentation</label>
+      <input id="gl-w" type="range" min="0" max="100" step="5" value="50">
+      <output data-draw="wlabel" for="gl-w">—</output>
+    </div>
+    <div class="gl-scope" role="radiogroup" aria-label="What sets the bar" hidden>
+      <span class="gl-muted">The bar comes from</span>
+      <label><input type="radio" name="gl-scope" value="school" checked>The whole school</label>
+      <label><input type="radio" name="gl-scope" value="class">Each class on its own</label>
+    </div>
+    <div class="gl-bar-facts" data-draw="bar" hidden>—</div>
+    <div class="gl-scope" role="radiogroup" aria-label="Curve for the gradebook" id="gl-curve" hidden>
+      <span class="gl-muted">Curve for the gradebook</span>
+      <label><input type="radio" name="gl-curve" value="off" checked>No curve</label>
+      <label><input type="radio" name="gl-curve" value="flat">Flat +7</label>
+      <label><input type="radio" name="gl-curve" value="school">School top to 100</label>
+      <label><input type="radio" name="gl-curve" value="class">Each class top to 100</label>
+      <label><input type="checkbox" id="gl-c0">Keep nothing logged at 0</label>
+    </div>
+    <div class="gl-curvebox" data-draw="curvebar" hidden></div>
+    <details id="gl-legend-d">
+      <summary>What the bands and trend labels mean</summary>
+    <div class="gl-legend" aria-label="Achievement scale">
+      <span><i class="b-eme"></i>Emerging 0 to 59</span>
+      <span><i class="b-dev"></i>Developing 60 to 74</span>
+      <span><i class="b-pro"></i>Proficient 75 to 89</span>
+      <span><i class="b-adv"></i>Advanced 90 to 100</span>
+      <span><i class="cpkey"></i>Progress that checkpoint, against the bar</span>
+      <span><i class="dupkey"></i>Same text as an earlier checkpoint, not counted</span>
+    </div>
+    <div class="gl-legend" aria-label="Trend indicators">
+      <span><b class="t-good">▲▲</b>Surging: up 25 or more</span>
+      <span><b class="t-good">▲</b>Climbing: up 10 to 24</span>
+      <span><b class="t-good">●</b>Steady: holding high</span>
+      <span><b class="t-warn">■</b>Flat: no real change, low output</span>
+      <span><b class="t-mute">◆</b>Up and down</span>
+      <span><b class="t-warn">▼</b>Slipping: down 10 to 24</span>
+      <span><b class="t-bad">▼▼</b>Dropping: down 25 or more</span>
+      <span><b class="t-bad">✕</b>Stalled: 3 checkpoints with almost nothing</span>
+      <span><b class="t-mute">○</b>Not started</span>
+    </div>
+    </details>
+    <details id="gl-method">
+      <summary>Method and what is not counted</summary>
+      <p>The official grade is the posted grade: a running growth rate that builds with entries and drops with empty checkpoints. The rest of this note describes the documentation index and the trend labels, which are supporting evidence only.</p>
+      <p>Documentation index = 50% sessions documented (out of 3 assigned per checkpoint; extra entries count as homework sessions and show as, for example, 5 of 3), 30% words written, 20% images added, each divided by the bar and capped at 100. A session counts when any of its four text boxes has writing. Through CP10, a checkpoint with exactly the same word count as an earlier one (30 words or more) is treated as repeated and earns nothing. From CP11 on, a checkpoint counts as repeated only when its text is identical to an earlier checkpoint's, so two different entries that happen to have the same word count are both counted. Students with no development score entered are marked on documentation alone. Checkpoints from CP9 on have no development score yet, so they count through documentation only. Trend compares each student's average progress on the latest three checkpoints to their average on the first three, in points on the 100 scale. Grade benchmarks for words and images per session are frozen at the CP10 posting, so a past grade does not move when a classmate writes more. A big swing is a move of 50 points or more between two checkpoints in a row. Private Classroom comments are not counted. Seven slide files were deleted or had broken links and count as nothing.</p>
+    </details>
+  </section>
+  </section>
+  </div>
+
+  <footer class="gl-foot">
+    <div class="tt-prototype" aria-hidden="true"></div>
+    <p class="gl-foot-note">Helm, Learning Console. Take the helm of learning. Made by The Tomorrow Teacher.</p>
+  </footer>
+  <div class="gl-pvpop" data-draw="pvpop"></div>
+  <div class="gl-pvpop" data-draw="profpop"></div>
+</div>
+
+<script src="helm-open.js"></script>
+<script src="shim.js"></script>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+<script src="hgfx.js"></script><script src="xfx-snd.js" defer></script><script src="xfx.js"></script><script src="hg3d.js"></script><script src="cgame.js"></script>
+<script src="seating.js"></script>
+<script src="guide.js"></script>
+<script src="mc.js"></script>
+<script src="helm-open-post.js"></script>
+<script src="intro.js"></script>
+<script>(function(){var go=function(){if(window.HelmIntro)HelmIntro.play();};if(window.__helmCf&&window.__helmCf.ready)window.__helmCf.ready.then(go);else HelmIntro.mount();})();</script>
+
+
+
+</body></html>
