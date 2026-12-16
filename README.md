@@ -19,3 +19,17 @@ lives in Trellis at `school/setup/helm` for that school, readable only by its si
 suite sign-in, `helm-open.js` loads it, caches it on the device and reloads once. Schools whose class data lives in helm-api
 get their datasets from there. `api/trellis-school/` is the edge function that gives a signed-in school its branding,
 a per-school Helm storage area (docs and live events synced across devices every 2 seconds) and signed links to private files.
+
+### Helm's own address (16 Dec 2026)
+`functions/_middleware.js` (Pages Functions) serves Helm Open at the root of `helm.thetomorrowteacher.org` (env `HELM_HOSTS` to change the list);
+every other address of this project is untouched. A school that keeps its own Helm build gets it at the same address when the
+suite sign-in cookie (`ttt_sso`) names that school and the Pages project has a service binding `HELM_SCHOOL_<SLUG>` to that build's
+Worker (ASBGV: `HELM_SCHOOL_ASBGV` -> Worker `helm`). No school is named in the code. Without a binding, a school's teachers get
+Helm Open with their school's setup from Trellis. The cookie only picks the build; sign-in and data checks stay on the server.
+
+### PFLX organizations (16 Dec 2026)
+`trellis.pflx_orgs` links a Trellis school to its PFLX organization (`app_data` row `pflx_organizations`, `data.orgs[<key>]`).
+`trellis-school` v2: `/v1/brand` also returns `pflx.org`; `GET /v1/pflx` (staff) shows the linked org and how many of the school's
+learners have PFLX players; `POST /v1/pflx/sync` (admins) copies the school's Trellis name, short name and colours into the org,
+adds a logo only if the org has none, and keeps tier, cohorts and features. Links are set by the operator (see `api/migrations/`).
+
