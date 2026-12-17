@@ -191,7 +191,24 @@
     L.style.left = (br.left - sr.left + stage.scrollLeft) + 'px'; L.style.top = (br.top - sr.top + stage.scrollTop) + 'px';
     L.style.width = br.width + 'px'; L.style.height = br.height + 'px';
   };
-  var chipT = 0;
+  var chipT = 0, BLOCK = null;
+  var NOFR = 'helmProj.noFrames';
+  var blocked = function () { try { return localStorage.getItem(NOFR) === '1'; } catch (e) { return false; } };
+  /* A Helm hosted where other sites may not load (a sandboxed page) reports it here: show a card with the link instead. */
+  document.addEventListener('securitypolicyviolation', function (e) {
+    if (!BLOCK || SHOWN !== BLOCK.key || !/^(frame-src|child-src|img-src|default-src)/.test(e.effectiveDirective || e.violatedDirective || '')) return;
+    var host = ''; try { host = new URL(BLOCK.it.u).hostname; } catch (x) { return; }
+    if (String(e.blockedURI || '').indexOf(host) < 0 && e.blockedURI !== 'inline') return;
+    try { localStorage.setItem(NOFR, '1'); } catch (x) { /* ignore */ }
+    var card = mk('div', 'hp-oops');
+    var inner = mk('div', 'hp-oops-in');
+    inner.append(svg(KIND[BLOCK.it.k][0], 'big'), mk('p', '', 'This copy of Helm cannot show other sites inside it.'),
+      mk('small', '', 'Upload a picture of the slide instead (in Canva or Google Slides: Download as PNG), or open the link here.'));
+    var a = mk('a', 'gl-btn', 'Open ' + (BLOCK.it.t || KIND[BLOCK.it.k][1])); a.href = BLOCK.it.u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    inner.append(a); card.append(inner);
+    BLOCK.fr.replaceChildren(card); BLOCK = null;
+    if (RX.tool === 'pj') dash.draw('rmtools');
+  });
   var sync = function (box) {
     var L = layer(); if (!L) return;
     var it = active();
@@ -214,6 +231,7 @@
         media.setAttribute('loading', 'eager');
       }
       fr.append(media);
+      if (it.k !== 'up') BLOCK = {key: key, fr: fr, it: it};
       var chip = mk('div', 'hp-chip'); chip.append(svg(KIND[it.k][0]), mk('span', '', it.t || KIND[it.k][1]));
       L.replaceChildren(fr, chip);
       clearTimeout(chipT); chipT = setTimeout(function () { chip.classList.add('gone'); }, 5000);
@@ -355,6 +373,7 @@
       });
       f.append(ul);
     }
+    if (blocked()) f.append(mk('p', 'hp-msg err', 'This copy of Helm cannot show other sites inside it, so links show a button to open them. Uploaded pictures work: download the slide as a PNG and upload it.'));
     f.append(mk('p', 'gl-muted', 'Google Slides: share it as Anyone with the link, or use File, Share, Publish to web. Canva: Share, then More, then Embed, or a Public view link. Click the deck\u2019s own arrows on the class screen to move through slides. A picture you upload stays in this Helm\u2019s storage.'));
   };
   /* re-register the Tools pane with Projection added; the other four tools draw as before */
@@ -391,6 +410,7 @@
     '.hp-if{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B1220}',
     '.hp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}',
     '.hp-oops{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:8%;text-align:center;color:#fff;font-size:clamp(14px,2.4vmin,28px)}',
+    '.hp-oops-in{display:flex;flex-direction:column;align-items:center;gap:.6em;max-width:36em}.hp-oops-in p{margin:0;font-weight:600}.hp-oops-in small{opacity:.8}.hp-oops-in .hp-ic.big{width:2.4em;height:2.4em}',
     '.hp-chip{position:absolute;left:2.4%;bottom:3%;display:flex;align-items:center;gap:.5em;max-width:60%;padding:.45em .9em;border-radius:999px;color:#fff;font-size:clamp(11px,1.7vmin,20px);',
     'background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:opacity .6s ease,transform .6s ease;pointer-events:none}',
     '.hp-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
