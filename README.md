@@ -41,3 +41,13 @@ Helm Open's Host desk has a "Student devices and phone remote" card (needs a Pro
 3. Class games: all ten games run on the same engine as the `helm-games` function (`api/trellis-school/engine.js` is a copy; keep the two the same). Game rows are ticked by `helm-games` and played through `trellis-school`. Students play on `student.html`.
 4. Phone remote: "Pair a phone" shows a QR with a one-time code (10 minutes). The phone opens Helm at `#remote` and is signed in as that teacher.
 Helm's own live calls (games, beaming, poll tallies) go to `POST /v1/rpc`, never raw SQL. Classes are stored on the shared Helm tables as a per-school hash, so schools never share a class.
+
+### Projection (17 Dec 2026)
+`helm-project.js` (source in `helm-open-src/`) puts a Canva design, a Google Slides deck, a Drive file, a YouTube video, a
+picture link or an uploaded picture on the class screen, close to full screen. Remote: a "Projection" tile in the Screen tab and
+a "Projection" tool in the Tools tab (paste a link or upload, name it, keep a saved list in db doc `ops/projections`). Agenda: a
+"Projection" slide type (title + link). Share links are turned into embed links (Slides `/embed`, Canva `/view?embed`, Drive
+`/preview`). Uploads are shrunk on the device and kept in db doc `pj/img/<id>`; only the id travels to the screen. The deck sits in
+a layer that is not redrawn, so it keeps its slide while the rest of the screen updates. It is one script loaded after `app.js`
+and does nothing if app.js lacks its hooks, so any Helm build can add it with one tag: Helm Open (`build_open.py` adds it) and the
+hub's `helm/` copy (added by hand after `guide.js`; add it again after a rebuild of `helm/`).
