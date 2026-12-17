@@ -42,6 +42,10 @@
   var S = null;
   try { S = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { S = null; }
   if (S && (!me || S.school !== me.school || !S.data || S.data.format !== 'helm.setup.v1')) S = null;
+  /* A school edition (tools/build_school.py) ships its setup in the page as HELM_SCHOOL_PRESET: it always wins,
+   * needs no sign-in, and the school's own data/ files are served as they are. */
+  var PRE = window.HELM_SCHOOL_PRESET && window.HELM_SCHOOL_PRESET.format === 'helm.setup.v1' ? window.HELM_SCHOOL_PRESET : null;
+  if (PRE) S = {school: PRE.school, at: Date.now(), data: PRE};
   var SD = S ? S.data : null;
   var useSchool = !!(SD && !(C.at && S.at && C.at > S.at));
   var LIST = clean(useSchool && SD.classes ? SD.classes : C.classes); if (!LIST.length) LIST = DEF_CLS.slice();
@@ -90,6 +94,7 @@
     ['name', 'dept', 'short'].forEach(function (k) { if (typeof sb[k] === 'string' && sb[k]) B[k] = sb[k].slice(0, 120); });
     if (sb.c) Object.keys(HELM_C).forEach(function (k) { if (hex(sb.c[k])) B.c[k] = hex(sb.c[k]); });
     if (/^https:\/\/[^\s"'<>]+$/.test(String(sb.crestUrl || ''))) B.logo = String(sb.crestUrl);
+    if (/^data:image\/(png|webp|jpeg|svg\+xml);base64,/.test(String(sb.crest || '')) && sb.crest.length < 400000) { B.crest = sb.crest; B.logo = sb.crest; }
     B.from = 'trellis';
   }
   window.HELM_DEF_BRAND = B;
@@ -262,6 +267,7 @@
     var m = /(?:^|\/)data\/([a-z0-9_-]+)\.json(?:\?.*)?$/.exec(s);
     if (!m || /^https?:\/\//.test(s) && s.indexOf(location.origin) !== 0) return realFetch(u, o);
     // a school whose setup says its class data lives in helm-api (school members only) gets it from there
+    if (PRE && PRE.data === 'bundled') return realFetch(u, o);
     if (SD && SD.roster && SD.roster.via === 'helm-api' && /^[0-9a-f]{64}$/.test(tok)) {
       return realFetch('https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/helm-api/v1/dataset/' + m[1], {headers: {authorization: 'Bearer ' + tok}, cache: 'no-store'})
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -293,7 +299,7 @@
   window.__helmOpenEsc = esc;
 
   /* ---------- fetch the school's setup from Trellis (after the page has what it needs to start) ---------- */
-  if (me && me.school && /^[0-9a-f]{64}$/.test(tok) && window.fetch) {
+  if (!PRE && me && me.school && /^[0-9a-f]{64}$/.test(tok) && window.fetch) {
     var API = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/trellis-api';
     var F = window.fetch.__real || window.fetch.bind(window);
     var again = function () { try { if (sessionStorage.getItem('helmOpen.schoolReload')) return; sessionStorage.setItem('helmOpen.schoolReload', '1'); } catch (e) { return; } location.reload(); };

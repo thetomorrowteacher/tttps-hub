@@ -309,15 +309,15 @@
 
   /* ---------- start ---------- */
   var start = function () {
-    rosterCard();
-    devicesCard();
+    var pre = !!window.HELM_SCHOOL_PRESET;  // a school edition brings its own class lists, student app and settings
+    if (!pre) { rosterCard(); devicesCard(); }
     watchPages();
     var lead = document.querySelector('.gl-hero .gl-lead'); if (lead) lead.textContent = '';
     canEdit().then(function (ok) {
       if (!ok) return;
       useDb().then(function (db) { return db.doc('ops/school').get(); }).then(function (s) {
         var seen = false; try { seen = localStorage.getItem('helmOpen.setupSeen') === '1'; } catch (e) { seen = false; }
-        if (s.exists || seen || /#(remote|screen)/.test(location.hash)) return;
+        if (pre || s.exists || seen || /#(remote|screen)/.test(location.hash)) return;
         // wait for Helm's opening scene to finish, so the setup sheet is the first thing the teacher can use
         var tries = 0, wait = function () { if (document.querySelector('.hi-ov') && tries++ < 40) { setTimeout(wait, 400); return; } openSetup(true); };
         setTimeout(wait, 300);

@@ -63,6 +63,7 @@ DROP_TABS = ('flags', 'leader', 'charts', 'classes', 'students', 'grades')
 
 def build_index(s):
     n = 'index.html'
+    s = re.sub(r'\n<meta name="claude:search"[^>]*>', '', s)  # the source's own description names its school
     s = sub(s, '<title>Helm | Learning Console · ASBGV Growth</title>', '<title>Helm | Learning Console</title>\n<meta name="claude:search" content="Helm is a live teaching console for any school. A teacher sets up their school name, logo, colours and classes, then runs class sessions on a projector screen with a remote, an agenda, timers, seating and an activity guide. Dark app layout with a side rail of icons, like a classroom control panel.">', name=n)
     s = resub(s, r'<img class="gl-crest" src="asbgv-crest\.png" alt="[^"]*"', '<img class="gl-crest" src="helm-mark-white.png" alt="School logo"', name=n)
     s = resub(s, r'<span class="gl-eyebrow">[^<]*</span><span class="gl-eyebrow2">[^<]*</span>',
@@ -85,6 +86,7 @@ def build_index(s):
     # styles and scripts
     s = sub(s, '<link rel="stylesheet" href="guide.css">', '<link rel="stylesheet" href="guide.css">\n<link rel="stylesheet" href="helm-open.css">', name=n)
     s = sub(s, '<script src="shim.js"></script>', '<script src="helm-open.js"></script>\n<script src="shim.js"></script>', name=n)
+    s = s.replace('<script src="helm-project.js"></script>\n', '')  # newer Helm sources load it already; Helm Open places it here
     s = sub(s, '<script src="intro.js"></script>', '<script src="helm-project.js"></script>\n<script src="helm-open-post.js"></script>\n<script src="intro.js"></script>', name=n)
     s = sub(s, '<body>', '<body class="ho-app">', name=n)
     return s
@@ -115,7 +117,7 @@ def build_app(s):
     s = sub(s, "' · ASBGV Growth'", "''", name=n)
     # branding: Trellis passes the school's own branding through (helm-open.js), else Helm's
     s = resub(s, r"const SC_DEF = \{name: 'American School of Bangkok Green Valley'.*?\}\};",
-              "const SC_DEF = (() => { const B = window.HELM_DEF_BRAND || {}; return {name: B.name || '', dept: B.dept || '', short: B.short || '', crest: '',\n"
+              "const SC_DEF = (() => { const B = window.HELM_DEF_BRAND || {}; return {name: B.name || '', dept: B.dept || '', short: B.short || '', crest: B.crest || '',\n"
               "  c: Object.assign({deep: '#05080F', navy: '#101826', red: '#3D8BFF', sky: '#7FD4FF', beam: '#FFB21E'}, B.c || {})}; })();", name=n, flags=re.S)
     s = sub(s, "['School default', {deep: '#061018', navy: '#0B1D33', red: '#C8102E', sky: '#4FA3E3', beam: '#FFB21E'}],",
             "['Helm', {deep: '#05080F', navy: '#101826', red: '#3D8BFF', sky: '#7FD4FF', beam: '#FFB21E'}],\n  ['Navy and red', {deep: '#061018', navy: '#0B1D33', red: '#C8102E', sky: '#4FA3E3', beam: '#FFB21E'}],", name=n)
@@ -204,7 +206,7 @@ def main():
     # nothing school-specific may be left in any text file
     left = []
     for p in rel_files(OUT):
-        if not re.search(r'\.(js|html|css|json|md|txt)$', p) or p == 'xfx-snd.js':
+        if not re.search(r'\.(js|html|css|json|md|txt)$', p) or p in ('xfx-snd.js', 'helm-project.js'):  # helm-project.js only turns any share link into an embed link
             continue
         for m in BAD.finditer(open(os.path.join(OUT, p), encoding='utf8', errors='replace').read()):
             left.append('%s: %s' % (p, m.group(0)))

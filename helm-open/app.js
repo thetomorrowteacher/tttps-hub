@@ -6190,7 +6190,7 @@ window.__svBtn = () => { const b = el('button', 'gl-chip gl-sv-btn' + (SV.open ?
 // One shared doc, ops/school, read by every device that opens Helm (the class screen too).
 // It holds the school name lines, a small logo (resized here, stored as a data URL) and five colours.
 // The Beam colour is kept apart from the school colours so Send to screen always stands out.
-const SC_DEF = (() => { const B = window.HELM_DEF_BRAND || {}; return {name: B.name || '', dept: B.dept || '', short: B.short || '', crest: '',
+const SC_DEF = (() => { const B = window.HELM_DEF_BRAND || {}; return {name: B.name || '', dept: B.dept || '', short: B.short || '', crest: B.crest || '',
   c: Object.assign({deep: '#05080F', navy: '#101826', red: '#3D8BFF', sky: '#7FD4FF', beam: '#FFB21E'}, B.c || {})}; })();
 const SC_PRESETS = [
   ['Helm', {deep: '#05080F', navy: '#101826', red: '#3D8BFF', sky: '#7FD4FF', beam: '#FFB21E'}],
