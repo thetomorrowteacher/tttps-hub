@@ -51,3 +51,14 @@ a "Projection" tool in the Tools tab (paste a link or upload, name it, keep a sa
 a layer that is not redrawn, so it keeps its slide while the rest of the screen updates. It is one script loaded after `app.js`
 and does nothing if app.js lacks its hooks, so any Helm build can add it with one tag: Helm Open (`build_open.py` adds it) and the
 hub's `helm/` copy (added by hand after `guide.js`; add it again after a rebuild of `helm/`).
+
+### Student of the week (18 Dec 2026)
+`helm-star.js` (source in `helm-open-src/`) picks and celebrates one student for the week (Monday to Sunday in the school's time zone)
+or for the checkpoint. Remote, Rewards tab: a "Student of the week" card on top. Based on: All-round (each available measure scaled
+to the class best, then averaged), Growth (Growth Log score change between the last two checkpoints), Consistency (Growth Log
+sessions in the period, goal 3, then checkpoints in a row at the goal), XC earned and Badges (rewards pushed from Helm in the period,
+or the change in PFLX totals since the period started when PFLX data is loaded), or My pick. It shows the top five with the number
+behind each, skips the class's last 3 winners (can be turned off), takes an optional line for the screen and an optional reward
+(pushed to the outbox like any reward). Screen tab: a "Student of the week" tile shows the class's latest pick; the agenda has it
+as a class data scene. Picks are kept in db doc `ops/star` (last 60), period snapshots in `ops/star-base`. A measure whose data
+is missing is greyed out with the reason. Only the first name goes on the class screen. `build_open.py` adds it to Helm Open.

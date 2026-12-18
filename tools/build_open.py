@@ -10,6 +10,7 @@ The source folder holds the live Helm files (the claude.ai Helm artifact). The b
 - gives the page an app shell (side rail on a laptop, tab bar on a phone) and a first-run setup (helm-open-post.js)
 - replaces the ASBGV Activity Guide with a sample guide
 - adds the Projection mode (helm-project.js): Canva, Google Slides, Drive, video or a picture on the class screen
+- adds Student of the week (helm-star.js): pick and celebrate one student for the week or the checkpoint
 
 Every replacement must match: if the Helm source changes so that one no longer fits, the build stops and says which.
 A last scan fails the build if any school-specific word is left.
@@ -87,7 +88,7 @@ def build_index(s):
     s = sub(s, '<link rel="stylesheet" href="guide.css">', '<link rel="stylesheet" href="guide.css">\n<link rel="stylesheet" href="helm-open.css">', name=n)
     s = sub(s, '<script src="shim.js"></script>', '<script src="helm-open.js"></script>\n<script src="shim.js"></script>', name=n)
     s = s.replace('<script src="helm-project.js"></script>\n', '')  # newer Helm sources load it already; Helm Open places it here
-    s = sub(s, '<script src="intro.js"></script>', '<script src="helm-project.js"></script>\n<script src="helm-open-post.js"></script>\n<script src="intro.js"></script>', name=n)
+    s = sub(s, '<script src="intro.js"></script>', '<script src="helm-project.js"></script>\n<script src="helm-star.js"></script>\n<script src="helm-open-post.js"></script>\n<script src="intro.js"></script>', name=n)
     s = sub(s, '<body>', '<body class="ho-app">', name=n)
     return s
 
@@ -198,7 +199,7 @@ def main():
     seat = os.path.join(OUT, 'seating.js')
     s = open(seat, encoding='utf8').read()
     open(seat, 'w', encoding='utf8').write(sub(s, ": ['6.1']);", ": HELM_CLS());", name='seating.js'))
-    for f in ('helm-open.js', 'helm-project.js', 'helm-open-post.js', 'helm-open.css', 'student.html'):
+    for f in ('helm-open.js', 'helm-project.js', 'helm-star.js', 'helm-open-post.js', 'helm-open.css', 'student.html'):
         shutil.copyfile(os.path.join(GEN, f), os.path.join(OUT, f))
     os.makedirs(os.path.join(OUT, 'guide'))
     shutil.copyfile(os.path.join(GEN, 'guide-sample.json'), os.path.join(OUT, 'guide', 'data.json'))
