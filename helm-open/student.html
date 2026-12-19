@@ -1,0 +1,629 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#05080F"><title>Helm | Student</title><link rel="icon" type="image/png" href="icon.png">
+<!-- Helm Open student page (16 Dec 2026). A student joins with the code on the class screen and a first name.
+     No account, nothing kept: the pass lives on this device for 6 hours. Talks only to trellis-school (/v1/join, /v1/stu/*). -->
+<style>
+:root{--acc:#3D8BFF;--sky:#7FD4FF;--beam:#FFB21E;--ink:#F4F8FC;--mut:#B6C7D6;--deep:#05080F;--navy:#101826;--ok:#5FD39A;--bad:#FF8A7A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;font:16px/1.45 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);
+  background:radial-gradient(900px 520px at 85% -10%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 60%),radial-gradient(700px 480px at -10% 110%,color-mix(in srgb,var(--sky) 16%,transparent),transparent 60%),linear-gradient(160deg,var(--deep),var(--navy));
+  padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{width:min(560px,100%);display:flex;align-items:center;gap:10px;min-height:44px}
+.top img{width:34px;height:34px;object-fit:contain;border-radius:9px}
+.top .who{display:flex;flex-direction:column;line-height:1.2;min-width:0;margin-right:auto}
+.top b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{color:var(--mut);font-size:12px}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--mut);cursor:pointer}
+.icon-btn:hover{color:var(--ink)}
+main{width:min(560px,100%);display:flex;flex-direction:column;gap:14px}
+.card{padding:22px 20px;border-radius:22px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card.center{text-align:center}
+h1{font-size:26px;line-height:1.15;margin:6px 0 8px;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 10px;color:var(--mut)}
+p.lead{color:var(--ink);font-size:17px}
+.k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);font-weight:600;display:flex;align-items:center;gap:6px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input[type=text],input[type=tel]{width:100%;font:inherit;font-size:18px;color:var(--ink);background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:13px 14px;min-height:52px}
+input.code{font-size:30px;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums;padding-left:.35em}
+input:focus-visible,button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:52px;width:100%;border-radius:14px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;margin-top:16px}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:var(--ink)}
+.btn.beam{background:var(--beam);color:#1b1000}
+.btn.sm{min-height:44px;font-size:14px;width:auto;margin-top:0}
+.msg{min-height:1.4em;margin:10px 0 0;font-size:14px;color:var(--bad)}
+.msg.ok{color:var(--ok)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{font:inherit;font-size:16px;text-align:left;min-height:56px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:10px}
+.opt:hover{background:rgba(255,255,255,.1)}
+.opt.on{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 18%,transparent)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opt[disabled]{cursor:default;opacity:.65}
+.opt .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700;flex:none}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.rate .opt{justify-content:center;font-size:20px;font-weight:700;text-align:center}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.pill.team{color:#061018}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;display:flex;align-items:center;gap:6px}
+.clock.low{color:var(--beam)}
+.big{font-size:22px;font-weight:600;color:var(--ink);line-height:1.3;margin:8px 0 4px}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--sky);transition:width .4s}
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.row .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.row span{margin-right:auto}
+.row b{font-variant-numeric:tabular-nums}
+.row.log{font-size:13px;color:var(--mut);padding:6px 10px}
+.note{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+.alert{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--beam) 16%,transparent);border:1px solid color-mix(in srgb,var(--beam) 45%,transparent);color:var(--ink);display:flex;gap:10px;align-items:center;margin-top:12px}
+.alert.red{background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.chip{display:inline-flex;align-items:center;font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.08);margin:3px 4px 0 0}
+.chip.ban{text-decoration:line-through;color:var(--bad)}
+.chip.ok{color:var(--ok)}
+.grid{display:grid;gap:4px;margin-top:10px}
+.grid i{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.06)}
+input[type=range]{width:100%;accent-color:var(--sky);height:36px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.mycode{font-size:34px;letter-spacing:.2em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--beam)}
+.hide{display:none !important}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.meter i{transition:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></symbol>
+<symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 15.2c.8-.7 1.7-1 2.5-1 2 0 3.5 1.4 4 4"/></symbol>
+<symbol id="i-talk" viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8 10.5h8"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 18.5V16M9.5 18.5v-5M14 18.5V10M18.5 18.5V6"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h10"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></symbol>
+<symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/></symbol>
+<symbol id="i-freeze" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 5a4 4 0 00-4.9 5.2L4.5 15.3a1.8 1.8 0 002.6 2.6l5.1-5.1A4 4 0 0017.4 8l-2.4 2.4-2-.4-.4-2z"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="M9.5 4.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M8 9l9-4.5"/><circle cx="9" cy="14.5" r="2"/><path d="M14.5 13h2.5M14.5 16h2.5"/></symbol>
+<symbol id="i-crate" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></symbol>
+<symbol id="i-scope" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+<symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2"/><path d="M12 7.5V20M8 11h8M4.5 13.5c0 3.5 3.4 6.5 7.5 6.5s7.5-3 7.5-6.5"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M6.5 7.5c1.5-1.5 3-1.5 4.5 0M13 16.5c1.5 1.5 3 1.5 4.5 0"/></symbol>
+<symbol id="i-hatch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V8M12 16v4.5M3.5 12H8M16 12h4.5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h8.5M17 12v3M20 12v2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+</defs></svg>
+
+<header class="top" id="top">
+  <img id="logo" src="helm-mark-white.png" alt="">
+  <div class="who"><b id="school">Helm</b><small id="me"></small></div>
+  <button class="icon-btn hide" id="leave" type="button" aria-label="Leave this class" title="Leave this class"><svg class="i"><use href="#i-exit"/></svg></button>
+</header>
+<main id="main" aria-live="polite"></main>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/trellis-school';
+  var SK = 'helmStu.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var main = $('main');
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var ic = function (name) { var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + name); s.append(u); return s; };
+  var btn = function (txt, cls, fn, icon) { var b = el('button', cls || 'btn'); b.type = 'button'; if (icon) b.append(ic(icon)); b.append(document.createTextNode(txt)); if (fn) b.addEventListener('click', fn); return b; };
+  var post = function (path, body) {
+    return fetch(API + path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), cache: 'no-store'})
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
+  };
+  var hex = function (h) { return /^#[0-9a-f]{6}$/i.test(String(h || '')) ? h : ''; };
+
+  /* ---------- this device's pass ---------- */
+  var ME = null;
+  try { ME = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { ME = null; }
+  if (ME && !(ME.pass && ME.exp > Date.now())) ME = null;
+  var keep = function () { try { if (ME) localStorage.setItem(SK, JSON.stringify(ME)); else localStorage.removeItem(SK); } catch (e) { /* private mode: this visit only */ } };
+  var brand = function () {
+    var s = ME && ME.school;
+    $('school').textContent = (s && s.name) || 'Helm';
+    $('me').textContent = ME ? ME.name : '';
+    $('leave').classList.toggle('hide', !ME);
+    $('logo').src = s && /^https:\/\//.test(s.logo || '') ? s.logo : 'helm-mark-white.png';
+    var c = (s && s.c) || {};
+    if (hex(c.red)) document.documentElement.style.setProperty('--acc', c.red);
+    if (hex(c.sky)) document.documentElement.style.setProperty('--sky', c.sky);
+  };
+  $('leave').addEventListener('click', function () { ME = null; G = null; keep(); stop(); showJoin(''); });
+
+  /* ---------- join ---------- */
+  var codeFromLink = function () {
+    var m = /[#&?](?:c|g|code)=(\d{6})\b/.exec(location.hash + '&' + location.search);
+    return m ? m[1] : '';
+  };
+  var showJoin = function (msg) {
+    brand(); main.replaceChildren();
+    var card = el('form', 'card'); card.noValidate = true;
+    card.append(el('div', 'k', 'Join your class'), el('h1', '', 'Hey. Let’s get you in.'),
+      el('p', '', 'Type the code on the class screen and your first name. That’s it. No account, no password.'));
+    var l1 = el('label', '', 'Code'); l1.htmlFor = 'code';
+    var code = el('input', 'code'); code.id = 'code'; code.type = 'tel'; code.inputMode = 'numeric'; code.autocomplete = 'off'; code.maxLength = 6; code.placeholder = '000000'; code.value = codeFromLink();
+    var l2 = el('label', '', 'First name'); l2.htmlFor = 'name';
+    var name = el('input'); name.id = 'name'; name.type = 'text'; name.autocomplete = 'given-name'; name.maxLength = 20; name.placeholder = 'First name only';
+    try { name.value = localStorage.getItem('helmStu.name') || ''; } catch (e) { /* none */ }
+    var go = el('button', 'btn', 'Join'); go.type = 'submit';
+    var m = el('p', 'msg', msg || ''); m.setAttribute('role', 'status');
+    card.append(l1, code, l2, name, go, m, el('p', 'note', 'Your first name shows up in polls and games for this lesson only. Helm doesn’t keep it.'));
+    main.append(card);
+    code.addEventListener('input', function () { code.value = code.value.replace(/\D/g, '').slice(0, 6); if (code.value.length === 6 && !name.value) name.focus(); });
+    card.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = code.value.replace(/\D/g, ''), n = name.value.trim();
+      if (c.length !== 6) { m.textContent = 'The code has 6 numbers.'; code.focus(); return; }
+      if (!n) { m.textContent = 'Type your first name.'; name.focus(); return; }
+      go.disabled = true; m.className = 'msg'; m.textContent = '';
+      post('/v1/join', {code: c, name: n}).then(function (j) {
+        go.disabled = false;
+        if (!j.ok) { m.textContent = j.msg || 'That didn’t work. Try again.'; return; }
+        try { localStorage.setItem('helmStu.name', n); } catch (e2) { /* fine */ }
+        ME = {pass: j.pass, name: j.name, ck: j.ck, exp: j.exp, school: j.school || null}; keep();
+        try { history.replaceState(null, '', location.pathname); } catch (e3) { /* fine */ }
+        G = j.game ? {code: j.game} : null;
+        brand(); live(); if (G) gameLoop();
+      }).catch(function () { go.disabled = false; m.textContent = 'Can’t reach Helm. Check your Wi-Fi and try again.'; });
+    });
+    setTimeout(function () { (code.value ? name : code).focus(); }, 30);
+  };
+
+  /* ---------- the class screen, on this device ---------- */
+  var LT = 0, GT = 0, last = '', clockT = 0, SCN = null, offset = 0;
+  var stop = function () { clearTimeout(LT); clearTimeout(GT); clearInterval(clockT); };
+  var gone = function (j) { if (j.status === 401) { ME = null; G = null; keep(); stop(); showJoin(j.msg || 'Your pass ran out. Join again with the code on the class screen.'); return true; } return false; };
+  var live = function () {
+    clearTimeout(LT); if (!ME) return;
+    post('/v1/stu/live', {pass: ME.pass}).then(function (j) {
+      if (gone(j)) return;
+      if (j.ok) {
+        if (j.now) offset = j.now - Date.now();
+        var gcode = (j.game && j.game.code) || (j.scene && j.scene.kind === 'game' && j.scene.code) || '';
+        if (gcode && (!G || G.code !== gcode)) { G = {code: gcode, title: j.game ? j.game.title : ''}; gameLoop(); }
+        if (G && !gcode && V && V.en) { G = null; V = null; last = ''; clearTimeout(GT); }
+        if (!G) drawScene(j.scene);
+      }
+    }).catch(function () { /* offline: keep what is on screen */ })
+      .then(function () { LT = setTimeout(live, document.hidden ? 8000 : 2000); });
+  };
+  var fmt = function (ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  var clockEl = function (endsAt) {
+    var c = el('span', 'clock'); c.append(ic('clock')); var t = el('span'); c.append(t);
+    var tick = function () { var left = endsAt - (Date.now() + offset); t.textContent = fmt(left); c.classList.toggle('low', left < 10000); };
+    tick(); clearInterval(clockT); clockT = setInterval(tick, 500); return c;
+  };
+  var drawScene = function (s) {
+    var key = JSON.stringify(s);
+    if (key === last && main.firstChild) return; last = key; SCN = s;
+    clearInterval(clockT); main.replaceChildren();
+    var card = el('section', 'card');
+    if (!s) {
+      card.className = 'card center';
+      card.append(el('div', 'k', 'You’re in'), el('h1', '', 'Nice, ' + ME.name + '.'), el('p', 'lead', 'Eyes on the class screen for now. When your teacher sends something here, it shows up on its own.'));
+      var w = el('p', 'note pulse'); w.append(ic('wave'), document.createTextNode('Waiting for your teacher')); card.append(w);
+      main.append(card); return;
+    }
+    var head = el('div', 'bar');
+    if (s.endsAt) head.append(clockEl(s.endsAt));
+    if (s.kind === 'eyes') {
+      card.className = 'card center';
+      card.append(head, ic('eye'), el('h1', '', s.title || 'Eyes up front'), el('p', 'lead', s.sub || 'Phones down for a sec. Look up at the screen.'));
+      card.querySelector('svg.i').style.cssText = 'width:56px;height:56px;color:var(--sky)';
+    } else if (s.kind === 'poll' && s.poll) {
+      drawPoll(card, head, s);
+    } else {
+      card.append(head, el('div', 'k', s.kind === 'growthlog' ? 'Growth Log' : 'On the screen'), el('h1', '', s.title || 'Follow along'));
+      if (s.sub) card.append(el('p', 'lead', s.sub));
+    }
+    if (s.ended && s.onEnd === 'wait') card.append(el('p', 'alert', 'Time’s up. Hang tight for your teacher.'));
+    main.append(card);
+  };
+  var drawPoll = function (card, head, s) {
+    var P = s.poll, locked = !!s.locked;
+    card.append(head, el('div', 'k', 'Quick poll'), el('h1', '', P.prompt || 'What do you think?'));
+    var m = el('p', 'msg'); m.setAttribute('role', 'status');
+    var send = function (a) {
+      if (locked) return;
+      post('/v1/stu/answer', {pass: ME.pass, sceneId: s.id, answer: a}).then(function (j) {
+        if (gone(j)) return;
+        if (!j.ok) { m.className = 'msg'; m.textContent = j.msg || 'That didn’t go through. Try again.'; return; }
+        s.mine = j.answer; last = ''; drawScene(s);
+      }).catch(function () { m.className = 'msg'; m.textContent = 'Can’t reach Helm. Try again.'; });
+    };
+    if (P.kind === 'choice') {
+      var o = el('div', 'opts');
+      P.options.forEach(function (t, i) { var b = el('button', 'opt' + (s.mine === i ? ' on' : '')); b.type = 'button'; b.disabled = locked; b.append(el('span', 'n', String.fromCharCode(65 + i)), document.createTextNode(t)); b.addEventListener('click', function () { send(i); }); o.append(b); });
+      card.append(o);
+    } else if (P.kind === 'rate') {
+      var r = el('div', 'rate');
+      for (var i = 1; i <= 5; i++) (function (v) { var b = el('button', 'opt' + (s.mine === v ? ' on' : ''), String(v)); b.type = 'button'; b.disabled = locked; b.setAttribute('aria-label', v + ' out of 5'); b.addEventListener('click', function () { send(v); }); r.append(b); })(i);
+      card.append(r, el('div', 'axis', '')); card.lastChild.append(el('span', '', 'Not yet'), el('span', '', 'Got it'));
+    } else {
+      var f = el('form'); var inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'One word or a short phrase'; inp.setAttribute('aria-label', 'Your answer'); inp.disabled = locked;
+      if (typeof s.mine === 'string') inp.value = s.mine;
+      f.append(inp, btn(s.mine != null ? 'Change my answer' : 'Send', 'btn')); f.lastChild.type = 'submit';
+      f.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim()) send(inp.value.trim()); });
+      card.append(f);
+    }
+    if (s.mine != null) { m.className = 'msg ok'; m.textContent = 'Got it. You can change your answer until time runs out.'; }
+    if (locked) { m.className = 'msg'; m.textContent = 'Answers are locked.'; }
+    card.append(m);
+  };
+
+  /* ---------- class games ---------- */
+  var G = null, V = null, MEID = '', SEC = null, recv = 0, busy = false, aim = null, QZ = null;
+  var NAMES = {pit: 'Pit Crew', may: 'Mayday', mut: 'Mutiny', fp: 'Flight Plan', tn: 'True North', cs: 'Clear Signal', sw: 'Sector Sweep', so: 'Sonar', dok: 'Docking', coo: 'Coordinates'};
+  var ROLES = {nav: ['Navigator', 'compass', 'Spend cells to push the ship ahead.'], eng: ['Engineer', 'wrench', 'Spend cells to fix a system.'], med: ['Medic', 'cross', 'Spend a cell to bring a stranded crewmate back.'], com: ['Comms', 'radio', 'You see storms early. Warn the crew.'], qm: ['Quartermaster', 'crate', 'Spend cells to restock supplies.'], look: ['Lookout', 'scope', 'Call out where the storm will hit.']};
+  var SYS = {h: 'Hull', p: 'Power', o: 'Oxygen', n: 'Navigation'};
+  var HATCH = [30, 50, 70];
+  var ITEMS = {boost: ['Boost', 'bolt', 'Jump ahead 25'], shield: ['Shield', 'shield', 'Your next miss costs nothing'], hint: ['Hint', 'lens', 'Next question shows fewer choices'], freeze: ['Freeze', 'freeze', 'Stop the leading team for 5 seconds']};
+  var seeded = function (seed) { var s = seed % 2147483647 || 7; return function () { return (s = s * 16807 % 2147483647) / 2147483647; }; };
+  var uniq = function (a) { var o = []; a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; };
+  var pitOpts = function (t, dk) {
+    var r = seeded(t.seed), terms = uniq(dk.map(function (d) { return d.t; })).map(function (x) { return [x, r()]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; });
+    var o = {}, m = t.m.length ? t.m : ['x']; m.forEach(function (k) { o[k] = []; }); terms.forEach(function (x, i) { o[m[i % m.length]].push(x); });
+    if (t.hint) { var ans = dk[t.q].t; m.forEach(function (k) { var has = o[k].indexOf(ans) >= 0; var others = o[k].filter(function (x) { return x !== ans; }); o[k] = has ? [ans, others[0]].filter(Boolean).sort() : others.slice(0, 1); }); }
+    return o;
+  };
+  var cooClue = function (t, wd, me) {
+    var W = wd[t.wp]; if (!W) return null; var m = t.m;
+    if (m.length === 1) return {kind: 'solo', txt: W.w.length + ' letters, starts with ' + W.w[0], m: W.m};
+    var n = Math.min(m.length, 4), L = W.w.length, parts = [];
+    for (var i = 0; i < n; i++) parts.push(W.w.slice(Math.round(i * L / n), Math.round((i + 1) * L / n)));
+    var j = m.indexOf(me); if (j < 0) return null;
+    var c = j < n ? {kind: 'piece', k: j + 1, n: n, txt: parts[j]} : {kind: 'meaning', txt: W.m};
+    if (m.length <= n && j === 0) c.m = W.m;
+    return c;
+  };
+  var nameOf = function (k) { if (V.pl[k]) return V.pl[k].n; var b = (V.bots || []).find(function (x) { return x[0] === k; }); return b ? b[1] : 'Crewmate'; };
+  var left = function (ms) { return ms - (Date.now() - recv); };
+
+  var act = function (a) {
+    if (!G || busy) return; busy = true;
+    post('/v1/stu/game', {pass: ME.pass, code: G.code, a: a}).then(take).catch(function () { /* next poll */ }).then(function () { busy = false; });
+  };
+  var take = function (j) {
+    if (gone(j)) return false;
+    if (!j.ok) {
+      if (j.status === 410 || j.status === 404) { G = null; V = null; last = ''; clearTimeout(GT); drawScene(SCN); }
+      return false;
+    }
+    V = j.v; MEID = j.me; SEC = j.sec; recv = Date.now(); drawGame(); return true;
+  };
+  var gameLoop = function () {
+    clearTimeout(GT); if (!G || !ME) return;
+    post('/v1/stu/game', {pass: ME.pass, code: G.code}).then(take).catch(function () { /* offline */ })
+      .then(function () { if (G) GT = setTimeout(gameLoop, document.hidden ? 5000 : 1000); });
+  };
+
+  // a question from the class deck (Mayday cells, lobby warm-ups): pick the term that matches the meaning
+  var quiz = function (box, onRight, label) {
+    var dk = V.dk || []; if (dk.length < 2) return;
+    if (!QZ || QZ.n !== dk.length || QZ.used) {
+      var q = Math.floor(Math.random() * dk.length), terms = uniq(dk.map(function (d) { return d.t; })).filter(function (x) { return x !== dk[q].t; });
+      for (var i = terms.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), x = terms[i]; terms[i] = terms[r]; terms[r] = x; }
+      var op = terms.slice(0, 3).concat([dk[q].t]).sort(function () { return Math.random() - .5; });
+      QZ = {q: q, op: op, n: dk.length, wait: 0, used: false};
+    }
+    box.append(el('div', 'k', label || 'Earn it'), el('p', 'big', dk[QZ.q].d));
+    var o = el('div', 'opts two');
+    QZ.op.forEach(function (t) {
+      var b = el('button', 'opt', t); b.type = 'button'; b.disabled = Date.now() < QZ.wait;
+      b.addEventListener('click', function () {
+        if (t === dk[QZ.q].t) { QZ.used = true; onRight(); }
+        else { QZ.wait = Date.now() + 3000; QZ.used = true; flash('Not that one. Next question in a sec.'); }
+        drawGame(true);
+      });
+      o.append(b);
+    });
+    box.append(o);
+  };
+  var FL = '', FLT = 0;
+  var flash = function (t) { FL = t; clearTimeout(FLT); FLT = setTimeout(function () { FL = ''; drawGame(true); }, 3000); };
+
+  var gkey = '', dragging = false;
+  document.addEventListener('pointerup', function () { dragging = false; });
+  document.addEventListener('pointercancel', function () { dragging = false; });
+  var drawGame = function (force) {
+    if (!V) return;
+    var k = JSON.stringify([V, SEC, FL]);
+    // the timer ticks on its own, so redraw only when the game changed (keeps a half-moved slider in place)
+    if (!force && (k === gkey || dragging) && main.firstChild) return; gkey = k;
+    var focus = document.activeElement && document.activeElement.id, keepV = {};
+    Array.prototype.forEach.call(main.querySelectorAll('input[id]'), function (x) { if (x.type !== 'range') keepV[x.id] = x.value; });
+    clearInterval(clockT); main.replaceChildren();
+    var P = V.pl[MEID] || null, T = P && P.t >= 0 && V.teams ? V.teams[P.t] : null;
+    var card = el('section', 'card');
+    var head = el('div', 'bar');
+    head.append(el('span', 'pill', NAMES[V.g] || 'Class game'));
+    if (V.sl) head.append(el('span', 'pill', V.sl));
+    if (T) { var tp = el('span', 'pill team'); tp.style.background = T.c; tp.append(ic('team'), document.createTextNode(T.n)); head.append(tp); }
+    if (!V.en && V.left > 0) head.append(clockEl(Date.now() + offset + V.left));
+    card.append(head);
+    if (FL) card.append(el('p', 'alert', FL));
+    if (V.pa) card.append(el('p', 'alert', 'Paused. Your teacher will start it again.'));
+    var sk = V.st < 0 ? 'lobby' : V.sk;
+    if (V.en || sk === 'end') drawEnd(card, P);
+    else if (sk === 'lobby') drawLobby(card, P);
+    else if (sk === 'rules') drawRules(card, P);
+    else if (sk === 'break') drawBreak(card, P, T);
+    else if (P) (GAME[V.g] || function (c) { c.append(el('p', 'lead', 'Follow the class screen.')); })(card, P, T, sk);
+    else card.append(el('p', 'lead', 'Hang on, you’re being added to the game.'));
+    if (V.log && V.log.length && sk !== 'lobby') { var lg = el('div', 'rows'); V.log.slice(0, 3).forEach(function (t) { lg.append(el('div', 'row log', t)); }); card.append(lg); }
+    main.append(card);
+    Object.keys(keepV).forEach(function (id) { var x = $(id); if (x && !x.disabled) x.value = keepV[id]; });
+    if (focus && $(focus)) $(focus).focus();
+  };
+  var drawLobby = function (card, P) {
+    card.append(el('h1', '', 'You’re in, ' + ME.name + '.'), el('p', 'lead', 'The game starts soon. Warm up while you wait.'));
+    if (V.lt && P) {
+      var mine = V.lt.find(function (t) { return t.m.indexOf(MEID) >= 0; });
+      if (mine) { var r = el('div', 'row'); var sw = el('i', 'sw'); sw.style.background = mine.c; r.append(sw, el('span', '', 'Team ' + mine.n), el('b', '', mine.m.map(nameOf).join(', '))); card.append(r); }
+    }
+    var box = el('div'); box.style.marginTop = '16px';
+    quiz(box, function () { act({a: 'warm'}); flash('Nice. That’s a warm-up round.'); }, 'Warm-up');
+    card.append(box);
+  };
+  var RULES = {
+    pit: 'Your team sees one meaning. The terms are split across your phones, so the right one might be on a teammate’s. Talk it out, then tap.',
+    mut: 'Answer to build charge, then spend it to open three hatches. One crewmate might be a mutineer. Watch your charge.',
+    fp: 'Each of you holds some steps of a process. File them in order. Wrong step locks your team for a few seconds.',
+    tn: 'One navigator sees a secret heading and picks a term as the clue. Everyone else turns the needle to match.',
+    cs: 'Describe the term without the banned words. The other team listens for static.',
+    sw: 'Your team duels another team. On your turn, call the answer fast. The clock only runs on your turn.',
+    so: 'A hidden rule sorts the terms. Ping yours, read the echoes, then name the rule together.',
+    dok: 'You hold half of a pair. Find the classmate with the other half and type their code.',
+    may: 'Answer questions to earn cells. Cells only count once you give them to a crewmate who needs them.',
+    coo: 'Each of you has one piece of the word. Say your piece out loud, put it together, and type it in.'
+  };
+  var drawRules = function (card, P) {
+    card.append(el('h1', '', 'How it works'), el('p', 'lead', RULES[V.g] || 'Follow the class screen.'));
+    if (V.g === 'may' && P && ROLES[P.role]) { var R = ROLES[P.role]; var r = el('div', 'alert'); r.append(ic(R[1]), el('span', '', 'You’re the ' + R[0] + '. ' + R[2])); card.append(r); }
+    if (V.g === 'mut' && SEC && SEC.m) card.append(el('div', 'alert red', 'Keep this to yourself. You’re the mutineer. Skim charge and leak codes without getting caught.'));
+  };
+  var drawBreak = function (card, P, T) {
+    card.append(el('h1', '', 'Quick breather'), el('p', 'lead', 'Next round starts in a moment. Check in with your team.'));
+    standings(card);
+  };
+  var standings = function (card) {
+    if (!V.teams || !V.teams.length) return;
+    var val = function (t) { return V.g === 'pit' ? t.pos : V.g === 'mut' ? t.h + '/3' : V.g === 'fp' ? (t.fp || 0) : V.g === 'cs' ? (t.sig || 0) : V.g === 'sw' ? (t.sec || 0) : V.g === 'coo' ? t.wp + '/' + (V.wd || []).length : ''; };
+    var rows = el('div', 'rows');
+    V.teams.forEach(function (t) { var r = el('div', 'row'); var sw = el('i', 'sw'); sw.style.background = t.c; r.append(sw, el('span', '', t.n), el('b', '', String(val(t)))); rows.append(r); });
+    card.append(rows);
+  };
+  var drawEnd = function (card, P) {
+    card.append(el('h1', '', 'That’s a wrap.'));
+    var res = V.res;
+    if (res && res.rank) { var rows = el('div', 'rows'); res.rank.forEach(function (r, i) { var x = el('div', 'row'); var sw = el('i', 'sw'); sw.style.background = r.c; x.append(sw, el('span', '', (res.rank.length > 1 ? (i + 1) + '. ' : '') + r.n), el('b', '', String(r.v))); rows.append(x); }); card.append(rows); }
+    if (P) card.append(el('p', 'lead', 'You scored ' + P.pts + ' points. Good work.'));
+    if (res && res.badges && res.badges.length) { var b = el('div', 'rows'); res.badges.forEach(function (x) { var r = el('div', 'row'); r.append(ic('flag'), el('span', '', x.b), el('b', '', x.who)); b.append(r); }); card.append(b); }
+  };
+
+  var tap = function (txt, on, fn, cls) { var b = el('button', 'opt' + (on ? ' on' : '') + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  var GAME = {};
+  // Pit Crew and Mutiny share the race question
+  var raceQ = function (card, P, T) {
+    if (T.fr > 0) { card.append(el('p', 'alert', 'Frozen. Another team hit you with a freeze.')); return; }
+    if (T.rs) {
+      var ready = T.rs <= 1, a = el('div', 'alert red'); a.append(ic('talk'), el('span', '', ready ? 'Talk through what went wrong, then tap below.' : 'Missed one. Talk it through as a team for a few seconds.'));
+      card.append(a); if (ready) card.append(btn('We talked it through', 'btn', function () { act({a: 'talk'}); }, 'check')); return;
+    }
+    var dk = V.dk; if (!dk || !dk[T.q]) return;
+    card.append(el('div', 'k', 'Which term means'), el('p', 'big', dk[T.q].d));
+    var mine = pitOpts(T, dk)[MEID] || [];
+    var o = el('div', 'opts two'); mine.forEach(function (t) { o.append(tap(t, false, function () { act({a: 'pick', t: t}); })); }); card.append(o);
+    card.append(el('p', 'note', mine.length ? 'Not seeing it? A teammate has it. Talk.' : 'Your teammates hold the choices this time. Help them think it through.'));
+  };
+  GAME.pit = function (card, P, T) {
+    if (!T) return;
+    var rank = V.teams.slice().sort(function (a, b) { return b.pos - a.pos; }).indexOf(T) + 1;
+    card.append(el('p', '', 'Position ' + rank + ' of ' + V.teams.length + ' · ' + T.pos + ' points'));
+    raceQ(card, P, T);
+    if (T.item && ITEMS[T.item]) { var it = ITEMS[T.item]; card.append(btn('Use ' + it[0] + ': ' + it[2], 'btn beam', function () { act({a: 'use'}); }, it[1])); }
+    if (T.sh) card.append(el('p', 'note', 'Shield is up. Your next miss is free.'));
+  };
+  GAME.mut = function (card, P, T, sk) {
+    if (!T) return;
+    if (sk === 'vote') {
+      card.append(el('h2', '', 'Inspection'), el('p', 'lead', T.cau ? 'Your team already caught the mutineer.' : 'Who’s the mutineer? Vote for one crewmate.'));
+      if (!T.cau) { var o = el('div', 'opts'); T.m.filter(function (k) { return k !== MEID; }).forEach(function (k) { o.append(tap(nameOf(k), T.vo && T.vo[MEID] === k, function () { act({a: 'vote', who: k}); })); }); card.append(o); }
+      return;
+    }
+    if (T.esc) { card.append(el('h2', '', 'Your team escaped.'), el('p', 'lead', 'Place ' + T.esc + '. Help the class screen cheer on the rest.')); return; }
+    var need = HATCH[T.h];
+    card.append(el('p', '', 'Hatches ' + T.h + '/3 · Charge ' + T.ch + (need != null ? ' of ' + need : '')));
+    var mt = el('div', 'meter'); var mi = el('i'); mi.style.width = Math.min(100, need ? T.ch / need * 100 : 100) + '%'; mt.append(mi); card.append(mt);
+    if (T.al) card.append(el('div', 'alert red', 'Alarm. Someone is hacking your locker. Change your code.'));
+    if (T.dip) card.append(el('p', 'note', 'Your charge just dipped. Hmm.'));
+    if (T.lkd) card.append(el('p', 'note', 'Your lock code leaked.'));
+    if (T.hk) {
+      var v = V.teams[T.hk.to]; card.append(el('div', 'k', 'Crack ' + (v ? v.n : 'their') + '’s locker'));
+      var o2 = el('div', 'opts two'); T.hk.o.forEach(function (c) { o2.append(tap(c, false, function () { act({a: 'crack', code: c}); })); }); card.append(o2);
+    } else raceQ(card, P, T);
+    var tools = el('div', 'opts two');
+    if (need != null && T.ch >= need) tools.append(tap('Open hatch ' + (T.h + 1), false, function () { act({a: 'hatch'}); }, 'good'));
+    if (T.ch >= 5) tools.append(tap('Change our code (5)', false, function () { act({a: 'rekey'}); }));
+    if (T.ch >= 5 && !T.hk && !T.ha) V.teams.forEach(function (x, i) { if (i !== P.t && !x.esc) tools.append(tap('Hack ' + x.n + ' (5)', false, function () { act({a: 'hack', to: i}); })); });
+    if (SEC && SEC.m && !T.cau) { tools.append(tap('Skim charge (' + (SEC.st || 0) + ' hidden)', false, function () { act({a: 'siphon'}); })); if (!T.lkd) tools.append(tap('Leak our code', false, function () { act({a: 'leak'}); })); }
+    if (tools.childNodes.length) card.append(tools);
+  };
+  GAME.fp = function (card, P, T) {
+    if (!T || !T.stp) return;
+    card.append(el('p', '', 'Plans filed: ' + (T.fp || 0)));
+    var done = el('div', 'rows'); T.stp.slice(0, T.ord).forEach(function (s, i) { var r = el('div', 'row'); r.append(ic('check'), el('span', '', (i + 1) + '. ' + s)); done.append(r); });
+    card.append(el('div', 'k', 'Filed so far'), T.ord ? done : el('p', 'note', 'Nothing filed yet. What comes first?'));
+    if (T.lk) card.append(el('div', 'alert red', 'Off course. Locked for a moment.'));
+    var mine = (T.cd && T.cd[MEID]) || [];
+    card.append(el('div', 'k', 'Your steps'));
+    var o = el('div', 'opts'); mine.forEach(function (i) { var b = tap(T.stp[i], false, function () { act({a: 'place', i: i}); }); b.disabled = !!T.lk; o.append(b); });
+    card.append(mine.length ? o : el('p', 'note', 'You’re out of steps. Help your team find the next one.'));
+  };
+  GAME.tn = function (card, P) {
+    var N = V.N; if (!N) return;
+    card.append(el('p', '', 'Class on course: ' + N.m + '%'));
+    var axis = function () { var a = el('div', 'axis'); a.append(el('span', '', N.ax[0]), el('span', '', N.ax[1])); return a; };
+    if (N.ph === 'clue') {
+      if (N.nv === MEID && SEC && SEC.tg != null) {
+        card.append(el('h2', '', 'You’re the navigator.'), el('p', 'lead', 'The heading is ' + SEC.tg + '. Pick the term that points your crew there.'));
+        var r = el('input'); r.type = 'range'; r.min = 0; r.max = 100; r.value = SEC.tg; r.disabled = true; r.setAttribute('aria-label', 'Secret heading'); card.append(axis(), r);
+        var o = el('div', 'opts two'); N.op.forEach(function (i) { o.append(tap(V.dk[i].t, false, function () { act({a: 'clue', i: i}); })); }); card.append(o);
+      } else card.append(el('h2', '', N.nav + ' is picking a clue.'), el('p', 'lead', 'Get ready to aim.'));
+    } else if (N.ph === 'guess') {
+      if (N.nv === MEID) { card.append(el('h2', '', 'Clue sent.'), el('p', 'lead', 'Your crew is aiming. No hints out loud.')); return; }
+      var g = P.ng || {v: 50, lk: 0};
+      card.append(el('div', 'k', 'Clue from ' + N.nav), el('p', 'big', (V.dk[N.cl] || {}).t || ''), axis());
+      var s = el('input'); s.type = 'range'; s.min = 0; s.max = 100; s.id = 'tn-aim'; s.value = aim != null ? aim : g.v; s.disabled = !!g.lk; s.setAttribute('aria-label', 'Your needle');
+      s.addEventListener('pointerdown', function () { dragging = true; });
+      var tmr = 0; s.addEventListener('input', function () { aim = Number(s.value); clearTimeout(tmr); tmr = setTimeout(function () { act({a: 'aim', v: aim, lk: 0}); }, 300); });
+      card.append(s);
+      if (g.lk) card.append(el('p', 'msg ok', 'Locked in at ' + g.v + '.'));
+      else card.append(btn('Lock it in', 'btn', function () { act({a: 'aim', v: aim != null ? aim : Number(s.value), lk: 1}); aim = null; }, 'lock'));
+      card.append(el('p', 'note', N.gn + ' of ' + N.gt + ' locked in'));
+    } else if (N.ph === 'show' && N.last) {
+      aim = null; card.append(el('h2', '', 'Heading was ' + N.last.tg), el('p', 'lead', 'Class was ' + N.last.avg + '% on course.'));
+      var mine = (N.last.gs || []).find(function (x) { return x[0] === ME.name; }); if (mine) card.append(el('p', '', 'You aimed ' + mine[1] + ' for ' + mine[2] + ' points.'));
+    }
+  };
+  GAME.cs = function (card, P, T) {
+    var C = V.C; if (!C || !T) return;
+    standings(card);
+    var desc = V.teams[C.tm];
+    if (C.ph === 'hand') { card.append(el('h2', '', C.ds + ' describes next for ' + (desc ? desc.n : '') + '.'), el('p', 'lead', C.dk === MEID ? 'That’s you. Get ready.' : 'Listen up.')); return; }
+    if (C.ph !== 'go') return;
+    var cd = SEC && SEC.cd;
+    if (C.dk === MEID && cd) {
+      card.append(el('div', 'k', 'Describe this'), el('p', 'big', cd.t), el('p', '', cd.d));
+      var bn = el('div'); (cd.ban || []).forEach(function (w) { bn.append(el('span', 'chip ban', w)); }); card.append(el('div', 'k', 'Don’t say'), bn);
+      var row = el('div', 'opts two'); row.append(tap('They got it', false, function () { act({a: 'got'}); }, 'good'), tap('Pass', false, function () { act({a: 'pass'}); })); card.append(row);
+    } else if (P.t === C.tm) {
+      card.append(el('h2', '', 'Guess out loud.'), el('p', 'lead', C.ds + ' is describing. Shout it when you know it.'));
+    } else if (cd) {
+      card.append(el('div', 'k', 'Listen for static'), el('p', 'big', cd.t));
+      var b2 = el('div'); (cd.ban || []).forEach(function (w) { b2.append(el('span', 'chip ban', w)); }); card.append(b2);
+      card.append(SEC.bz ? el('p', 'msg ok', 'You called static. Waiting on a teammate to back you up.') : btn('Static! They said a banned word', 'btn beam', function () { act({a: 'buzz'}); }, 'signal'));
+    }
+  };
+  GAME.sw = function (card, P, T) {
+    var W = V.W; if (!W || !T) return;
+    var d = (W.du || []).find(function (x) { return x.w === -1 && (x.a === P.t || x.b === P.t); }) || (W.du || []).find(function (x) { return x.a === P.t || x.b === P.t; });
+    var g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(' + W.cols + ',1fr)';
+    W.g.forEach(function (o) { var c = el('i'); if (o >= 0 && V.teams[o]) c.style.background = V.teams[o].c; g.append(c); });
+    card.append(el('p', '', 'Your sectors: ' + (T.sec || 0)), g);
+    if (!d) { card.append(el('p', 'lead', 'Your team sits this one out.')); return; }
+    var sd = d.a === P.t ? 0 : 1, opp = sd ? d.a : d.b, on = opp >= 0 && V.teams[opp] ? V.teams[opp].n : 'Drift';
+    if (W.ph === 'pair') { card.append(el('h2', '', 'Next duel: you vs ' + on + '.')); return; }
+    if (W.ph !== 'duel' || d.w !== -1) { card.append(el('p', 'lead', d.w === sd ? 'You won that duel.' : d.w === -2 ? 'Even duel.' : d.w >= 0 ? on + ' took that one.' : 'Duel over.')); return; }
+    card.append(el('p', '', 'Clock: you ' + fmt(d.ck[sd]) + ' · ' + on + ' ' + fmt(d.ck[1 - sd])));
+    if (d.tu !== sd) { card.append(el('h2', '', on + ' is answering.'), el('p', 'lead', 'Get ready. Your clock starts when they get it.')); return; }
+    var q = V.dk[d.ci] || {};
+    card.append(el('div', 'k', (d.cl[sd] ? d.cl[sd] + ' calls it' : 'Your turn')), el('p', 'big', q.d || ''));
+    var o = el('div', 'opts two'); (d.op || []).forEach(function (t) { o.append(tap(t, false, function () { act({a: 'ans', t: t}); })); }); card.append(o);
+    if (d.lr) card.append(el('p', 'note', (d.lr.ok ? 'Got it: ' : 'Missed: ') + d.lr.t));
+  };
+  GAME.so = function (card, P) {
+    var S = V.S; if (!S) return; var me = P.so || {h: [], u: 0};
+    card.append(el('p', '', 'Rule named so far: ' + S.m + '%'));
+    var pings = el('div'); (S.pg || []).forEach(function (x) { pings.append(el('span', 'chip' + (x.ok ? ' ok' : ''), (V.dk[x.i] || {}).t + (x.ok ? ' · echo' : ' · silent'))); });
+    if (S.ph === 'ping') {
+      card.append(el('h2', '', 'Ping a term.'), el('p', 'lead', 'Echo means it fits the hidden rule. Silent means it doesn’t. ' + (S.np - (me.u || 0)) + ' pings left.'));
+      var o = el('div', 'opts two'); (me.h || []).forEach(function (i) { var b = tap((V.dk[i] || {}).t, false, function () { act({a: 'ping', i: i}); }); b.disabled = (me.u || 0) >= S.np; o.append(b); }); card.append(o);
+    } else if (S.ph === 'pred') {
+      card.append(el('h2', '', 'Echo or silent?'), el('p', 'big', (V.dk[S.pi] || {}).t || ''));
+      var r = el('div', 'opts two'); r.append(tap('Echo', me.p === 1, function () { act({a: 'pred', v: 1}); }), tap('Silent', me.p === 0, function () { act({a: 'pred', v: 0}); })); card.append(r);
+    } else if (S.ph === 'name') {
+      card.append(el('h2', '', 'What’s the rule?'));
+      var o2 = el('div', 'opts'); (S.op || []).forEach(function (t, i) { o2.append(tap(t, me.v === S.ov[i], function () { act({a: 'vote', v: S.ov[i]}); })); }); card.append(o2);
+    } else if (S.ph === 'show' && S.last) card.append(el('h2', '', 'The rule: ' + S.last.rn), el('p', 'lead', S.last.pct + '% of the class named it.'));
+    if (S.pg && S.pg.length) card.append(el('div', 'k', 'Echoes'), pings);
+  };
+  GAME.dok = function (card, P) {
+    var D = V.D, d = P.dk; if (!D) return;
+    card.append(el('p', '', 'Class docks: ' + D.dk + ' of ' + D.goal));
+    if (!d) { card.append(el('p', 'lead', 'New cards are on the way.')); return; }
+    var c = V.dk[d.i] || {};
+    card.append(el('div', 'k', d.s === 't' ? 'You hold the term' : 'You hold the meaning'), el('p', 'big', d.s === 't' ? c.t : c.d));
+    var cc = el('p', ''); cc.append(document.createTextNode('Your code '), el('span', 'mycode', d.cd)); card.append(cc);
+    if (d.ok) {
+      card.append(el('div', 'alert', 'Docked with ' + d.pn + '. Now go help someone else find their pair.'));
+      if (!d.hp) card.append(btn('I helped someone dock', 'btn ghost', function () { act({a: 'helped'}); }, 'team'));
+      return;
+    }
+    card.append(el('p', 'lead', 'Find the classmate with the other half. Type their code.'));
+    var f = el('form'); var inp = el('input'); inp.type = 'text'; inp.id = 'dok-code'; inp.maxLength = 3; inp.autocapitalize = 'characters'; inp.placeholder = 'ABC'; inp.className = 'code'; inp.setAttribute('aria-label', 'Their code');
+    f.append(inp, btn('Dock', 'btn', null, 'anchor')); f.lastChild.type = 'submit';
+    if (P.lk) { inp.disabled = true; f.lastChild.disabled = true; card.append(el('div', 'alert red', 'Wrong dock. Locked for a moment.')); }
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim()) act({a: 'dock', cd: inp.value.trim().toUpperCase()}); });
+    card.append(f);
+    if (D.hb && D.hb.length) { var h = el('div', 'rows'); D.hb.forEach(function (x) { var r = el('div', 'row'); r.append(el('span', '', x.x), el('b', '', x.cd)); h.append(r); }); card.append(el('div', 'k', 'Waiting in the harbor'), h); }
+  };
+  GAME.may = function (card, P) {
+    var M = V.M; if (!M) return; var R = ROLES[P.role] || ['Crew', 'anchor', ''];
+    var r = el('div', 'bar'); r.append(el('span', 'pill', R[0]), el('span', 'pill', 'Cells to give ' + (P.e || 0)), el('span', 'pill', 'Cells to spend ' + (P.r || 0))); card.append(r);
+    var mt = el('div', 'meter'); var mi = el('i'); mi.style.width = Math.round(M.d) + '%'; mt.append(mi); card.append(el('p', '', 'To port ' + Math.round(M.d) + '% · Supplies ' + Math.round(M.s) + '%'), mt);
+    var sys = el('div'); Object.keys(SYS).forEach(function (k) { sys.append(el('span', 'chip' + (M.sys[k] < 40 ? ' ban' : ''), SYS[k] + ' ' + Math.round(M.sys[k]))); }); card.append(sys);
+    if (P.str) { card.append(el('div', 'alert red', 'You’re stranded. Ask a crewmate or the Medic to bring you back.')); return; }
+    if (M.tg && (P.role === 'com' || P.role === 'look' || M.sc)) card.append(el('div', 'alert', 'Storm coming' + (P.role === 'look' || M.sc ? ': ' + M.tg.map(function (x) { return SYS[x]; }).join(' and ') : '') + '.'));
+    var tools = el('div', 'opts two');
+    if (P.role === 'com' && M.tg && !M.w) tools.append(tap('Warn the crew', false, function () { act({a: 'warn'}); }, 'good'));
+    if (P.role === 'look' && M.tg && !M.sc) tools.append(tap('Call out the target', false, function () { act({a: 'scan'}); }, 'good'));
+    if (P.r > 0) {
+      if (P.role === 'eng') Object.keys(SYS).forEach(function (k) { tools.append(tap('Fix ' + SYS[k], false, function () { act({a: 'spend', k: k}); })); });
+      if (P.role === 'nav') tools.append(tap('Push ahead', false, function () { act({a: 'spend', k: 'ahead'}); }));
+      if (P.role === 'qm') tools.append(tap('Restock', false, function () { act({a: 'spend', k: 'stock'}); }));
+      if (P.role === 'med') Object.keys(V.pl).forEach(function (k) { if (V.pl[k].str) tools.append(tap('Revive ' + V.pl[k].n, false, function () { act({a: 'spend', k: 'rev', who: k}); })); });
+    }
+    if (tools.childNodes.length) card.append(tools);
+    if (P.e > 0) {
+      card.append(el('div', 'k', 'Give a cell to'));
+      var g = el('div', 'opts two'); Object.keys(V.pl).forEach(function (k) { if (k === MEID || V.pl[k].str) return; var rr = ROLES[V.pl[k].role]; g.append(tap(V.pl[k].n + (rr ? ' · ' + rr[0] : ''), false, function () { act({a: 'give', to: k}); })); });
+      (V.bots || []).forEach(function (b) { if (!b[3]) return; var rr = ROLES[b[3]]; g.append(tap(b[1] + (rr ? ' · ' + rr[0] : ''), false, function () { act({a: 'give', to: b[0]}); })); });
+      card.append(g);
+    }
+    var str = Object.keys(V.pl).filter(function (k) { return k !== MEID && V.pl[k].str; });
+    if (str.length && !P.h) { var hb = el('div', 'opts two'); str.forEach(function (k) { hb.append(tap('Help ' + V.pl[k].n, false, function () { act({a: 'help', who: k}); })); }); card.append(el('div', 'k', 'Stranded'), hb); }
+    var box = el('div'); box.style.marginTop = '14px';
+    quiz(box, function () { act({a: 'ok'}); }, P.h ? 'Answer to bring ' + nameOf(P.h) + ' back' : 'Answer to earn a cell');
+    card.append(box);
+  };
+  GAME.coo = function (card, P, T) {
+    if (!T) return; var wd = V.wd || [];
+    card.append(el('p', '', 'Waypoint ' + Math.min(T.wp + 1, wd.length) + ' of ' + wd.length));
+    if (T.wp >= wd.length) { card.append(el('h2', '', 'Course plotted. Nice work.')); return; }
+    var c = cooClue(T, wd, MEID);
+    if (c) {
+      var k = c.kind === 'piece' ? 'Your piece, ' + c.k + ' of ' + c.n : c.kind === 'meaning' ? 'You hold the meaning' : 'Your clue';
+      card.append(el('div', 'k', k), el('p', 'big', c.txt)); if (c.m) card.append(el('p', '', 'Meaning: ' + c.m));
+    }
+    card.append(el('p', 'note', 'Say your piece out loud. Put the word together as a team.'));
+    (T.radio || []).forEach(function (x) { card.append(el('div', 'row', x.n + ': ' + x.txt)); });
+    if (T.lk) card.append(el('div', 'alert red', 'Wrong word. Locked for a moment.'));
+    var f = el('form'); var inp = el('input'); inp.type = 'text'; inp.id = 'coo-w'; inp.maxLength = 30; inp.autocapitalize = 'characters'; inp.placeholder = 'The whole word'; inp.setAttribute('aria-label', 'The whole word'); inp.disabled = !!T.lk;
+    f.append(inp, btn('Plot it', 'btn', null, 'flag')); f.lastChild.type = 'submit'; f.lastChild.disabled = !!T.lk;
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim()) { act({a: 'try', w: inp.value.trim()}); inp.value = ''; inp.id = ''; } });
+    card.append(f);
+  };
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME) { live(); if (G) gameLoop(); } });
+  if (ME) {
+    var lc = codeFromLink(); brand();
+    if (lc && ME.game !== lc) { /* a new code in the link: keep this pass, the class screen decides */ }
+    live();
+  } else showJoin('');
+})();
+</script>
+</body></html>

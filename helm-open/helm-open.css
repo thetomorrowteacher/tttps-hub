@@ -1,0 +1,125 @@
+/* Helm Open (16 Dec 2026): app shell and first-run setup.
+   Laptop and projector: a side rail of icons on the left and a slim app bar on top. Phone: a tab bar at the bottom.
+   Cards that only work with one school's Growth Log data are hidden here; the pages themselves stay in the code. */
+
+body.ho-app{padding:0 !important;gap:0 !important;--ho-rail:88px;--ho-bar:64px}
+body.ho-app .gl{max-width:none;margin:0 0 0 var(--ho-rail);padding:14px clamp(14px,2.4vw,32px) 40px;gap:18px;box-sizing:border-box;min-height:100vh}
+
+/* --- side rail (the old tab strip) --- */
+body.ho-app .gl-tabs{position:fixed;inset:0 auto 0 0;top:0;width:var(--ho-rail);z-index:60;flex-direction:column;align-items:stretch;gap:4px;overflow-y:auto;overflow-x:hidden;
+  padding:14px 8px;border-radius:0;border:0;border-right:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gl-navy,#101826) 88%,transparent),color-mix(in srgb,var(--gl-deep,#05080F) 92%,transparent));
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);box-shadow:none}
+body.ho-app .gl-tabs .gl-tb-logo{display:flex;justify-content:center;padding:4px 0 14px;margin:0}
+body.ho-app .gl-tabs .gl-tb-logo img{width:34px;height:auto}
+body.ho-app .gl-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border-radius:14px;font-size:11px;letter-spacing:.02em;line-height:1.1;white-space:normal;text-align:center}
+body.ho-app .gl-tab .ho-ti{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.ho-app .gl-tab .ho-tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.ho-app .gl-tab:hover{background:rgba(255,255,255,.06);color:var(--gl-ink,#F4F8FC)}
+body.ho-app .gl-tab.on{color:var(--gl-ink,#F4F8FC);font-weight:600;background:color-mix(in srgb,var(--gl-sky,#7FD4FF) 18%,transparent);box-shadow:inset 3px 0 0 var(--gl-sky,#7FD4FF)}
+body.ho-app .gl-tab.on .ho-ti{stroke:var(--gl-sky,#7FD4FF)}
+body.ho-app .gl-tab:focus-visible,body.ho-app .ho-gear:focus-visible{outline:2px solid var(--gl-sky,#7FD4FF);outline-offset:2px}
+body.ho-app .ho-gear{margin-top:auto}
+body.ho-app .ho-gear,body.ho-app .gl-tabs .gl-tb-sfx,body.ho-app .gl-tabs .gl-fs{align-self:center;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:12px;
+  background:transparent;border:1px solid transparent;color:var(--color-fg-muted,#B6C7D6);cursor:pointer}
+body.ho-app .ho-gear svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+body.ho-app .ho-gear:hover,body.ho-app .gl-tabs .gl-tb-sfx:hover{background:rgba(255,255,255,.06);color:var(--gl-ink,#F4F8FC)}
+body.ho-app .gl-tabs .gl-fs .fs-t{display:none}
+body.ho-app .gl-tabs .gl-fs svg{margin:0;fill:none;stroke:currentColor;stroke-width:1.8}
+body.ho-app .gl-tabs .gl-tb-air{font-size:10px;text-align:center}
+
+/* --- app bar (the old hero) --- */
+body.ho-app .gl-hero{position:sticky;top:10px;z-index:40;flex-direction:row;align-items:center;flex-wrap:wrap;gap:14px;padding:10px 16px;border-radius:18px;min-height:56px;box-sizing:border-box}
+body.ho-app .gl-hero .gl-hero-art,body.ho-app .gl-hero .gl-tagline,body.ho-app .gl-hero .gl-desc,body.ho-app .gl-hero .gl-lead,body.ho-app .gl-hero .gl-x-bar{display:none !important}
+body.ho-app .gl-hero h1.gl-logo-h{order:2;margin:0 0 0 auto;line-height:0}
+body.ho-app .gl-hero .gl-logo{height:26px !important;width:auto !important;opacity:.9}
+body.ho-app .gl-hero .gl-brand{order:1;display:flex;align-items:center;gap:12px !important;margin:0}
+body.ho-app .gl-hero .gl-crest{width:38px !important;height:38px !important;object-fit:contain;border-radius:10px}
+body.ho-app .gl-hero .gl-brand-t{display:flex;flex-direction:column;gap:1px}
+body.ho-app .gl-hero .gl-eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--gl-ink,#F4F8FC)}
+body.ho-app .gl-hero .gl-eyebrow:empty::before{content:'Helm';opacity:.8}
+body.ho-app .gl-hero .gl-eyebrow2{font-size:12px;letter-spacing:0;text-transform:none;color:var(--color-fg-muted,#B6C7D6)}
+
+/* --- cards that need one school's Growth Log data --- */
+#gl-stuapp,#gl-glcon,#gl-glhost,#gl-glreport,#gl-attn,#gl-today,#gl-pflx-home,#gl-hm-glance,#gl-mc,#gl-glstu,#gl-glgr,#gl-alerts,#gl-spv,#gl-pflx,.gl-foot{display:none !important}
+
+/* --- Class session card: Home and Host desk only (it is the launcher) --- */
+body.ho-app[data-ho-page]:not([data-ho-page="home"]):not([data-ho-page="today"]) #gl-launch{display:none}
+
+/* --- remote-only view (#remote): no rail --- */
+body.ho-app.gl-rmonly .gl-tabs{display:none}
+body.ho-app.gl-rmonly .gl{margin-left:0}
+
+/* --- phone: tab bar at the bottom --- */
+@media (max-width:760px){
+  body.ho-app .gl{margin-left:0;padding:10px 12px calc(var(--ho-bar) + 24px + env(safe-area-inset-bottom,0px))}
+  body.ho-app .gl-tabs{inset:auto 0 0 0;width:auto;height:calc(var(--ho-bar) + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:flex-start;justify-content:space-around;gap:0;overflow:visible;
+    padding:6px 4px env(safe-area-inset-bottom,0px);border-right:0;border-top:1px solid rgba(255,255,255,.08)}
+  body.ho-app .gl-tabs .gl-tb-logo,body.ho-app .gl-tabs .gl-tb-sfx,body.ho-app .gl-tabs .gl-fs,body.ho-app .gl-tabs .gl-tb-air{display:none !important}
+  body.ho-app .gl-tab{flex:1 1 0;min-width:0;padding:6px 2px;font-size:10px;border-radius:12px}
+  body.ho-app .gl-tab.on{box-shadow:inset 0 3px 0 var(--gl-sky,#7FD4FF)}
+  body.ho-app .ho-gear{margin:0;flex:0 0 auto;width:40px;height:40px}
+  body.ho-app .gl-hero{top:6px;padding:8px 12px;border-radius:14px}
+  body.ho-app .gl-hero .gl-logo{height:20px !important}
+  body.ho-app .gl-fab{bottom:calc(var(--ho-bar) + 14px + env(safe-area-inset-bottom,0px))}
+}
+
+/* --- setup sheet --- */
+.ho-sheet{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(2,6,12,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ho-sheet[hidden]{display:none !important}
+.ho-sh-card{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;color:#F4F8FC;font-family:var(--gl-sans,'IBM Plex Sans',system-ui,sans-serif);
+  background:linear-gradient(160deg,rgba(16,24,38,.96),rgba(5,8,15,.97));border:1px solid rgba(255,255,255,.12);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.55);padding:24px clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:18px}
+.ho-sh-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ho-sh-head h2{margin:0;font-size:22px;font-family:var(--gl-serif,Georgia,serif);font-weight:600}
+.ho-sh-sub{margin:2px 0 0;color:#B6C7D6;font-size:14px}
+.ho-sh-from{flex-basis:100%;margin:0;font-size:13px;color:#7FD4FF}
+.ho-sh-body{display:flex;flex-direction:column;gap:14px}
+.ho-step{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;background:rgba(255,255,255,.025)}
+.ho-step legend{display:flex;align-items:center;gap:8px;padding:0 6px;font-weight:600;font-size:15px}
+.ho-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3D8BFF;color:#fff;font-size:12px}
+.ho-f{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.ho-f label{font-size:13px;color:#B6C7D6}
+.ho-f input,.ho-f select,.ho-f textarea,.ho-ta{font:inherit;font-size:15px;color:#F4F8FC;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px;min-width:0;box-sizing:border-box;width:100%}
+.ho-f textarea,.ho-ta{resize:vertical;line-height:1.45}
+.ho-f input:focus-visible,.ho-f select:focus-visible,.ho-f textarea:focus-visible,.ho-ta:focus-visible{outline:2px solid #7FD4FF;outline-offset:1px}
+.ho-row{display:flex;gap:12px;flex-wrap:wrap}
+.ho-logo{display:flex;align-items:center;gap:14px}
+.ho-logo img{width:64px;height:64px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);padding:6px;box-sizing:border-box}
+.ho-col{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ho-vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ho-logo label.gl-chip{cursor:pointer}
+.ho-logo input:focus-visible + .ho-col label{outline:2px solid #7FD4FF;outline-offset:2px}
+.ho-note{font-size:13px;color:#B6C7D6}
+.ho-note.warn{color:#FFB4A8}
+.ho-presets{display:flex;flex-wrap:wrap;gap:8px}
+.ho-pre{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13px;color:#F4F8FC;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px 6px 8px;cursor:pointer}
+.ho-pre.on{border-color:#7FD4FF;background:rgba(127,212,255,.12)}
+.ho-pre:focus-visible{outline:2px solid #7FD4FF;outline-offset:2px}
+.ho-dots{display:inline-flex}
+.ho-dots i{width:14px;height:14px;border-radius:50%;margin-left:-4px;border:1.5px solid rgba(0,0,0,.4)}
+.ho-dots i:first-child{margin-left:0}
+.ho-prev{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,var(--p-deep),var(--p-navy));border:1px solid rgba(255,255,255,.1)}
+.ho-prev img{width:34px;height:34px;object-fit:contain;border-radius:8px}
+.ho-prev span{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.ho-prev b{font-size:15px}
+.ho-prev small{font-size:12px;color:#B6C7D6}
+.ho-prev i{font-style:normal;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px}
+.ho-prev i.a{background:var(--p-red);color:#fff}
+.ho-prev i.b{background:var(--p-beam);color:#1b1000}
+.ho-sh-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.ho-msg{margin:0 auto 0 0;font-size:13px;color:#B6C7D6;min-height:1em}
+#ho-roster .ho-ta{margin-top:4px}
+@media (prefers-reduced-motion:reduce){.ho-sheet{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* --- Host desk: student devices and phone remote --- */
+#ho-devices .ho-dv{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+#ho-devices .ho-dv:first-of-type{border-top:0;padding-top:4px}
+#ho-devices h3{margin:0;font-size:16px}
+.ho-dv-out{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ho-dv-out:empty{display:none}
+.ho-qr{width:150px;height:150px;border-radius:12px;flex:none}
+.ho-code{font-size:40px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--gl-beam,#FFB21E);line-height:1}
+.ho-link{font-size:13px;word-break:break-all;color:var(--gl-ink,#F4F8FC);opacity:.85}
+.ho-dv-out .ho-row{align-items:center}
+.ho-pair-note{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483001;margin:0;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;
+  background:rgba(16,24,38,.96);border:1px solid rgba(255,255,255,.16);color:#F4F8FC;font:15px/1.4 var(--gl-sans,'IBM Plex Sans',system-ui,sans-serif);box-shadow:0 12px 40px rgba(0,0,0,.5)}
