@@ -55,7 +55,7 @@ hub's `helm/` copy (added by hand after `guide.js`; add it again after a rebuild
 ### Student of the week (18 Dec 2026)
 `helm-star.js` (source in `helm-open-src/`) picks and celebrates one student for the week (Monday to Sunday in the school's time zone)
 or for the checkpoint. Remote, Rewards tab: a "Student of the week" card on top. Based on: All-round (each available measure scaled
-to the class best, then averaged), Growth (Growth Log score change between the last two checkpoints), Consistency (Growth Log
+to the class best, then averaged), Growth (significant growth: a Growth Log gain of 5 points or more between the last two checkpoints, biggest first), Consistency (Growth Log
 sessions in the period, goal 3, then checkpoints in a row at the goal), XC earned and Badges (rewards pushed from Helm in the period,
 or the change in PFLX totals since the period started when PFLX data is loaded), or My pick. It shows the top five with the number
 behind each, skips the class's last 3 winners (can be turned off), takes an optional line for the screen and an optional reward

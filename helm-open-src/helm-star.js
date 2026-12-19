@@ -4,6 +4,7 @@
  *   Helm ranks the class on what it can measure and shows the top five with the number behind each. The teacher picks
  *   one, adds a line if they like, and shows it on the class screen (optionally with a reward pushed to PFLX).
  * - Screen tab: a "Student of the week" tile. Agenda: a class data scene "Student of the week" (the class's latest pick).
+ * - Growth means significant growth: a Growth Log gain of SIG (5) points or more between the last two checkpoints.
  * - What it reads (all optional, each measure switches off when its data is missing):
  *   XC and badges: rewards pushed from Helm in the period (bridge outbox), or the change in PFLX totals since the start
  *   of the period when PFLX data is loaded. Growth: the Growth Log score change between the last two checkpoints.
@@ -132,7 +133,7 @@
     });
     return m;
   };
-  var GOAL = 3;
+  var GOAL = 3, SIG = 5; // SIG: the smallest Growth Log gain (points) that counts as significant growth
   var streakOf = function (S, key, open) {
     var n = 0; S.cps.filter(function (c) { return c < open; }).some(function (c) { if (((S.m[key] || {})[c] || 0) >= GOAL) { n += 1; return false; } return true; });
     return n;
@@ -160,9 +161,11 @@
       if (!G) return {ok: false, rows: [], why: 'Needs Growth Log scores for two checkpoints.'};
       var gr = st.filter(function (r) { return G.m[r.id]; }).map(function (r) {
         var g = G.m[r.id], d = g.to - g.from;
-        return {id: r.id, v: d, line: 'Growth Log up ' + fmtN(g.from) + ' to ' + fmtN(g.to), sub: (d >= 0 ? '+' : '') + fmtN(d) + ' since Checkpoint ' + G.prev};
+        return {id: r.id, v: d >= SIG ? d : 0, line: 'Growth Log up ' + fmtN(g.from) + ' to ' + fmtN(g.to), sub: '+' + fmtN(d) + ' since Checkpoint ' + G.prev};
       });
-      return {ok: gr.some(function (x) { return x.v > 0; }), rows: gr, why: 'Growth Log score, Checkpoint ' + G.prev + ' to Checkpoint ' + G.last + '.'};
+      var okG = gr.some(function (x) { return x.v > 0; });
+      return {ok: okG, rows: gr, why: okG ? 'Significant growth: the biggest Growth Log gains from Checkpoint ' + G.prev + ' to Checkpoint ' + G.last + ', ' + SIG + ' points or more.'
+        : 'No one in this class gained ' + SIG + ' or more Growth Log points from Checkpoint ' + G.prev + ' to Checkpoint ' + G.last + '.'};
     }
     if (by === 'steady') {
       var S = sesMap();
