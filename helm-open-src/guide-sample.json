@@ -1,0 +1,117 @@
+{
+ "format": "helm.guide.v1",
+ "title": "Sample Activity Guide",
+ "source": {
+  "kind": "sample",
+  "id": "helm-open-sample"
+ },
+ "terms": {
+  "Prototype": "An early working version of your idea that shows how it works.",
+  "User": "The person your design is for.",
+  "Feedback": "What testers notice about your work, so you can improve it.",
+  "Checkpoint": "A point in the project where you show what you have so far."
+ },
+ "faq": [
+  {
+   "q": "Stuck?",
+   "a": "Reread the step, try one small thing, then ask a classmate before the teacher.",
+   "long": "What do I do when I am stuck?"
+  },
+  {
+   "q": "Finished early?",
+   "a": "Test your work with a classmate and write down one change to make.",
+   "long": "What do I do if I finish early?"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CP1",
+   "name": "Understand the problem",
+   "phase": "Phase 1: Explore",
+   "steps": [
+    {
+     "icon": "",
+     "short": "Interview",
+     "title": "Talk to a user",
+     "line": "Ask a classmate three questions about the problem. Write down what they say.",
+     "text": "Pick a classmate who has the problem you chose. Ask what is hard, when it happens and what they have tried. Write their answers in their words.",
+     "why": "Good designs start from what real people need.",
+     "minutes": 20,
+     "tasks": [
+      "Ask three questions",
+      "Write their answers",
+      "Underline the biggest need"
+     ],
+     "links": []
+    },
+    {
+     "icon": "",
+     "short": "Problem",
+     "title": "Write the problem",
+     "line": "Write one sentence: who has the problem, and why it matters.",
+     "text": "Use your notes to write one clear problem statement. Name the user, the need and why it matters to them.",
+     "why": "A clear problem keeps the whole project on track.",
+     "minutes": 15,
+     "tasks": [
+      "Name the user",
+      "Name the need",
+      "Say why it matters"
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "CP2",
+   "name": "Build and test",
+   "phase": "Phase 2: Make",
+   "steps": [
+    {
+     "icon": "",
+     "short": "Sketch",
+     "title": "Sketch three ideas",
+     "line": "Draw three different ways to solve the problem. Circle the one to build.",
+     "text": "Quick sketches only. Label each one. Pick the idea that best meets the need you wrote down.",
+     "why": "Many ideas first gives you a better pick.",
+     "minutes": 20,
+     "tasks": [
+      "Three sketches",
+      "Labels on each",
+      "Circle your pick"
+     ],
+     "links": []
+    },
+    {
+     "icon": "",
+     "short": "Prototype",
+     "title": "Build a first version",
+     "line": "Make a simple version you can show someone.",
+     "text": "Use paper, card, a slide or a digital tool. It only has to show how the idea works.",
+     "why": "You learn the most by making something real.",
+     "minutes": 30,
+     "tasks": [
+      "Build it",
+      "Photograph it",
+      "Note what is not working yet"
+     ],
+     "links": []
+    },
+    {
+     "icon": "",
+     "short": "Test",
+     "title": "Test with a classmate",
+     "line": "Let a classmate try it. Write one thing to keep and one to change.",
+     "text": "Watch without explaining. Ask what was easy and what was confusing. Write one keep and one change.",
+     "why": "Testing shows what to fix next.",
+     "minutes": 15,
+     "tasks": [
+      "Watch them use it",
+      "Write one keep",
+      "Write one change"
+     ],
+     "links": []
+    }
+   ]
+  }
+ ]
+}
