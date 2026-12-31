@@ -9,4 +9,4 @@ Sign in once (Trellis school email + 4-digit PIN) and open Trellis, Prototype FL
 - `apps.js` – the app list and links (shared with the Chrome tray extension).
 - `suite-auth.js`, `ui.js`, `popup.css` – sign-in and tray UI shared with the extension.
 
-- `helm/` – Helm's teacher console, hosted here for now (Cloudflare later). Built by `helm-cloudflare/tools/build_cf.py` (no student names or slide pictures). Teachers sign in with the suite sign-in (school email + PIN) or PFLX; it talks to the `helm-api` function in the same Supabase project. Don't edit by hand: rebuild and copy.
+- `helm/` – Helm's teacher console, hosted here for now (Cloudflare later). Built by `helm-cloudflare/tools/build_cf.py` (no student names or slide pictures). The Growth Log slide pictures (`img/s*.jpg`) were removed from here on 16 Dec 2026: ASBGV's copies live in its private Trellis storage (`school-assets/asbgv/helm/growth-log/`), staff only. Don't copy them back in when rebuilding. Teachers sign in with the suite sign-in (school email + PIN) or PFLX; it talks to the `helm-api` function in the same Supabase project. Don't edit by hand: rebuild and copy.
