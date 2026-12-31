@@ -15,6 +15,8 @@
   window.__tttSeen = app;
   var URL_ = 'https://hyxiagexyptzvetqjmnj.supabase.co/functions/v1/app-seen/v1/seen', EVERY = 4 * 60 * 1000;
   var last = 0, lastTok = '', badTok = '';
+  // PFLX loads some apps out of sight and keeps others open behind the page: inside a frame, only an app on screen counts
+  var framed = window.parent !== window, shown = !framed;
 
   function get(k) { // either storage; blocked storage reads as empty
     var v = null;
@@ -31,16 +33,19 @@
     return obj('ttt.session').token || '';
   }
   function tick() {
-    if (document.visibilityState === 'hidden') return;
+    if (!shown || document.visibilityState === 'hidden') return;
     var t = token(), now = Date.now();
     if (!t || t === badTok || (t === lastTok && now - last < EVERY)) return;
     last = now; lastTok = t;
     try {
       fetch(URL_, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, body: JSON.stringify({ app: app, token: t }) })
-        .then(function (r) { if (r.status === 401) badTok = t; }, function () { /* offline: the next tick tries again */ });
+        .then(function (r) { if (r.status === 401) badTok = t; }, function () { last = 0; /* offline: the next tick tries again */ });
     } catch (e) { /* never get in the app's way */ }
   }
-  tick();
+  if (framed) {
+    if (!window.IntersectionObserver) return;
+    new IntersectionObserver(function (e) { shown = e[e.length - 1].isIntersecting; }).observe(document.documentElement);
+  } else tick(); // in a frame the first send waits, so PFLX can hand over the new person's sign-in on a shared computer
   setInterval(tick, 20000); // cheap check, so a sign-in after loading counts; it sends at most every 4 minutes
   document.addEventListener('visibilitychange', tick);
 })();
