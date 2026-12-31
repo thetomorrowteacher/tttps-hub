@@ -157,8 +157,8 @@
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var wrap = document.createElement('div'); wrap.className = 'tsso-scrim';
     wrap.innerHTML = '<form class="tsso-card" role="dialog" aria-modal="true" aria-labelledby="tsso-h"><h2 id="tsso-h">Link your PFLX player</h2>' +
-      '<p>You only do this once. Enter the brand name and PIN you use on PFLX, and Nexus Studio and PFLX will open signed in from now on.</p>' +
-      '<label>PFLX brand name<input name="who" autocomplete="username" required></label><label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>' +
+      '<p>You only do this once. Enter the brand name (or email) and PIN you use on PFLX, and Nexus Studio and PFLX will open signed in from now on.</p>' +
+      '<label>PFLX brand name or email<input name="who" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>' +
       '<p class="tsso-msg" aria-live="polite"></p><div class="tsso-row"><button type="button" data-later>Not now</button><button class="pri" type="submit">Link and open</button></div></form>';
     var f = wrap.querySelector('form'), msg = wrap.querySelector('.tsso-msg'), go = wrap.querySelector('.pri');
     f.who.value = hint || '';
