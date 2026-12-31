@@ -8,14 +8,19 @@
  *   - sets the app's own CSS variables from the tokens, and
  *   - repaints the app's hard-coded brand colours (stylesheets + inline styles), keeping alpha,
  *     and puts every original back when the skin returns to default (skin: null).
- * Nothing is read from or sent about the player; the only message out is a request for the
- * current skin, sent to the parent.
+ * The skin code reads and sends nothing about the player; its only message out is a request for the
+ * current skin, sent to the parent. It also loads seen.js, which has its own note on what it sends.
  */
 (function () {
   'use strict';
   if (window.__pflxSkin) return;
-  if (window.parent === window) return; // only when embedded
   var me = document.currentScript;
+  // the Master Host's People list (see seen.js), embedded or on its own
+  if (me && me.getAttribute('data-app') && !window.__tttSeen) try {
+    var sn = document.createElement('script'); sn.async = true; sn.src = new URL('seen.js', me.src).href;
+    sn.setAttribute('data-app', me.getAttribute('data-app')); document.head.appendChild(sn);
+  } catch (e) { /* the app carries on without it */ }
+  if (window.parent === window) return; // only when embedded
   var APP = (me && me.getAttribute('data-app')) || window.PFLX_APP_KEY || '';
   var ORIGINS = ['https://www.prototypeflx.com', 'https://prototypeflx.com'];
 

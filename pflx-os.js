@@ -8,6 +8,7 @@
    Show a line of status under the app on the remote:
      PFLX_OS_BRIDGE.status('Checkpoint Beta, 12 of 18 turned in')
    Only PFLX's own site can talk to it, and nothing private is sent back to PFLX.
+   It also loads seen.js (the Master Host's People list), which has its own note on what it sends.
 
    Phase 2 (15 Dec): built-in adapters give Helm, Trellis and Nexus Studio their remote buttons here, by pressing
    each app's own buttons or calling its own navigation, so the apps' builds only need to load this file.
@@ -15,6 +16,17 @@
    PFLX sends the Master Host's pass (pflx_os_signin) and Helm signs in with it, once. */
 (function () {
   if (window.PFLX_OS_BRIDGE) return;
+  // the Master Host's People list (see seen.js): which suite app is this?
+  (function () {
+    var me = document.currentScript, at = location.hostname + location.pathname;
+    var app = /^helm\.|\/helm\//.test(at) ? 'helm' : /^trellis\.|\/trellis(-beta)?\//.test(at) ? 'trellis'
+      : /^nexusstudio\.|\/nexus-studio(-beta)?\//.test(at) ? 'nexus' : /^hub\.|\/tttps-hub\/(index\.html)?$/.test(at) ? 'hub' : '';
+    if (!app || !me || window.__tttSeen) return;
+    try {
+      var s = document.createElement('script'); s.async = true; s.src = new URL('seen.js', me.src).href;
+      s.setAttribute('data-app', app); document.head.appendChild(s);
+    } catch (e) { /* the app carries on without it */ }
+  })();
   var ORIGINS = ['https://www.prototypeflx.com', 'https://prototypeflx.com'];
   var os = { parent: null, origin: '', appId: '', controls: new Map(), statusText: '', timer: 0, adapter: null };
   function send(m) {
