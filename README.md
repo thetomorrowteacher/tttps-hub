@@ -62,3 +62,20 @@ behind each, skips the class's last 3 winners (can be turned off), takes an opti
 (pushed to the outbox like any reward). Screen tab: a "Student of the week" tile shows the class's latest pick; the agenda has it
 as a class data scene. Picks are kept in db doc `ops/star` (last 60), period snapshots in `ops/star-base`. A measure whose data
 is missing is greyed out with the reason. Only the first name goes on the class screen. `build_open.py` adds it to Helm Open.
+
+### Projects and checkpoints (1 Jan 2027)
+`helm-checkpoints.js` (source in `helm-open-src/`) adds the Host desk card "Projects and checkpoints" (needs a Prototype Suite sign-in).
+- **Project map** (school admins): projects and their checkpoints. Each checkpoint keeps the number grades refer to (a saved number is
+  read-only, and one with results in Trellis can't be removed) and links to its Mission Control project, checkpoint and tasks, and to
+  the standards Trellis files it under. Helm and PFLX checkpoints share the
+  same windows: Helm shows the number, PFLX the Greek letter (the linked Mission Control checkpoint). With no tasks picked, every task of its Mission Control checkpoint in that project counts.
+- **Class results**: each student's approved Mission Control work next to a level, 1 to 4. The teacher sets the levels and sends them.
+- **Trellis**: `trellis-school` v4 (`cp_*` calls, `api/trellis-school/checkpoints.js`) sends levels to `trellis-api` `POST /v1/evidence`
+  as `(level - 1) / 3`, by learner id, never by name. It sends nothing until `school/setup/connect` has `{helm: true}`, and a teacher who
+  isn't an admin reaches only students in their own Trellis classes. Mission Control is only read.
+- **No double counting**: when Trellis already takes a task's standard from Mission Control (`connect.pmap`), Helm sends no level for that
+  standard and that student. Students without PFLX still get Helm's level. Results only go to the teacher's own school.
+- Changing a checkpoint's standards after sending leaves the earlier results under the old standard in Trellis.
+
+The map is school data: it lives in the school's Trellis setup (`school/setup/checkpoints`, format `helm.checkpoints.v1`), never here.
+Test: `node tools/test_checkpoints.mjs` (needs a local Postgres in `TEST_DB` and the `postgres` npm package).
