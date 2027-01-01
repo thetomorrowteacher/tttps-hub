@@ -35,9 +35,15 @@
 //   POST /v1/stu/live {pass}        -> {scene, game}    what the teacher beams to devices now
 //   POST /v1/stu/answer {pass, sceneId, answer}         a poll answer (helm doc pollans/<scene>/g_<id>, removed after a day)
 //   POST /v1/stu/game {pass, code, a}  -> {ok, v, me, sec, now, active}  play a class game of this school (same engine as helm-games)
+// v4 (1 Jan 2027): projects and checkpoints, lined up with PFLX Mission Control and passed on to Trellis (checkpoints.js):
+//   /v1/rpc cp_state []                        -> {map, at, admin, linked, on, mc:{projects, checkpoints, tasks}}
+//           cp_put [map, at]                   -> {map, at}   admins
+//           cp_class [checkpoint, [seat]]      -> {tasks, seats:{seat:{lvl, done, waiting}}}
+//           cp_send [checkpoint, class, [{seat, lvl}]] -> {sent, unlinked}   needs Helm turned on in Trellis
 // Students' work is never kept here: first names live only in game rooms and poll answers, and those are cleared.
 import postgres from "npm:postgres@3.4.4";
 import { start, step, cmd, ensurePlayer, secretFor, result, API } from "./engine.js";
+import { makeCheckpoints } from "./checkpoints.js";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false });
 const SB = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -51,6 +57,8 @@ const json = (b: unknown, status = 200) =>
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("");
 const sha256 = async (s: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 const iso = (d: any) => (d ? new Date(d).toISOString() : null);
+const CPS = makeCheckpoints({ sql, sha256, fetch: (u: string, o: RequestInit) => fetch(u, o), trellisApi: SB + "/functions/v1/trellis-api",
+  bridgeKey: async () => (await sql`select decrypted_secret k from vault.decrypted_secrets where name = 'helm_bridge_key'`)[0]?.k || "" });
 const HEXC = /^#[0-9a-fA-F]{6}$/;
 const PATH = /^[A-Za-z0-9_\-.~:@+]{1,120}(\/[A-Za-z0-9_\-.~:@+]{1,120}){0,9}$/;
 
@@ -268,6 +276,10 @@ async function rpc(me: Me, fn: string, a: any[]): Promise<any> {
         where path like ${"pollans/" + id + "/g\\_%"} and data->>'cls' = ${nk} order by updated_at limit 500`;
       return { n: rows.length, answers: rows.map((r: any) => ({ sid: r.sid, a: r.a, n: r.n || "" })) };
     }
+    case "cp_state": return await CPS.state(me);
+    case "cp_put": return await CPS.put(me, a[0], a[1]);
+    case "cp_class": return await CPS.klass(me, a[0], a[1]);
+    case "cp_send": return await CPS.send(me, a[0], a[1], a[2]);
     case "q_decks": case "q_deck": case "q_pflx_ids": return [];
     case "ba_deck_put": case "xlive_fx": return null;
   }
@@ -301,7 +313,7 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^.*\/trellis-school/, "");
   try {
-    if (path === "/v1/health") return json({ ok: true, app: "trellis-school", v: 3 });
+    if (path === "/v1/health") return json({ ok: true, app: "trellis-school", v: 4 });
 
     /* ---------- no account: a code from the class screen, or a student pass ---------- */
     if (req.method === "POST" && (path === "/v1/join" || path === "/v1/pair/claim")) {
@@ -368,7 +380,7 @@ Deno.serve(async (req) => {
       const b = await req.json().catch(() => ({}));
       if (path === "/v1/rpc") {
         try { return json({ ok: true, r: await rpc(me, String(b?.fn || ""), Array.isArray(b?.args) ? b.args : []) }); }
-        catch (e: any) { if (e?.status === 400) return json({ ok: false, error: e.message }, 400); throw e; }
+        catch (e: any) { if (e?.status >= 400) return json({ ok: false, error: e.message }, e.status); throw e; }
       }
       if (path === "/v1/live/code") {
         const ck = String(b?.ck || "");
